@@ -46,7 +46,9 @@ try {
   const ir = async u => { await cmd('Page.navigate', { url: u }); await sleep(2500) }
   await cmd('Page.enable')
   await cmd('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 2, mobile: true })
-  const B = 'http://localhost:5173'
+  // La misma dirección que el resto de las pruebas: el build que levanta
+  // correr.mjs (o BASE, si se prueba un sitio ya publicado).
+  const B = process.env.BASE || 'http://localhost:4173'
 
   // login real con el formulario
   await ir(B + '/login')

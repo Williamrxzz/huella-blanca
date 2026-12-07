@@ -75,12 +75,17 @@ try {
     await escribir('input[type=email]', email); await escribir('input[type=password]', clave)
     await ev("document.querySelector('button[type=submit]').click()"); await sleep(4500)
     const abrioMas = await ev(`(()=>{const li=[...document.querySelectorAll('li')].find(l=>l.innerText.includes('Bajapanel')); const b=li&&[...li.querySelectorAll('button')].find(b=>b.innerText.trim()==='Más'); if(!b) return false; b.click(); return true})()`)
-    await sleep(400)
+    // Se espera a que cada elemento esté en pantalla en vez de usar pausas fijas:
+    // con una red lenta la hoja o el cartel pueden tardar más en aparecer.
+    const esperar = async (expr, ms = 8000) => { for (let t = 0; t < ms; t += 250) { if (await ev(expr)) return true; await sleep(250) } return false }
+    await esperar("document.querySelectorAll('.opcion-hoja').length > 0")
     const elimino = abrioMas && await ev(`(()=>{const b=[...document.querySelectorAll('.opcion-hoja')].find(b=>b.querySelector('strong')?.innerText.trim()==='Eliminar mascota'); if(!b) return false; b.click(); return true})()`)
-    await sleep(500)
-    await ev("[...document.querySelectorAll('.tarjeta-confirmacion button')].find(b=>b.innerText.trim()==='Eliminar').click()"); await sleep(3500)
+    const hayCartel = await esperar("[...document.querySelectorAll('.tarjeta-confirmacion button')].some(b=>b.innerText.trim()==='Eliminar')")
+    const confirmo = await ev("(()=>{const b=[...document.querySelectorAll('.tarjeta-confirmacion button')].find(b=>b.innerText.trim()==='Eliminar'); if(!b) return false; b.click(); return true})()")
+    // y a que la base registre la baja (y el trigger cierre el caso), hasta 15 s
+    for (let t = 0; t < 15000; t += 500) { const c = caso(C3); if (c.estado === 'cerrada') break; await sleep(500) }
     const c3 = caso(C3)
-    check('panel: "Eliminar mascota" con el caso abierto lo cierra', elimino && db(`select activa from mascotas where id = '${M3}'`)[0].activa === false && c3.estado === 'cerrada' && c3.cerrado === true, JSON.stringify(c3))
+    check('panel: "Eliminar mascota" con el caso abierto lo cierra', elimino && db(`select activa from mascotas where id = '${M3}'`)[0].activa === false && c3.estado === 'cerrada' && c3.cerrado === true, JSON.stringify({ abrioMas, elimino, hayCartel, confirmo, url: await ev('location.pathname'), error: await ev("(document.querySelector('.error')||{}).innerText||null"), activa: db(`select activa from mascotas where id = '${M3}'`)[0].activa, ...c3 }))
     check('...y no queda ningún caso abierto de una mascota dada de baja', db("select count(*)::int c from casos_perdida c join mascotas m on m.id = c.mascota_id where not m.activa and c.estado in ('perdida', 'posible_perdida')")[0].c === 0)
   } finally {
     try { chrome.kill() } catch { /* ya cerrado */ }
