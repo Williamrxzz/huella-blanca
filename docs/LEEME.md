@@ -19,6 +19,9 @@ retiradas, cada una con su fundamento.
 | Diseño de la Base de Datos (v4) | `Diseno_Base_Datos_HuellaBlanca_v4.pdf` |
 | Modelo de datos (v3) | `Modelo_datos_HuellaBlanca_v3.pdf` |
 | Entrega del Sprint 5 (versión final) | `Sprint5_Entrega_HuellaBlanca_final.pdf` |
+| Anexo G — Diseño de Pantallas | `Anexo_G_Diseno_de_Pantallas_HuellaBlanca.pdf` |
+| Anexo I — Checklist de Pruebas en Campo | `Anexo_I_Checklist_Pruebas_en_Campo_HuellaBlanca.pdf` |
+| Anexo J — Evaluación Heurística | `Anexo_J_Evaluacion_Heuristica_HuellaBlanca.pdf` |
 | Entrega del Sprint 3 (26/10/2026) | `Entrega_Sprint_3_Huella_Blanca.pdf` |
 
 La entrega del Sprint 3 es el documento de esa entrega; el estado final de cada historia
