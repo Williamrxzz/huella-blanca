@@ -6,6 +6,7 @@ import CampoTelefono from '../components/CampoTelefono'
 import { normalizarTelefono, telefonoLegible } from '../lib/telefono'
 import { Trash2 } from 'lucide-react'
 import Cargando from '../components/Cargando'
+import { mensajeDeError } from '../lib/errores'
 
 export default function Perfil() {
   const navigate = useNavigate()
@@ -36,7 +37,7 @@ export default function Perfil() {
         .eq('id', session.user.id)
         .maybeSingle()
 
-      if (errorPerfil) setError('No pudimos cargar tu perfil: ' + errorPerfil.message)
+      if (errorPerfil) setError(mensajeDeError(errorPerfil, 'cargar tu perfil'))
       setNombre(perfil?.nombre || '')
       setTelefono(telefonoLegible(perfil?.telefono) || '')
       setEsAdmin(perfil?.rol === 'admin')
@@ -63,7 +64,7 @@ export default function Perfil() {
 
     setGuardando(false)
 
-    if (errorUpdate) setError('No pudimos guardar los cambios: ' + errorUpdate.message)
+    if (errorUpdate) setError(mensajeDeError(errorUpdate, 'guardar los cambios'))
     else {
       setGuardado(true)
       setIntentoGuardar(false)
@@ -100,7 +101,9 @@ export default function Perfil() {
       </p>
 
       <form className="formulario-aviso" onSubmit={guardar}>
+        <label className="etiqueta-campo" htmlFor="campo-tu-nombre">Tu nombre</label>
         <input
+          id="campo-tu-nombre"
           className="entrada"
           type="text"
           placeholder="Tu nombre"

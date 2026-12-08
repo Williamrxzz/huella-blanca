@@ -1,0 +1,98 @@
+# Huella Blanca — Informe de correcciones de la versión v1.1.0
+
+Respuesta a la devolución de la docente sobre el tag `entrega-final` (informe de pruebas
+`INFORME.pdf` y documento `Recomendaciones.html`). Esta versión se publica con el tag
+**`v1.1.0`**; el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
+versión entregada. El detalle técnico de cada cambio, con su prueba, está en `TRAZABILIDAD.md`
+(entradas del 2026-12-08, bloques 1 a 4 y siguientes).
+
+## 1. Recomendaciones aplicadas
+
+### Seguridad y privacidad (migración `20261208000001_seguridad_privacidad.sql`)
+
+| Código | Recomendación | Cómo se aplicó |
+|---|---|---|
+| S1 | El domicilio se calculaba con `registrar_escaneo()` | Devuelve solo `{"ok": true}`; la distancia queda guardada para el dueño |
+| S2 | Un tercero habilitaba el teléfono | El teléfono viaja solo con un caso `perdida`; tope de 30 escaneos por hora y por mascota |
+| S3 | La última ubicación viajaba exacta | Se redondea a 3 decimales (~100 m) |
+| S4 | El bucket de fotos se podía listar | Se reemplazó la lectura abierta por una de la propia carpeta; ver una foto por su URL sigue funcionando |
+| S6 | El pase de las fotos se firmaba con la clave de servicio | El código usa `PASE_SECRET` (hasta cargarlo, usa la clave anterior para no romper el despliegue) |
+| S7 | Permisos de tabla demasiado amplios | `anon` sin permisos de tabla; `authenticated` sin `TRUNCATE`, `REFERENCES`, `TRIGGER`, `MAINTAIN` ni escritura directa de las tablas que solo escriben las funciones |
+| M1 | La política de privacidad prometía más de lo que se cumplía | Reescrita contra lo que de verdad se guarda (zona de ~100 m, teléfono solo con pérdida confirmada, plazos) |
+| M6 | Datos de quien ayuda sin plazo | Tarea diaria `minimizar_datos_antiguos()`: a los 30 días la ubicación de los escaneos se redondea a ~1 km y el contacto de quien avisó se borra |
+
+### Funcionamiento y errores de datos (migración `20261208000002_integridad_datos.sql` y pantallas)
+
+| Código | Recomendación | Cómo se aplicó |
+|---|---|---|
+| D1 / M2 | Reencuentros mal contados | Columna `motivo_cierre` (`reencuentro`, `falsa_alarma`, `baja`); las estadísticas cuentan solo reencuentros reales |
+| D2 | El dueño podía cerrar un caso escribiendo el estado | Políticas de RLS: solo crea casos abiertos, edita los abiertos y puede descartarlos |
+| D3 | La placa quedaba activa al dar de baja la mascota | El trigger de baja también da de baja la placa; el aviso exige mascota activa |
+| D4 / M3 | Un aviso abría el caso como "automático" | Nuevo origen `aviso`; la ficha y el panel lo cuentan bien |
+| D5 | El panel del administrador mostraba mascotas ajenas | Filtro por `dueno_id` |
+| D6 | El mapa no mostraba los escaneos | El mapa muestra los escaneos y solo los avisos de la búsqueda actual |
+| M4, M5, M7 | Limpieza y validaciones del esquema | Se quitan `mostrar_salud`, `escaneo_id`, el estado `sin_asignar` y un índice duplicado; radio mínimo, rango de coordenadas y situación obligatoria también en la base |
+| DAT02 / DAT03 | Tiempo de recuperación sin calcular | Mediana de horas y avisos por búsqueda en `/admin/estadisticas` |
+| Hallazgo 5 | Pantalla en blanco | Ruta `*` ("No encontramos esta dirección") y límite de errores con "Reintentar" |
+| Hallazgo 6 | "TypeError: Failed to fetch" | Mensajes para personas; la ficha reintenta sola al volver la señal y muestra el código de la placa |
+| Hallazgo 12 | El permiso de ubicación caducaba a los 8 s | El plazo cuenta desde que la persona responde al cartel |
+| Hallazgo 14 | Dos toques enviaban dos avisos | Bloqueo inmediato del envío |
+
+### Diseño, usabilidad y accesibilidad
+
+- Mapa de avisos con "Falsa alarma" (descarta sin contarlo como reencuentro) y con los escaneos.
+- Panel: pregunta "¿Está X perdida?" ante una posible pérdida.
+- Inicio, escaneo y "placa no reconocida": se puede escribir el código de la placa; instrucciones
+  cuando la cámara está bloqueada; texto de "placa no reconocida" con qué pudo pasar.
+- Contraseña con botón "mostrar" (sin pedirla dos veces); etiquetas visibles en login, registro y perfil.
+- Alta de mascota: el sexo empieza sin elegir y el domicilio no se muestra como coordenadas.
+- Género de la mascota en la ficha y el panel ("perdido/perdida", "lo/la").
+- Ficha con enlace de salida al inicio; logo con el nombre y `aria-label`.
+- Contraste en modo oscuro del cartel del carácter; el alto contraste dibuja bordes solo en lo que
+  se toca o se escribe; huellas de fondo más suaves.
+- IA: las señas sugeridas ya no incluyen lo típico de la raza.
+- Peso: las pantallas de administración no se precachean (`globIgnores`) y el logo usa `favicon.svg`.
+
+### Proceso
+
+- **G1:** la versión corregida se publica con el tag nuevo `v1.1.0`; `entrega-final` no se movió.
+- **G2:** el README aclara que los tags de los sprints 1 a 4 marcan el cierre documental.
+
+## 2. Ideas elegidas
+
+1. **Placa lista para grabar.** En la pantalla del QR, "Imprimir placa" genera una chapita de
+   ~3,5 cm con el QR, el nombre y el código debajo, lista para recortar y plastificar o llevar a grabar.
+2. **Avisos que esperan la señal.** Si quien encontró la mascota no tiene conexión al enviar el aviso,
+   el aviso se guarda en su teléfono y se envía solo al volver la señal (o al reabrir la ficha), con
+   un botón "Reintentar ahora". Nunca pierde lo que escribió.
+
+## 3. Recomendaciones que no se aplicaron como se pedían (y por qué)
+
+| Código | Motivo |
+|---|---|
+| S5 (rechazar la foto ante cualquier error 4xx de la API de IA) | Un 4xx también es "se acabó el crédito" o "clave inválida". Rechazar ahí dejaría a todos sin poder cargar fotos el día que falle el servicio, y la regla del proyecto es que la app siga funcionando si la IA no responde. Se mantiene "la IA sugiere, la persona confirma" y se bloquea solo cuando el modelo contestó que no hay un animal o que la foto es inapropiada. |
+| M8 (clave de `uso_ia` hacia `perfiles`) | `sugerir-ficha` exige sesión, no perfil: un dueño recién registrado con el email sin confirmar todavía no tiene fila en `perfiles`, y su primera foto fallaría. |
+| Tope máximo de `radio_metros` (parte de M5) | El radio no tiene tope por decisión de diseño documentada; hay una prueba con 100 km. Sí se aplicó el mínimo de 100 m. |
+| Dominio propio | Se decidió no pagar servicios para este proyecto; está registrado como pendiente para un uso real. |
+
+## 4. Pendiente (honesto)
+
+Quedan sin aplicar en esta versión, por orden de importancia:
+
+- **Del lado de la persona (no se puede hacer desde el código):** cargar el secreto `PASE_SECRET` en
+  Supabase y desplegar `sugerir-ficha` y `subir-foto`; el tope de gasto en la consola de Anthropic;
+  un correo propio (SMTP) para el límite de registros por hora; traducir la plantilla del correo de
+  recuperación; actualizar Trello (TR1 y TR2; el conector de Trello no está autorizado en esta sesión).
+- **Diseño:** sistema de color por estado y paleta unificada, alta de mascota en cuatro pasos,
+  alerta de pérdida arriba con un solo mapa en la ficha, lugar propio para el botón AA, partir el
+  diálogo de pérdida desde el escaneo que lo disparó.
+- **Peso:** miniaturas de las fotos (W3).
+- **Proceso:** ramas, PR e integración continua quedan como hábito para el próximo proyecto.
+
+## 5. Pruebas
+
+- 46 pruebas unitarias sin red (`npm test`), 16 de ellas nuevas para esta versión.
+- Pruebas de punta a punta contra producción (`PRUEBAS_EN_PRODUCCION=si npm run test:e2e`), con
+  cuentas temporales que se borran solas; se agregó `privacidad-datos.mjs` y se adaptaron las que
+  leían datos que la base ya no devuelve.
+- Las migraciones se aplicaron a la base de producción y se verificaron contra el catálogo.

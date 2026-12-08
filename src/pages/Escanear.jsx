@@ -1,3 +1,4 @@
+import IngresarCodigo from '../components/IngresarCodigo'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import jsQR from 'jsqr'
@@ -71,7 +72,7 @@ export default function Escanear() {
         await videoRef.current.play()
         escanearCuadro()
       } catch {
-        setError('No pudimos acceder a la cámara. Revisá los permisos del navegador.')
+        setError('camara')
       }
     }
 
@@ -105,10 +106,22 @@ export default function Escanear() {
         </div>
       ) : error ? (
         <>
-          <p className="ayuda error" role="alert">{error}</p>
+          {error === 'camara' ? (
+            <div role="alert">
+              <p className="ayuda error">No pudimos usar la cámara.</p>
+              <p className="ayuda">
+                Si el navegador te preguntó y dijiste que no, tocá el candado de la barra de
+                direcciones, permití la cámara y volvé a intentar. También podés escribir el
+                código que está impreso en la placa.
+              </p>
+            </div>
+          ) : (
+            <p className="ayuda error" role="alert">{error}</p>
+          )}
           <button className="boton" type="button" onClick={escanearOtro}>
-            <ScanLine size={18} aria-hidden="true" /> Escanear otro código
+            <ScanLine size={18} aria-hidden="true" /> {error === 'camara' ? 'Reintentar con la cámara' : 'Escanear otro código'}
           </button>
+          <IngresarCodigo />
         </>
       ) : (
         <div className="visor-camara">

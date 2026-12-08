@@ -5,7 +5,7 @@
 import { Link } from 'react-router-dom'
 import Encabezado from '../components/Encabezado'
 
-const ACTUALIZADA = '18 de noviembre de 2026'
+const ACTUALIZADA = '8 de diciembre de 2026'
 
 export default function Privacidad() {
   return (
@@ -24,12 +24,14 @@ export default function Privacidad() {
       <p>
         No necesitás cuenta para ver su ficha ni para avisar. Cuando abrís la ficha queda
         registrada la fecha y la hora. Si tu navegador ya le había dado permiso de ubicación a esta
-        app, también tu ubicación aproximada; nunca te lo pedimos solo por mirar.
+        app, también tu ubicación; nunca te lo pedimos solo por mirar. Pasados 30 días, esa
+        ubicación se reduce a una zona de aproximadamente un kilómetro.
       </p>
       <p>
         Si avisás, guardamos el lugar que marcaste (o que describiste), lo que escribiste y, si lo
         dejaste, tu contacto. Eso lo ve solamente la familia de la mascota, para poder
-        encontrarla. Si después creás una cuenta, el aviso queda asociado a ella.
+        encontrarla. Tu contacto se borra 30 días después de que se cierra el caso. Si después
+        creás una cuenta, el aviso queda asociado a ella.
       </p>
 
       <h2>Si tenés una cuenta</h2>
@@ -47,8 +49,10 @@ export default function Privacidad() {
         Quien escanea la placa ve el nombre, la foto y los datos de la mascota que vos elegiste
         mostrar. <strong>Nunca ve tu domicilio.</strong> Tu teléfono no se muestra nunca escrito
         en pantalla: solo viaja dentro de los botones de llamar y de WhatsApp, y únicamente
-        mientras la mascota está reportada como perdida. Si la reportás como perdida, se muestra
-        una zona aproximada (no un punto exacto) de dónde se la vio por última vez.
+        cuando la familia confirmó que la mascota está perdida (o cuando pasó el plazo que ella
+        eligió para responder y la búsqueda se activó sola). Mientras es solo una sospecha, no se
+        muestra. Si la reportás como perdida, se muestra una zona de unos 100 metros, no un punto
+        exacto, de dónde se la vio por última vez.
       </p>
 
       <h2>Para qué se usan los datos</h2>
@@ -77,7 +81,9 @@ export default function Privacidad() {
       <h2>Cuánto tiempo se guardan</h2>
       <p>
         Mientras tengas tu cuenta. Si das de baja una mascota, deja de verse pero su historial se
-        conserva. Si eliminás tu cuenta, se borra todo al instante y para siempre: tus datos, tus
+        conserva. Lo que tiene que ver con terceros dura menos: la ubicación de quien escanea se
+        reduce a una zona a los 30 días y el contacto de quien avisó se borra 30 días después de
+        cerrado el caso. Si eliminás tu cuenta, se borra todo al instante y para siempre: tus datos, tus
         mascotas, sus fotos, sus casos, avisos y escaneos. Los avisos que diste sobre mascotas de
         otras personas quedan en esos casos, pero sin tu nombre ni tu contacto.
       </p>

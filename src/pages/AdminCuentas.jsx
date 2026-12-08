@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Encabezado from '../components/Encabezado'
 import Cargando from '../components/Cargando'
+import { mensajeDeError } from '../lib/errores'
 
 function formatearFecha(iso) {
   if (!iso) return '—'
@@ -98,7 +99,7 @@ export default function AdminCuentas() {
       }
 
       const { data, error: errorRpc } = await supabase.rpc('admin_listar_cuentas')
-      if (errorRpc) setError('No pudimos cargar las cuentas: ' + errorRpc.message)
+      if (errorRpc) setError(mensajeDeError(errorRpc, 'cargar las cuentas'))
       setCuentas(data || [])
       setVerificando(false)
     }
@@ -117,7 +118,7 @@ export default function AdminCuentas() {
     const { data, error: errorRpc } = await supabase.rpc('admin_detalle_cuenta', { p_id: id })
     setCargandoDetalle(false)
     if (errorRpc) {
-      setError('No pudimos cargar el detalle: ' + errorRpc.message)
+      setError(mensajeDeError(errorRpc, 'cargar el detalle'))
       return
     }
     setDetalle(data)

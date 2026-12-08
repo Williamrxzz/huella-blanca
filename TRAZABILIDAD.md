@@ -2122,3 +2122,156 @@ mejora la comprensión y el logo conviene que lo defina el dueño.
 - Batería completa con la interfaz nueva (antes de corregir lo de Chrome): 19
   de 21 en verde; una corrida anterior se había cortado por falta de internet
   y se repitió entera.
+
+## 2026-12-08 — Devolución de la entrega final, bloque 1: seguridad y privacidad
+
+La revisión de la docente (informe de pruebas y documento de recomendaciones,
+sobre el tag `entrega-final`) encontró que la regla número uno del proyecto, el
+domicilio jamás se expone, se cumplía en la pantalla pero no en las respuestas
+de la base. Es el mismo error que ya se había corregido con el teléfono el
+2026-09-19: el dato se esconde en la pantalla y viaja igual. Se resuelve igual:
+que la base no devuelva lo que la pantalla no debe mostrar.
+
+**Migración `20261208000001_seguridad_privacidad.sql`** (repetible):
+
+- **S1.** `registrar_escaneo()` devolvía `distancia_m`, la distancia exacta
+  entre el punto enviado y el domicilio. Con tres llamadas desde puntos
+  distintos se triangula la casa, y el código de la placa no es secreto (está
+  en el collar y en el afiche). Ahora devuelve solo `{"ok": true}`. El
+  frontend no usaba esa respuesta. Queda un residuo, aceptado: si hay un caso
+  abierto, `ficha_publica()` dice que está abierto, y que lo abre un escaneo
+  fuera del radio da un bit por caso (cada uno avisa al dueño y necesita su
+  respuesta o el plazo de espera), no una distancia.
+- **S2.** (a) El teléfono ahora viaja solo con un caso `perdida`; una
+  `posible_perdida` la abre cualquiera con el código, y entregaba el número.
+  (b) Tope de 30 escaneos por hora y por mascota; responde igual que un
+  escaneo normal, para no dar pistas. **Cambia una regla documentada** (antes
+  valía `perdida` o `posible_perdida`): quien encuentra una mascota con una
+  sospecha sin confirmar no ve el botón de contacto, solo "La vi acá" / "Está
+  conmigo", que avisa a la familia al instante; el contacto aparece cuando
+  confirman o pasa el plazo que el dueño eligió.
+- **S3.** La última ubicación del caso salía exacta aunque la ficha dibujara
+  una zona de 100 m. Se redondea a 3 decimales.
+- **S4.** La política de lectura abierta del bucket permitía listarlo. Se
+  reemplaza por una de lectura solo de la propia carpeta, que además necesita
+  el borrado de fotos del dueño (en PostgreSQL un `DELETE` con `WHERE` aplica
+  también las políticas de lectura): quitarla sin más habría roto "reemplazar
+  foto". Ver una foto por su URL no necesita política: el bucket es público.
+- **S7.** `anon` ya no tiene ningún permiso de tabla (solo usa funciones) y
+  `authenticated` pierde `TRUNCATE`, `REFERENCES`, `TRIGGER` y `MAINTAIN`, que
+  RLS no cubre, y la escritura directa de `avistamientos`, `escaneos`,
+  `notificaciones` y `placas`, que solo escriben las funciones.
+- **M6.** `minimizar_datos_antiguos()`, una vez por día con `pg_cron`: a los
+  30 días la ubicación de los escaneos se redondea a ~1 km, el contacto de
+  quien avisó en un caso cerrado se borra y se vacía el registro de uso de la
+  IA de más de un día. No se elimina ninguna fila.
+
+**Código.** S6: el pase de las fotos se firma con `PASE_SECRET` y no con la
+clave `service_role` (hasta que esté cargado, usa la clave de siempre, para que
+desplegar no rompa nada). M1: la política de privacidad dice lo que ahora es
+cierto (zona de ~100 m, teléfono solo con pérdida confirmada, plazos de
+30 días). `FichaPublica.jsx`: con una posible pérdida invita a avisar desde
+la propia ficha.
+
+**S5 no va en este bloque**: dejar de verificar ante cualquier error 4xx de la
+API rompería la app el día que se acabe el crédito de Anthropic (también es un
+4xx), y la regla del proyecto es que la app siga funcionando sin la IA. Va en el
+bloque de IA, distinguiendo "imagen inválida" de "servicio no disponible".
+
+**Pruebas.** `tests/unit/seguridad.test.mjs` (7): aplica la migración sobre el
+esquema en PGlite; sin la migración fallan las 7. `tests/e2e/privacidad-datos.mjs`
+contra la base real. Se adaptaron `notificaciones`, `push`, `reemplazo-paseo` y
+la unitaria del esquema, que leían `lejos_de_casa` y `caso_id` de la respuesta.
+
+## 2026-12-08 — Devolución de la entrega final, bloque 2: integridad de los datos
+
+Migración `20261208000002_integridad_datos.sql` (repetible, parte de la del
+bloque 1). Lo que la revisión marcó como "errores de datos confirmados en el
+código" (D1–D6) y los problemas de modelo (M2–M5, M7).
+
+- **D1 / M2.** `cerrada` significaba "volvió a casa" y también "se dio de baja
+  la mascota", y `admin_estadisticas()` contaba las dos como reencuentro: cada
+  mascota dada de baja con un caso abierto inflaba la métrica principal. Nueva
+  columna `motivo_cierre` (`reencuentro`, `falsa_alarma`, `baja`), rellenada
+  para los casos que ya existían (aproximación documentada en la migración: sin
+  rescatista, agradecimiento ni foto y con la mascota inactiva = `baja`).
+  "Reencuentros" cuenta solo los reales; la barra "Casos por estado" tiene una
+  categoría propia para la baja y otra para la falsa alarma.
+- **D2.** El dueño podía escribir `estado = 'cerrada'` directo (y crear un caso
+  ya cerrado), salteándose `cerrar_caso()`, que valida al rescatista. Se
+  resolvió con las políticas de RLS (no con un trigger: PGlite no soporta
+  `raise exception`, y la política se prueba sin trampas): el dueño crea casos
+  abiertos, edita los abiertos y puede descartarlos, nada más. `cerrar_caso()`
+  y el trigger de baja corren como dueño de la tabla y siguen cerrando.
+  `tests/e2e/bajas-logicas.mjs` probaba justamente lo contrario; se actualizó.
+- **D3.** La placa quedaba activa al dar de baja la mascota, y
+  `registrar_avistamiento()` no miraba `mascotas.activa`. El trigger de baja
+  ahora también da de baja la placa (y se corrigieron las que ya habían
+  quedado así); el aviso exige mascota activa.
+- **D4 / M3.** Un aviso abría el caso con `origen = 'automatico'`, y la ficha
+  decía "se detectó un escaneo lejos de su domicilio" cuando en realidad había
+  avisado una persona. Origen nuevo `aviso`; `ficha_publica()` lo devuelve y
+  la ficha lo cuenta bien. En el panel, "Está conmigo" ahora también aparece
+  para una sospecha que abrió un aviso (antes solo para las automáticas: una
+  falsa alarma de aviso no se podía descartar).
+- **D5** (panel del administrador sin filtrar por dueño) y **D6** (el mapa no
+  lee `escaneos`) son de pantalla: van en el bloque de funcionamiento y en el de
+  diseño.
+- **M4.** Se quitan `mascotas.mostrar_salud` y `avistamientos.escaneo_id` (sin
+  ningún uso en el código ni en las funciones) y `sin_asignar` del check de
+  placas. `avistamientos.foto_url` queda, comentada, para TRA07.
+- **M5.** Radio mínimo de 100 m, coordenadas dentro de rango y situación del
+  aviso obligatoria, también en la base. Van `NOT VALID`: rigen para lo nuevo y
+  no frenan la migración por una fila vieja. El radio **no** tiene tope, como
+  se decidió: la docente sugería un máximo y hay una prueba con 100 km.
+- **M7.** Índice duplicado de `placas.codigo`.
+- **M8 no se aplica.** `uso_ia.perfil_id` apunta a `auth.users` y no a
+  `perfiles` por una razón: `sugerir-ficha` exige sesión, no perfil, y un dueño
+  recién registrado con el email sin confirmar todavía no tiene fila en
+  `perfiles` (la crea el panel en su primer ingreso). Con la clave a `perfiles`,
+  su primera foto fallaría.
+- **DAT02 / DAT03.** El tiempo de recuperación (mediana, en horas) y los avisos
+  por búsqueda se guardaban y ninguna consulta los usaba: ahora salen en
+  `admin_estadisticas()` y en dos tarjetas de `/admin/estadisticas`.
+
+**Pruebas.** `tests/unit/integridad.test.mjs` (7): sin la migración fallan 6
+(la séptima, que se puede aplicar dos veces, pasa igual).
+
+
+## 2026-12-08 — Devolución de la entrega final, bloque 3: funcionamiento
+
+Hallazgos 4, 5, 6, 12, 14 y D5 del informe.
+
+- **Pantalla en blanco (5):** `App.jsx` tenía rutas sin comodín y sin límite de errores. Ahora hay
+  `<Route path="*">` (`NoEncontrada.jsx`) y `LimiteDeErrores.jsx` (error boundary, con "Reintentar"
+  y salida al inicio), que se reinicia al cambiar de ruta.
+- **Errores técnicos (6, 34):** `src/lib/errores.js` (`mensajeDeError`) reemplaza los
+  `error.message` de todas las pantallas por frases que dicen qué pasó (sin conexión, demasiados
+  pedidos, otra cosa) y qué hacer. La ficha pública usa `ErrorDeConexion.jsx`: reintenta sola al
+  volver la señal, muestra el código de la placa y, si el primer escaneo no llegó a registrarse,
+  lo registra al reintentar (DAT01).
+- **Ubicación (12):** `pedirUbicacion` ya no corta a los 8 s desde que se abre el cartel: espera la
+  respuesta (hasta 60 s) y recién ahí cuenta los 8 s; con permiso denegado sigue al instante.
+- **Doble envío (14):** el aviso de la ficha se bloquea con un `useRef` en el mismo instante del
+  toque (el estado de React llega tarde).
+- **D5:** el panel del administrador mostraba las mascotas de todos; ahora filtra por `dueno_id`
+  y los casos por esas mascotas.
+- Pruebas: `tests/unit/errores.test.mjs` y `tests/unit/ubicacion.test.mjs` (9 nuevas).
+
+## 2026-12-08 — Devolución de la entrega final, bloque 4: diseño y usabilidad (primera parte)
+
+Hallazgos 8, 9, 20, 36 y D6 y los de entrada/registro.
+
+- **Mapa de avisos:** muestra también los escaneos (puntos amarillos y lista "Veces que
+  escanearon la placa"), solo los de la búsqueda que se mira (la actual o, si no hay, la última), y
+  ofrece "Falsa alarma" en una posible pérdida. Antes se mezclaban los avisos de casos viejos.
+- **Panel:** una posible pérdida muestra la pregunta "¿Está X perdida?" con qué la originó.
+- **Inicio, escaneo y placa no reconocida:** `IngresarCodigo` permite escribir el código impreso en
+  la placa; con la cámara bloqueada se explica cómo permitirla. La placa no reconocida dice qué pudo
+  pasar.
+- **Contraseñas:** `CampoContrasena` con botón para mostrarla (login, registro, restablecer, aviso).
+- **Alta:** el sexo ya no viene preseleccionado (es obligatorio) y el domicilio no se muestra como
+  coordenadas.
+- **Ficha:** enlace visible "¿Qué es Huella Blanca? Ir al inicio".
+- Pendiente del bloque: sistema de color y estados, logo, alta en pasos, banda de pérdida arriba y
+  un solo mapa en la ficha.

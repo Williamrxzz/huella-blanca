@@ -11,7 +11,19 @@ registrarse. El dueño usa la app instalable para gestionar la búsqueda.
 **Producción**: https://huella-blanca.vercel.app ·
 **Ficha de ejemplo** (sin tocar datos reales): https://huella-blanca.vercel.app/ejemplo
 
-## Estado (versión final de la entrega: tag `entrega-final`)
+## Versión publicada
+
+**En Vercel está publicada la versión `v1.1.0`** (tag `v1.1.0`, con su release en GitHub): la
+entrega final corregida según la devolución de la docente. El tag `entrega-final` conserva, sin
+moverse, la versión que se entregó. Las correcciones, con lo aplicado, las ideas elegidas y lo que no
+se aplicó, están en [`docs/Informe_Final_v1.1.0.md`](docs/Informe_Final_v1.1.0.md).
+
+**Sobre los tags de los sprints:** `sprint-1-entrega` a `sprint-4-entrega` marcan el cierre
+documental de cada sprint, no el momento en que se escribió el código: casi todo el código de los
+sprints 1 a 4 se escribió entre el 07/09 y el 21/09 y los tags se pusieron al entregar cada
+documento (el Backlog v5 lo reconoce). `sprint-5-entrega` es el cierre del backlog (18/11/2026).
+
+## Estado de la entrega original (tag `entrega-final`)
 
 Sprints 1 a 5 completos y backlog cerrado: de las 63 historias, **39
 terminadas**, **2 opcionales** (TRA07 y ADM03, para seguir si hay

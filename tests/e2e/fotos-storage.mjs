@@ -107,7 +107,7 @@ try {
   await ev(`document.querySelector('button[type=submit]').click(); true`)
   for (let i = 0; i < 30; i++) { const t = await ev(`document.querySelector('.error')?.innerText || ''`); if (t) break; await sleep(500) }
   const errorTxt = await ev(`document.querySelector('.error')?.innerText || ''`)
-  check('el guardado falló y se mostró el error', /horas_confirmacion|check/i.test(errorTxt), errorTxt.slice(0, 80))
+  check('el guardado falló y se mostró el error', /No pudimos guardar/i.test(errorTxt), errorTxt.slice(0, 80))
   await sleep(1500)
   fotos = fotosDe(A.id)
   check('la foto subida en ese intento se borró (rollback)', fotos.length === 1 && fotos[0] === rutaActual, JSON.stringify(fotos))
@@ -117,6 +117,7 @@ try {
   // ---- 4. crear con foto, con fallo y sin fallo ----
   await ir(`${B}/mascotas/nueva`); await sleep(1500)
   await set('#nombre-mascota', 'Nuevito')
+  await set('#sexo', 'hembra')
   await ev(`[...document.querySelectorAll('button')].find(b=>/ubicación actual/i.test(b.innerText)).click(); true`)
   await sleep(2500)
   habilitado = await elegirArchivo()
@@ -125,7 +126,7 @@ try {
   await set('#plazo-confirmacion', '999')
   await ev(`document.querySelector('button[type=submit]').click(); true`)
   for (let i = 0; i < 30; i++) { const t = await ev(`document.querySelector('.error')?.innerText || ''`); if (t) break; await sleep(500) }
-  check('alta fallida muestra el error', /horas_confirmacion|check/i.test(await ev(`document.querySelector('.error')?.innerText || ''`)))
+  check('alta fallida muestra el error', /No pudimos guardar/i.test(await ev(`document.querySelector('.error')?.innerText || ''`)))
   await sleep(1500)
   check('alta fallida: la foto subida se borró', JSON.stringify(fotosDe(A.id)) === JSON.stringify([rutaActual]), JSON.stringify(fotosDe(A.id)))
   check('alta fallida: no se creó la mascota', Number(db(`select count(*) from mascotas where dueno_id='${A.id}'`)[0].count) === 1)

@@ -21,7 +21,8 @@ body { margin: 0; }
   margin-bottom: 12px;
 }
 
-.encabezado-logo-enlace { display: inline-flex; }
+.encabezado-logo-enlace { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+.encabezado-nombre { font-weight: 700; font-size: 1rem; }
 
 /* Botón de volver: círculo tonal de 40 px, a la izquierda del logo. */
 .encabezado-volver {
@@ -50,7 +51,7 @@ h2 { font-size: calc(18px * var(--escala-texto)); margin: 28px 0 8px; }
   text-align: center;
   padding-top: 0;
   background-color: #faf9f7;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23e9e3da'%3E%3Cg transform='translate(14,18) rotate(-20)'%3E%3Crect x='0' y='9' width='38' height='9' rx='4.5'/%3E%3Ccircle cx='2' cy='7' r='5.5'/%3E%3Ccircle cx='2' cy='17' r='5.5'/%3E%3Ccircle cx='36' cy='7' r='5.5'/%3E%3Ccircle cx='36' cy='17' r='5.5'/%3E%3C/g%3E%3Cg transform='translate(96,86)'%3E%3Cellipse cx='0' cy='16' rx='11' ry='8.5'/%3E%3Cellipse cx='-12' cy='1' rx='4.5' ry='6.5'/%3E%3Cellipse cx='-4' cy='-8' rx='4' ry='5.5'/%3E%3Cellipse cx='5' cy='-8' rx='4' ry='5.5'/%3E%3Cellipse cx='13' cy='1' rx='4.5' ry='6.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23f1ece5'%3E%3Cg transform='translate(14,18) rotate(-20)'%3E%3Crect x='0' y='9' width='38' height='9' rx='4.5'/%3E%3Ccircle cx='2' cy='7' r='5.5'/%3E%3Ccircle cx='2' cy='17' r='5.5'/%3E%3Ccircle cx='36' cy='7' r='5.5'/%3E%3Ccircle cx='36' cy='17' r='5.5'/%3E%3C/g%3E%3Cg transform='translate(96,86)'%3E%3Cellipse cx='0' cy='16' rx='11' ry='8.5'/%3E%3Cellipse cx='-12' cy='1' rx='4.5' ry='6.5'/%3E%3Cellipse cx='-4' cy='-8' rx='4' ry='5.5'/%3E%3Cellipse cx='5' cy='-8' rx='4' ry='5.5'/%3E%3Cellipse cx='13' cy='1' rx='4.5' ry='6.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   background-repeat: repeat;
   animation: aparecer 0.5s ease-out;
 }
@@ -1135,8 +1136,10 @@ html[data-tema="oscuro"] .confirmacion { background: #1c3322; border-color: #2f5
 html[data-tema="oscuro"] .datos li { background: #262a30; }
 html[data-tema="oscuro"] .datos li.chip-hembra { background: #4a2636; }
 html[data-tema="oscuro"] .datos li.chip-macho { background: #1f3550; }
+/* El cartel del carácter también cambia de fondo: antes quedaba texto claro sobre fondo claro (1,56:1). */
+html[data-tema="oscuro"] .caracter { background: #1e2a38; }
 html[data-tema="oscuro"] .caracter,
-html[data-tema="oscuro"] .caracter p { color: #b8c6d4; }
+html[data-tema="oscuro"] .caracter p { color: #d3deea; }
 
 
 html[data-tema="oscuro"] .boton:disabled { background: #3a3f47; color: #a9adb3; }
@@ -1216,7 +1219,8 @@ html[data-contraste="alto"] .datos li span,
 html[data-contraste="alto"] .caracter p,
 html[data-contraste="alto"] .campo-archivo,
 html[data-contraste="alto"] .hora-avistamiento,
-html[data-contraste="alto"] .detalle-avistamiento,
+html[data-contraste="alto"] .detalle-avistamiento { color: #000; background: transparent; }
+/* El borde marcado queda solo para lo que se toca o se escribe: en textos comunes parecía un campo. */
 html[data-contraste="alto"] input,
 html[data-contraste="alto"] select,
 html[data-contraste="alto"] textarea { border: 2px solid #000; color: #000; background: #fff; }
@@ -1593,3 +1597,53 @@ html[data-contraste="alto"] .opcion-hoja small { color: #000; }
 }
 html[data-tema="oscuro"] .etiqueta-campo { color: #d6d5d1; }
 html[data-contraste="alto"] .etiqueta-campo { color: #000; }
+
+/* Pantallas de error (informe de pruebas, hallazgos 5 y 6): ícono, qué pasó y
+   una salida. Todo centrado y con los botones a lo ancho, como el resto. */
+.error-conexion { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.error-conexion > svg { color: var(--muted, #5c5f63); margin-top: 24px; }
+.error-conexion .caracter { text-align: center; width: 100%; }
+.codigo-placa { font: 700 1.4rem ui-monospace, Consolas, monospace; letter-spacing: 0.12em; margin: 4px 0; }
+.error-conexion .boton { width: 100%; }
+
+/* Contraseña con botón para mostrarla */
+.campo-contrasena { position: relative; }
+.campo-contrasena .entrada { padding-right: 52px; }
+.mostrar-contrasena {
+  position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 0; border-radius: 10px; color: inherit; cursor: pointer;
+}
+/* Entrada del código de la placa a mano */
+.ingresar-codigo { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.ingresar-codigo .fila-codigo { display: flex; gap: 8px; align-items: stretch; }
+.ingresar-codigo .fila-codigo .entrada { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 1px; }
+.ingresar-codigo .fila-codigo .boton { width: auto; margin: 0; }
+
+/* Pregunta pendiente sobre un caso: el dueño tiene que responder (hallazgo 8) */
+.pregunta-caso {
+  display: flex; flex-direction: column; gap: 4px; margin: 8px 0;
+  padding: 10px 12px; border-radius: 12px;
+  background: #fff4d6; color: #5c4300; border: 1px solid #e3b93c; font-size: 0.92rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pregunta-caso { background: #3d3210; color: #f5dc8a; border-color: #8a6d1c; }
+}
+:root[data-theme="dark"] .pregunta-caso { background: #3d3210; color: #f5dc8a; border-color: #8a6d1c; }
+
+/* Placa imprimible: invisible en pantalla; al imprimir es lo único que sale. */
+.placa-impresa { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  .placa-impresa, .placa-impresa * { visibility: visible; }
+  .placa-impresa { display: block; position: absolute; left: 0; top: 0; }
+  .placa-recorte {
+    width: 3.6cm; padding: 0.3cm; border: 1px dashed #000; border-radius: 0.5cm;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center;
+    color: #000; background: #fff; font-family: sans-serif;
+  }
+  .placa-recorte svg { width: 3cm; height: 3cm; }
+  .placa-recorte strong { font-size: 12pt; }
+  .placa-recorte span { font-size: 6.5pt; }
+  .placa-codigo { font-family: monospace; letter-spacing: 1px; font-size: 9pt !important; }
+}

@@ -6,6 +6,7 @@ import Cargando from '../components/Cargando'
 import SinFoto from '../components/SinFoto'
 import EstadoVacio from '../components/EstadoVacio'
 import { HeartHandshake } from 'lucide-react'
+import { mensajeDeError } from '../lib/errores'
 
 const ETIQUETA_SITUACION = {
   conmigo: 'Estaba con vos',
@@ -32,7 +33,7 @@ export default function HistorialColaboracion() {
   async function cargar() {
     const { data, error: errorHistorial } = await supabase.rpc('historial_colaboracion')
 
-    if (errorHistorial) setError('No pudimos cargar tu historial: ' + errorHistorial.message)
+    if (errorHistorial) setError(mensajeDeError(errorHistorial, 'cargar tu historial'))
     setAvistamientos(data?.avistamientos || [])
     setReencuentros(data?.reencuentros || [])
     setCargando(false)

@@ -19,6 +19,7 @@ import { limpiarRestos } from './limpiar.mjs'
 // Orden: primero las que solo usan la API (rápidas), después las de Chrome.
 const PRUEBAS = [
   { archivo: 'seguridad-rol.mjs', que: 'Una cuenta común no puede hacerse administradora' },
+  { archivo: 'privacidad-datos.mjs', que: 'Ubicación y teléfono: lo que la base entrega y lo que no (S1, S2, S3, S4, S7, M6)' },
   { archivo: 'bajas-logicas.mjs', que: 'Bajas lógicas garantizadas por la base; funciones solo con cuenta', servidor: 'preview' },
   { archivo: 'limite-ia.mjs', que: 'sugerir-ficha con sesión y límite de uso de la IA' },
   { archivo: 'notificaciones.mjs', que: 'Notificaciones al dueño (PER04, PER03)' },

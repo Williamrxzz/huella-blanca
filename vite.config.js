@@ -24,7 +24,8 @@ export default defineConfig({
       // escanea un collar no descarga la app entera en segundo plano.
       injectRegister: false,
       // Manejo de push (public/sw-push.js) sumado al service worker generado.
-      workbox: { importScripts: ['sw-push.js'] },
+      // Las pantallas de administración (gráficos, ~400 KB) no se descargan en cada instalación.
+      workbox: { importScripts: ['sw-push.js'], globIgnores: ['**/Admin*.js'] },
       manifest: {
         name: 'Huella Blanca',
         short_name: 'Huella Blanca',

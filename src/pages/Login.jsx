@@ -1,3 +1,4 @@
+import CampoContrasena from '../components/CampoContrasena'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -32,7 +33,9 @@ export default function Login() {
       <p className="ayuda">Accedé para gestionar la búsqueda de tu mascota.</p>
 
       <form className="formulario-aviso" onSubmit={iniciarSesion}>
+        <label className="etiqueta-campo" htmlFor="campo-email">Email</label>
         <input
+          id="campo-email"
           className="entrada"
           type="email"
           placeholder="Email"
@@ -42,11 +45,7 @@ export default function Login() {
           autoComplete="email"
           required
         />
-        <input
-          className="entrada"
-          type="password"
-          placeholder="Contraseña"
-          aria-label="Contraseña"
+        <CampoContrasena
           value={contrasena}
           onChange={(e) => setContrasena(e.target.value)}
           autoComplete="current-password"

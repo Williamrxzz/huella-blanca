@@ -1,6 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
+import IngresarCodigo from './components/IngresarCodigo'
 import BotonAccesibilidad from './components/BotonAccesibilidad'
+import LimiteDeErrores from './components/LimiteDeErrores'
+import NoEncontrada from './pages/NoEncontrada'
 import { supabase } from './lib/supabase'
 import { registrarServiceWorkerSiCorresponde } from './lib/serviceWorker'
 
@@ -72,10 +75,17 @@ function Inicio() {
 
       <Link className="boton" to="/login">Iniciar sesión</Link>
       <Link className="boton secundario" to="/escanear">Escanear un QR</Link>
+      <IngresarCodigo />
       <Link className="enlace-discreto" to="/ejemplo">Ver un ejemplo de ficha</Link>
       <Link className="enlace-discreto" to="/privacidad">Política de privacidad</Link>
     </main>
   )
+}
+
+// Una pantalla caída no arrastra a la siguiente: al cambiar de ruta se vuelve a intentar.
+function PantallasConLimite({ children }) {
+  const { pathname } = useLocation()
+  return <LimiteDeErrores key={pathname}>{children}</LimiteDeErrores>
 }
 
 function ServiceWorker() {
@@ -88,6 +98,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ServiceWorker />
+      <PantallasConLimite>
       <Suspense fallback={<main className="pagina" aria-busy="true" />}>
       <Routes>
         <Route path="/" element={<Inicio />} />
@@ -108,8 +119,10 @@ export default function App() {
         <Route path="/privacidad" element={<Privacidad />} />
         <Route path="/m/:codigo" element={<FichaPublica />} />
         <Route path="/ejemplo" element={<FichaPublica demo />} />
+        <Route path="*" element={<NoEncontrada />} />
       </Routes>
       </Suspense>
+      </PantallasConLimite>
       <BotonAccesibilidad />
     </BrowserRouter>
   )

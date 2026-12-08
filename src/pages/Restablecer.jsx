@@ -1,11 +1,13 @@
 // Elegir una contraseña nueva, desde el enlace del email de recuperación.
 // El enlace trae un token que el cliente de Supabase convierte en una sesión
 // de recuperación; con esa sesión se puede cambiar la contraseña.
+import CampoContrasena from '../components/CampoContrasena'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Encabezado from '../components/Encabezado'
 import Cargando from '../components/Cargando'
+import { mensajeDeError } from '../lib/errores'
 
 export default function Restablecer() {
   const navigate = useNavigate()
@@ -39,7 +41,7 @@ export default function Restablecer() {
         ? 'Elegí una contraseña distinta de la anterior.'
         : errorGuardar.code === 'weak_password'
           ? 'Esa contraseña es muy débil. Usá al menos 6 caracteres.'
-          : 'No pudimos guardarla: ' + errorGuardar.message)
+          : mensajeDeError(errorGuardar, 'guardarla'))
       return
     }
     setEstado('guardado')
@@ -72,22 +74,16 @@ export default function Restablecer() {
       <Encabezado />
       <h1>Elegí una contraseña nueva</h1>
       <form className="formulario-aviso" onSubmit={guardar}>
-        <input
-          className="entrada"
-          type="password"
-          placeholder="Contraseña nueva"
-          aria-label="Contraseña nueva"
+        <CampoContrasena
+          etiqueta="Contraseña nueva"
           value={contrasena}
           onChange={(e) => setContrasena(e.target.value)}
           autoComplete="new-password"
           minLength={6}
           required
         />
-        <input
-          className="entrada"
-          type="password"
-          placeholder="Repetila"
-          aria-label="Repetir la contraseña nueva"
+        <CampoContrasena
+          etiqueta="Repetir la contraseña nueva"
           value={repetida}
           onChange={(e) => setRepetida(e.target.value)}
           autoComplete="new-password"

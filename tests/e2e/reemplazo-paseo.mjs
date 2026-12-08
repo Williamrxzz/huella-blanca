@@ -103,7 +103,7 @@ try {
   check('activado por 1 día', Math.abs(Number(pausa.horas) - 24) < 0.2, Number(pausa.horas).toFixed(2))
   check('el panel muestra "De paseo hasta…" y "Más" ofrece terminarlo', /De paseo hasta/.test(await texto()) && (await opcionesMas()).includes('Terminar modo paseo'))
   r = await rpc('registrar_escaneo', { p_codigo: nuevo, p_lat: -46.5, p_lng: -67.6 })
-  check('en paseo, un escaneo a 8,8 km no abre caso ni avisa', r.j?.lejos_de_casa === false && JSON.stringify(casosY(M)) === '{"casos":0,"notis":0}', JSON.stringify(casosY(M)))
+  check('en paseo, un escaneo a 8,8 km no abre caso ni avisa', r.j?.ok === true && JSON.stringify(casosY(M)) === '{"casos":0,"notis":0}', JSON.stringify(casosY(M)))
   await elegirEnMas('Terminar modo paseo'); await sleep(3000)
   check('terminar el paseo lo apaga', db(`select pausado_hasta from mascotas where id = '${M}'`)[0].pausado_hasta === null && (await opcionesMas()).includes('Modo paseo'))
   // Un modo paseo vencido no cuenta
@@ -112,7 +112,7 @@ try {
   check('un paseo vencido no se muestra como activo', !/De paseo hasta/.test(await texto()) && (await opcionesMas()).includes('Modo paseo'))
   r = await rpc('registrar_escaneo', { p_codigo: nuevo, p_lat: -46.5, p_lng: -67.6 })
   const c = casosY(M)
-  check('sin paseo, el mismo escaneo abre la posible pérdida y avisa', r.j?.lejos_de_casa === true && c.casos === 1 && c.notis === 1, JSON.stringify(c))
+  check('sin paseo, el mismo escaneo abre la posible pérdida y avisa', r.j?.ok === true && c.casos === 1 && c.notis === 1, JSON.stringify(c))
   await ir('/panel')
   const conCaso = await opcionesMas()
   check('con un caso abierto no se ofrece el modo paseo', !conCaso.includes('Modo paseo') && !conCaso.includes('Terminar modo paseo'), JSON.stringify(conCaso))

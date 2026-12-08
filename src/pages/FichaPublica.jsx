@@ -1,5 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { genero } from '../lib/genero'
+import IngresarCodigo from '../components/IngresarCodigo'
+import CampoContrasena from '../components/CampoContrasena'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import { Phone } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { pedirUbicacion, pedirUbicacionSiYaHayPermiso } from '../lib/ubicacion'
@@ -7,6 +10,9 @@ import Encabezado from '../components/Encabezado'
 import { FICHA_EJEMPLO } from '../lib/fichaEjemplo'
 import AceptoPrivacidad from '../components/AceptoPrivacidad'
 import Cargando from '../components/Cargando'
+import ErrorDeConexion from '../components/ErrorDeConexion'
+import { esErrorDeRed, mensajeDeError } from '../lib/errores'
+import { guardarEnEspera, leerEnEspera, borrarEnEspera } from '../lib/avisoEnEspera'
 import SinFoto from '../components/SinFoto'
 
 function IconoWhatsApp(props) {
@@ -70,31 +76,53 @@ export default function FichaPublica({ demo = false }) {
   const [emailYaRegistrado, setEmailYaRegistrado] = useState(false)
   const [aceptaPrivacidad, setAceptaPrivacidad] = useState(false)
   const [notaContactoDemo, setNotaContactoDemo] = useState(false)
+  // Se marca en el mismo instante del toque (el estado de React llega tarde): con
+  // dos toques seguidos salían dos pedidos y el segundo daba error 409 (hallazgo 14).
+  const envioEnCurso = useRef(false)
+  // Aviso que no salió por falta de señal y espera a que vuelva (idea del informe: el collar
+  // se escanea justo donde a veces no hay cobertura).
+  const [enEspera, setEnEspera] = useState(() => (demo ? null : leerEnEspera(codigo)))
+  // DAT01 registra cada escaneo; si la primera vez no hubo conexión, se registra al reintentar.
+  const escaneoRegistrado = useRef(false)
+
+  const registrarEscaneo = useCallback(async () => {
+    if (escaneoRegistrado.current) return
+    escaneoRegistrado.current = true
+    // DAT01 pide registrar CADA escaneo, no solo los que tienen ubicación:
+    // sin permiso concedido de antes, igual queda la fecha y hora.
+    const ubicacion = await pedirUbicacionSiYaHayPermiso()
+    const { error: errorEscaneo } = await supabase.rpc('registrar_escaneo', {
+      p_codigo: codigo,
+      p_lat: ubicacion?.lat ?? null,
+      p_lng: ubicacion?.lng ?? null,
+    })
+    if (errorEscaneo) escaneoRegistrado.current = false
+  }, [codigo])
+
+  const cargarFicha = useCallback(async () => {
+    setCargando(true)
+    setError(null)
+    try {
+      const { data, error: errorFicha } = await supabase.rpc('ficha_publica', { p_codigo: codigo })
+      if (errorFicha) setError(errorFicha)
+      else {
+        setFicha(data)
+        registrarEscaneo() // si falló la primera vez, se recupera acá
+      }
+    } catch (e) {
+      setError(e)
+    }
+    setCargando(false)
+  }, [codigo, registrarEscaneo])
 
   useEffect(() => {
     if (demo) return // el ejemplo no lee ni registra nada
-
-    async function cargar() {
-      setCargando(true)
-      const { data, error } = await supabase.rpc('ficha_publica', { p_codigo: codigo })
-      if (error) setError(error.message)
-      else setFicha(data)
-      setCargando(false)
-    }
-    cargar()
-
-    async function registrarEscaneo() {
-      // DAT01 pide registrar CADA escaneo, no solo los que tienen ubicación:
-      // sin permiso concedido de antes, igual queda la fecha y hora.
-      const ubicacion = await pedirUbicacionSiYaHayPermiso()
-      await supabase.rpc('registrar_escaneo', {
-        p_codigo: codigo,
-        p_lat: ubicacion?.lat ?? null,
-        p_lng: ubicacion?.lng ?? null,
-      })
-    }
+    escaneoRegistrado.current = false
+    // La carga también la llama el botón Reintentar, por eso es una función aparte.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    cargarFicha()
     registrarEscaneo()
-  }, [codigo, demo])
+  }, [demo, cargarFicha, registrarEscaneo])
 
   async function abrirFormulario() {
     setMostrarFormulario(true)
@@ -130,9 +158,11 @@ export default function FichaPublica({ demo = false }) {
       return
     }
 
+    if (envioEnCurso.current) return
+    envioEnCurso.current = true
     setEnviando(true)
 
-    const { data, error } = await supabase.rpc('registrar_avistamiento', {
+    const datosAviso = {
       p_codigo: codigo,
       p_lat: ubicacion?.lat ?? null,
       p_lng: ubicacion?.lng ?? null,
@@ -140,7 +170,22 @@ export default function FichaPublica({ demo = false }) {
       p_situacion: situacion,
       p_mensaje: mensaje.trim() || null,
       p_contacto: contacto.trim() || null,
-    })
+    }
+    let respuesta
+    try {
+      respuesta = await supabase.rpc('registrar_avistamiento', datosAviso)
+    } catch (e) {
+      respuesta = { data: null, error: e }
+    } finally {
+      envioEnCurso.current = false
+    }
+    if (respuesta.error && esErrorDeRed(respuesta.error)) {
+      guardarEnEspera(codigo, datosAviso)
+      setEnEspera(datosAviso)
+      setEnviando(false)
+      return
+    }
+    const { data, error } = respuesta
 
     setEnviando(false)
     if (error || data?.ok === false) {
@@ -149,12 +194,43 @@ export default function FichaPublica({ demo = false }) {
         : data?.motivo === 'demasiados_avisos'
           // Tope de 20 avisos por hora (protege al dueño de avisos en bucle).
           ? `${ficha.nombre} recibió muchos avisos en la última hora y no podemos registrar más por ahora. Si está con vos, usá el botón para contactar a su familia.`
-          : 'No pudimos enviar el aviso. Revisá tu conexión y probá de nuevo.')
+          : mensajeDeError(error, 'enviar el aviso'))
       return
     }
     setAvistamientoId(data?.avistamiento_id || null)
     setAvisoEnviado(true)
   }
+
+  // Reintenta el aviso guardado: al volver la señal y al tocar "Reintentar ahora".
+  const reintentarEnEspera = useCallback(async () => {
+    const datos = leerEnEspera(codigo)
+    if (!datos || envioEnCurso.current) return
+    envioEnCurso.current = true
+    let respuesta
+    try {
+      respuesta = await supabase.rpc('registrar_avistamiento', datos)
+    } catch (e) {
+      respuesta = { data: null, error: e }
+    }
+    envioEnCurso.current = false
+    if (respuesta.error && esErrorDeRed(respuesta.error)) return // sigue sin señal
+    borrarEnEspera(codigo)
+    setEnEspera(null)
+    if (!respuesta.error && respuesta.data?.ok !== false) {
+      setAvistamientoId(respuesta.data?.avistamiento_id || null)
+      setAvisoEnviado(true)
+    }
+  }, [codigo])
+
+  useEffect(() => {
+    if (demo || !enEspera) return
+    window.addEventListener('online', reintentarEnEspera)
+    const reloj = setInterval(reintentarEnEspera, 20000)
+    // Al reabrir la página con un aviso guardado, se intenta enviar enseguida.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    reintentarEnEspera()
+    return () => { window.removeEventListener('online', reintentarEnEspera); clearInterval(reloj) }
+  }, [demo, enEspera, reintentarEnEspera])
 
   async function crearCuentaYReclamar(e) {
     e.preventDefault()
@@ -177,7 +253,7 @@ export default function FichaPublica({ demo = false }) {
       setErrorCuenta(
         yaTieneCuenta
           ? 'Ese email ya tiene una cuenta. Iniciá sesión desde el panel para vincular tu ayuda.'
-          : errorRegistro.message
+          : mensajeDeError(errorRegistro, 'crear tu cuenta')
       )
       return
     }
@@ -211,23 +287,26 @@ export default function FichaPublica({ demo = false }) {
   if (cargando) return <Cargando texto="Buscando la mascota…" />
 
   if (error) return (
-    <main className="pagina">
-      <Encabezado />
-      <h1>Ocurrió un problema</h1>
-      <p className="ayuda">{error}</p>
-    </main>
+    <ErrorDeConexion
+      mensaje={mensajeDeError(error, 'abrir la ficha de esta mascota')}
+      onReintentar={cargarFicha}
+      codigo={codigo}
+    />
   )
 
   if (!ficha?.encontrada) return (
     <main className="pagina">
       <Encabezado />
       <h1>Placa no reconocida</h1>
-      <p>Esta placa no está registrada.</p>
+      <p>No encontramos ninguna mascota con este código. Puede que la placa se haya dado de baja
+        o que el código esté mal escrito.</p>
       <p className="ayuda">Código leído: {codigo}</p>
+      <IngresarCodigo />
     </main>
   )
 
   const perdida = ficha.estado === 'perdida' || ficha.estado === 'posible_perdida'
+  const g = genero(ficha.sexo)
 
   return (
     <main className="pagina pagina-ficha">
@@ -254,11 +333,13 @@ export default function FichaPublica({ demo = false }) {
             </strong>
             <p>
               {ficha.estado !== 'perdida'
-                ? 'Se detectó un escaneo lejos de su domicilio y el dueño todavía no lo confirmó.'
+                ? `${ficha.origen === 'aviso'
+                    ? `Alguien avisó que ${g.lo} vio y su familia todavía no lo confirmó.`
+                    : 'Se detectó un escaneo lejos de su domicilio y el dueño todavía no lo confirmó.'} Si ${g.lo} ves, avisá desde acá: su familia recibe tu aviso al instante.`
                 : ficha.perdida_automatica
                   // PER03 b: pasó sola a perdida porque nadie respondió la alerta.
-                  ? 'La detectamos lejos de su casa y su familia todavía no respondió. Si la ves, avisá.'
-                  : 'Su familia confirmó que no está en casa. Si la ves, avisá.'}
+                  ? `${ficha.origen === 'aviso' ? `Alguien avisó que ${g.lo} vio` : 'La detectamos lejos de su casa'} y su familia todavía no respondió. Si ${g.lo} ves, avisá.`
+                  : `Su familia confirmó que no está en casa. Si ${g.lo} ves, avisá.`}
             </p>
             {ficha.mensaje_perdida && (
               <blockquote className="alerta-mensaje">
@@ -271,7 +352,7 @@ export default function FichaPublica({ demo = false }) {
       )}
 
       <h1>¡Hola! Soy {ficha.nombre}</h1>
-      <p className="ayuda">Llamala por su nombre, para que se acerque con más confianza.</p>
+      <p className="ayuda">Llamal{ficha.sexo === 'macho' ? 'o' : 'a'} por su nombre, para que se acerque con más confianza.</p>
 
       <ul className="datos">
         {ficha.especie && <li><span>Especie:</span> {ficha.especie}</li>}
@@ -340,7 +421,18 @@ export default function FichaPublica({ demo = false }) {
         </div>
       )}
 
-      {avisoEnviado ? (
+      {enEspera && !avisoEnviado ? (
+        <div className="confirmacion" role="status">
+          <strong>Sin señal: tu aviso está guardado.</strong>
+          <p>
+            Se envía solo cuando vuelva la conexión. Dejá esta página abierta o volvé a
+            abrirla más tarde; no hace falta que lo escribas de nuevo.
+          </p>
+          <button className="boton secundario" type="button" onClick={reintentarEnEspera}>
+            Reintentar ahora
+          </button>
+        </div>
+      ) : avisoEnviado ? (
         <>
           <div className="confirmacion">
             ¡Gracias! Avisamos al dueño de {ficha.nombre}.
@@ -380,11 +472,7 @@ export default function FichaPublica({ demo = false }) {
                 autoComplete="email"
                 required
               />
-              <input
-                className="entrada"
-                type="password"
-                placeholder="Contraseña"
-                aria-label="Contraseña"
+              <CampoContrasena
                 value={contrasenaCuenta}
                 onChange={(e) => setContrasenaCuenta(e.target.value)}
                 autoComplete="new-password"
@@ -484,6 +572,7 @@ export default function FichaPublica({ demo = false }) {
           </button>
         </form>
       )}
+      <Link className="enlace-discreto" to="/">¿Qué es Huella Blanca? Ir al inicio</Link>
       </div>
     </main>
   )

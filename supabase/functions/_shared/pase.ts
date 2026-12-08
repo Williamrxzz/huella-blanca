@@ -4,8 +4,12 @@
 // la MISMA imagen que `sugerir-ficha` ya clasificó. Si cambian los bytes o la
 // cuenta, el pase no sirve y se vuelve a clasificar.
 //
-// La clave de firma es la service_role key del proyecto, que ambas funciones
-// reciben del entorno y nunca sale del servidor.
+// La clave de firma es un secreto propio (`PASE_SECRET`, que ambas funciones
+// leen del entorno y nunca sale del servidor): usar la service_role key, la
+// más poderosa del proyecto, para firmar algo que circula por el navegador
+// agrandaría el daño si alguna vez se filtrara (S6). Mientras `PASE_SECRET` no
+// esté cargado se usa la service_role key, como hasta ahora, para que desplegar
+// el código no rompa nada; el paso a hacer es cargarlo (ver TRAZABILIDAD.md).
 
 const VIGENCIA_MS = 2 * 60 * 60 * 1000 // dos horas para terminar el formulario
 
@@ -28,7 +32,7 @@ export async function sha256Hex(bytes: Uint8Array) {
 }
 
 async function claveHmac() {
-  const secreto = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  const secreto = Deno.env.get('PASE_SECRET') || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || ''
   return crypto.subtle.importKey('raw', new TextEncoder().encode(secreto), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify'])
 }
 

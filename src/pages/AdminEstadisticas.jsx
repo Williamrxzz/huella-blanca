@@ -6,12 +6,14 @@ import {
 import { supabase } from '../lib/supabase'
 import Encabezado from '../components/Encabezado'
 import Cargando from '../components/Cargando'
+import { mensajeDeError } from '../lib/errores'
 
 const ESTADOS = {
   perdida: 'Perdidas',
   posible_perdida: 'Posible pérdida',
-  cerrada: 'Reencuentros',
-  descartada: 'Descartadas',
+  reencuentro: 'Reencuentros',
+  falsa_alarma: 'Falsas alarmas',
+  baja: 'Mascota dada de baja',
 }
 
 function etiquetaDia(iso) {
@@ -93,7 +95,7 @@ export default function AdminEstadisticas() {
         return
       }
       const { data, error: errorRpc } = await supabase.rpc('admin_estadisticas')
-      if (errorRpc) setError('No pudimos cargar las estadísticas: ' + errorRpc.message)
+      if (errorRpc) setError(mensajeDeError(errorRpc, 'cargar las estadísticas'))
       else setDatos(data)
     }
     iniciar()
@@ -126,6 +128,8 @@ export default function AdminEstadisticas() {
             <Tarjeta valor={t.avisos} titulo="Avisos recibidos" />
             <Tarjeta valor={t.casos_abiertos} titulo="Casos abiertos" />
             <Tarjeta valor={t.reencuentros} titulo="Reencuentros" />
+            <Tarjeta valor={t.tiempo_recuperacion_horas == null ? '—' : `${t.tiempo_recuperacion_horas} h`} titulo="Tiempo de recuperación (mediana)" />
+            <Tarjeta valor={t.avisos_por_caso ?? '—'} titulo="Avisos por búsqueda (promedio)" />
           </div>
 
           <GraficoPorDia titulo="Escaneos por día" datos={datos.escaneos_por_dia} unidad="escaneos" />

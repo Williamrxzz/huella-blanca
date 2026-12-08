@@ -42,17 +42,18 @@ try {
 
   // ---- 1. escaneo cerca de casa, sin caso: NO avisa ----
   let r = await rpc('registrar_escaneo', { p_codigo: codigo, p_lat: -46.4381, p_lng: -67.5281 })
-  check('escaneo cerca de casa registra ok', r.s === 200 && r.j.ok === true && !r.j.lejos_de_casa, JSON.stringify(r.j))
+  check('escaneo cerca de casa registra ok y la respuesta no trae distancia (S1)', r.s === 200 && JSON.stringify(r.j) === '{"ok":true}', JSON.stringify(r.j))
   check('...y NO genera notificación', cuantas(D) === 0, cuantas(D))
 
   // ---- 2. escaneo lejos: posible pérdida → aviso ----
   r = await rpc('registrar_escaneo', { p_codigo: codigo, p_lat: -46.4600, p_lng: -67.5280 })
-  check('escaneo lejos abre posible pérdida', r.s === 200 && r.j.lejos_de_casa === true && r.j.caso_id, JSON.stringify(r.j))
+  const casosLejos = db(`select id from casos_perdida where mascota_id = '${M}' and estado = 'posible_perdida'`)
+  check('escaneo lejos abre posible pérdida y la respuesta no lo cuenta (S1)', r.s === 200 && JSON.stringify(r.j) === '{"ok":true}' && casosLejos.length === 1, JSON.stringify(r.j))
   let n = ultimaNoti(D)
   check('genera notificación tipo posible_perdida con distancia', n?.tipo === 'posible_perdida' && /km de tu casa/.test(n.cuerpo) && /Notis/.test(n.titulo), n && `${n.titulo} — ${n.cuerpo}`)
   let env = await esperarEnvio(n.id)
   check('la Edge Function la marcó como enviada (sin suscripción todavía)', env?.enviada_en && env.resultado?.sin_suscripcion === true, JSON.stringify(env?.resultado))
-  const casoId = r.j.caso_id
+  const casoId = casosLejos[0]?.id
 
   // ---- 3. segundo escaneo lejos con caso abierto → tipo escaneo ----
   r = await rpc('registrar_escaneo', { p_codigo: codigo, p_lat: -46.4700, p_lng: -67.5280 })

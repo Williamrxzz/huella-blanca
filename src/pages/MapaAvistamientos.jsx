@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { iconoAviso, iconoCasa } from '../lib/leaflet-iconos'
-import { MapContainer, TileLayer, Marker, Circle, Popup, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Circle, CircleMarker, Popup, useMap } from 'react-leaflet'
 import { supabase } from '../lib/supabase'
 import { borrarFoto, fotoAJpegBase64, subirFoto, verificarFoto } from '../lib/fotos'
 import Encabezado from '../components/Encabezado'
@@ -10,6 +10,7 @@ import { MapPin, Megaphone } from 'lucide-react'
 import Cargando from '../components/Cargando'
 import EstadoVacio from '../components/EstadoVacio'
 import SelectorFoto from '../components/SelectorFoto'
+import { mensajeDeError } from '../lib/errores'
 
 const ETIQUETA_SITUACION = {
   conmigo: 'Está con esta persona',
@@ -215,12 +216,27 @@ export default function MapaAvistamientos() {
   const [cargando, setCargando] = useState(true)
   const [mascota, setMascota] = useState(null)
   const [avistamientos, setAvistamientos] = useState([])
+  const [escaneos, setEscaneos] = useState([])
+  const [casoVisto, setCasoVisto] = useState(null) // la búsqueda actual o, si no hay, la última
+  const [descartando, setDescartando] = useState(false)
   const [caso, setCaso] = useState(null)
   const [cerrando, setCerrando] = useState(false)
   const [errorCierre, setErrorCierre] = useState(null)
   const [error, setError] = useState(null)
   const [mostrarFormularioVolvio, setMostrarFormularioVolvio] = useState(false)
   const [compartiendo, setCompartiendo] = useState(false)
+
+  async function descartarSospecha() {
+    setDescartando(true)
+    setErrorCierre(null)
+    const { error: errorDescarte } = await supabase
+      .from('casos_perdida')
+      .update({ estado: 'descartada', cerrado_en: new Date().toISOString() })
+      .eq('id', caso.id)
+    setDescartando(false)
+    if (errorDescarte) setErrorCierre(mensajeDeError(errorDescarte, 'descartar la alarma'))
+    else await cargar()
+  }
 
   async function cargar() {
     const { data: { session } } = await supabase.auth.getSession()
@@ -247,6 +263,22 @@ export default function MapaAvistamientos() {
       .eq('mascota_id', id)
       .order('creado_en', { ascending: false })
 
+    // Los escaneos también son pistas: dónde y cuándo alguien leyó la placa (hallazgo 9).
+    const { data: datosEscaneos } = await supabase
+      .from('escaneos')
+      .select('id, lat, lng, distancia_m, ocurrido_en')
+      .eq('mascota_id', id)
+      .order('ocurrido_en', { ascending: false })
+      .limit(200)
+
+    const { data: ultimoCaso } = await supabase
+      .from('casos_perdida')
+      .select('id, estado, motivo_cierre, iniciado_en, cerrado_en')
+      .eq('mascota_id', id)
+      .order('iniciado_en', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+
     const { data: casoAbierto } = await supabase
       .from('casos_perdida')
       .select('id, estado, origen, ultima_lat, ultima_lng, iniciado_en')
@@ -256,6 +288,8 @@ export default function MapaAvistamientos() {
 
     setMascota(datosMascota)
     setAvistamientos(datosAvistamientos || [])
+    setEscaneos(datosEscaneos || [])
+    setCasoVisto(ultimoCaso || null)
     setCaso(casoAbierto || null)
     setCargando(false)
   }
@@ -263,7 +297,6 @@ export default function MapaAvistamientos() {
   // Carga inicial desde Supabase: el estado se actualiza cuando responde la base,
   // no de forma sincrónica. `cargar` también la llaman las acciones de la pantalla.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     cargar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, navigate])
@@ -281,7 +314,7 @@ export default function MapaAvistamientos() {
         setCerrando(false)
         setErrorCierre(errorSubida.codigo === 'foto_rechazada'
           ? 'Esa foto no se puede usar: elegí otra o cerrá el caso sin foto.'
-          : 'No pudimos subir la foto: ' + errorSubida.message)
+          : mensajeDeError(errorSubida, 'subir la foto'))
         return
       }
       fotoUrl = fotoNueva.url
@@ -301,7 +334,7 @@ export default function MapaAvistamientos() {
 
     setCerrando(false)
     setMostrarFormularioVolvio(false)
-    if (errorCierreCaso) setErrorCierre('No pudimos cerrar el caso: ' + errorCierreCaso.message)
+    if (errorCierreCaso) setErrorCierre(mensajeDeError(errorCierreCaso, 'cerrar el caso'))
     else cargar()
   }
 
@@ -314,12 +347,24 @@ export default function MapaAvistamientos() {
     </main>
   )
 
-  const conUbicacion = avistamientos.filter((a) => a.lat != null && a.lng != null)
-  const sinUbicacion = avistamientos.length - conUbicacion.length
+  // Solo lo de la búsqueda que se está mirando (la actual, o la última si ya cerró):
+  // los avisos de un caso viejo no se mezclan con los de hoy (D6, hallazgo 36).
+  const desde = casoVisto ? new Date(casoVisto.iniciado_en).getTime() : null
+  const hasta = casoVisto?.cerrado_en ? new Date(casoVisto.cerrado_en).getTime() : Infinity
+  const avisos = casoVisto ? avistamientos.filter((a) => a.caso_id === casoVisto.id) : []
+  const escaneosDelCaso = casoVisto
+    ? escaneos.filter((e) => {
+        const t = new Date(e.ocurrido_en).getTime()
+        return t >= desde && t <= hasta
+      })
+    : []
+  const escaneosConUbicacion = escaneosDelCaso.filter((e) => e.lat != null && e.lng != null)
+  const conUbicacion = avisos.filter((a) => a.lat != null && a.lng != null)
+  const sinUbicacion = avisos.length - conUbicacion.length
   // La consulta viene del más nuevo al más viejo; el número cuenta al revés
   // (1 = el primer aviso) para leer el recorrido en orden. El rojo es el aviso
   // más reciente que tiene ubicación, o sea el que se ve en el mapa.
-  const numeroDeAviso = (a) => avistamientos.length - avistamientos.indexOf(a)
+  const numeroDeAviso = (a) => avisos.length - avisos.indexOf(a)
   const idMasReciente = conUbicacion[0]?.id
 
   return (
@@ -337,6 +382,12 @@ export default function MapaAvistamientos() {
             <p>Cuando {mascota.nombre} vuelva a casa, cerrá el caso acá.</p>
           </div>
         </div>
+      )}
+
+      {caso?.estado === 'posible_perdida' && (
+        <button className="boton terciario" type="button" onClick={descartarSospecha} disabled={descartando}>
+          {descartando ? 'Descartando…' : `Falsa alarma: ${mascota.nombre} está conmigo`}
+        </button>
       )}
 
       {caso?.estado === 'perdida' && (
@@ -372,7 +423,15 @@ export default function MapaAvistamientos() {
         />
       )}
 
-      {avistamientos.length === 0 && (
+      {casoVisto && (
+        <p className="ayuda">
+          {caso
+            ? 'Mostramos lo de esta búsqueda.'
+            : `Mostramos lo de la última búsqueda (${casoVisto.estado === 'descartada' ? 'falsa alarma' : casoVisto.motivo_cierre === 'baja' ? 'dada de baja' : 'terminó en reencuentro'}).`}
+        </p>
+      )}
+
+      {avisos.length === 0 && (
         <EstadoVacio icono={MapPin} titulo={`Todavía nadie avisó que vio a ${mascota.nombre}`}>
           {caso
             ? 'Cuando alguien escanee su placa y avise, el aviso aparece acá con el lugar y la hora, y te llega una notificación. Compartir la búsqueda hace que más gente la vea.'
@@ -407,6 +466,7 @@ export default function MapaAvistamientos() {
           puntos={[
             [mascota.domicilio_lat, mascota.domicilio_lng],
             ...conUbicacion.map((a) => [a.lat, a.lng]),
+            ...escaneosConUbicacion.map((e) => [e.lat, e.lng]),
           ]}
         />
 
@@ -420,6 +480,22 @@ export default function MapaAvistamientos() {
         >
           <Popup>Radio de aviso: {mascota.radio_metros} m</Popup>
         </Circle>
+
+        {escaneosConUbicacion.map((e) => (
+          <CircleMarker
+            key={e.id}
+            center={[e.lat, e.lng]}
+            radius={6}
+            pathOptions={{ color: '#7a5a00', weight: 2, fillColor: '#f2b705', fillOpacity: 0.85 }}
+          >
+            <Popup>
+              <strong>Escanearon la placa</strong>
+              <br />
+              {formatearFecha(e.ocurrido_en)}
+              {e.distancia_m != null && <><br />A {Math.round(e.distancia_m)} m de casa</>}
+            </Popup>
+          </CircleMarker>
+        ))}
 
         {conUbicacion.map((a) => (
           <Marker
@@ -441,9 +517,9 @@ export default function MapaAvistamientos() {
         ))}
       </MapContainer>
 
-      {avistamientos.length > 0 && (
+      {avisos.length > 0 && (
         <ul className="lista-avistamientos">
-          {avistamientos.map((a) => (
+          {avisos.map((a) => (
             <li key={a.id}>
               <div className="fila-principal-avistamiento">
                 <span className="situacion-avistamiento">
@@ -461,6 +537,28 @@ export default function MapaAvistamientos() {
             </li>
           ))}
         </ul>
+      )}
+
+      {escaneosDelCaso.length > 0 && (
+        <>
+          <h2>Veces que escanearon la placa</h2>
+          <p className="ayuda">
+            Los puntos amarillos del mapa. Un escaneo no es un aviso: sirve para saber
+            por dónde pasó {mascota.nombre} aunque la persona no haya avisado.
+          </p>
+          <ul className="lista-avistamientos">
+            {escaneosDelCaso.map((e) => (
+              <li key={e.id}>
+                <div className="fila-principal-avistamiento">
+                  <span className="situacion-avistamiento">
+                    {e.lat != null ? `A ${Math.round(e.distancia_m ?? 0)} m de casa` : 'Sin ubicación'}
+                  </span>
+                  <span className="hora-avistamiento">{formatearFecha(e.ocurrido_en)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
 
     </main>

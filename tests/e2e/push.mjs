@@ -78,7 +78,7 @@ try {
   // provocar el aviso: escaneo lejos de casa → posible pérdida
   const antes = Number(db(`select count(*) from notificaciones where perfil_id='${P}'`)[0].count)
   const r = await rpc('registrar_escaneo', { p_codigo: codigo, p_lat: -46.4600, p_lng: -67.5280 })
-  check('escaneo lejos registrado', r.s === 200 && r.j.lejos_de_casa === true)
+  check('escaneo lejos registrado y abrió la posible pérdida', r.s === 200 && Number(db(`select count(*) from casos_perdida where mascota_id = (select mascota_id from placas where codigo = '${codigo}') and estado = 'posible_perdida'`)[0].count) === 1)
   let noti
   for (let i = 0; i < 15; i++) { noti = db(`select titulo, cuerpo, enviada_en, resultado from notificaciones where perfil_id='${P}' order by creado_en desc limit 1`)[0]; if (noti?.enviada_en) break; await sleep(1500) }
   check('la Edge Function envió el push (enviadas=1, sin fallas)', noti?.resultado?.enviadas === 1 && noti.resultado.fallidas === 0, JSON.stringify(noti?.resultado))

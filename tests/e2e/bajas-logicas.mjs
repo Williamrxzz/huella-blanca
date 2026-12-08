@@ -40,8 +40,12 @@ try {
   check('no puede borrar su mascota', db(`select count(*)::int c from mascotas where id = '${M}'`)[0].c === 1, r.s)
 
   // Las bajas lógicas siguen funcionando.
+  // Desde el 2026-12-08 el navegador no cierra un caso escribiendo el estado (D2):
+  // se cierra con cerrar_caso(), que valida al rescatista y guarda el motivo.
   r = await api('PATCH', `/rest/v1/casos_perdida?id=eq.${C}`, { estado: 'cerrada', cerrado_en: new Date().toISOString() }, rep, token)
-  check('cierra el caso (estado)', r.s === 200 && r.j?.[0]?.estado === 'cerrada', r.s)
+  check('escribir estado = cerrada directo → rechazado (D2)', (r.s === 401 || r.s === 403) && db(`select estado from casos_perdida where id = '${C}'`)[0].estado !== 'cerrada', r.s)
+  r = await api('POST', '/rest/v1/rpc/cerrar_caso', { p_caso_id: C }, {}, token)
+  check('cierra el caso con cerrar_caso()', r.s === 200 && r.j?.ok === true && db(`select estado, motivo_cierre from casos_perdida where id = '${C}'`)[0].motivo_cierre === 'reencuentro', JSON.stringify(r.j))
   r = await api('PATCH', `/rest/v1/mascotas?id=eq.${M}`, { activa: false }, rep, token)
   check('da de baja la mascota (activa = false)', r.s === 200 && r.j?.[0]?.activa === false, r.s)
 

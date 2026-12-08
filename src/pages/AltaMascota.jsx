@@ -9,6 +9,7 @@ import { X } from 'lucide-react'
 import Encabezado from '../components/Encabezado'
 import Cargando from '../components/Cargando'
 import SelectorFoto from '../components/SelectorFoto'
+import { mensajeDeError } from '../lib/errores'
 
 const CENTRO_INICIAL = { lat: -46.4380, lng: -67.5280 } // Caleta Olivia
 
@@ -39,7 +40,7 @@ export default function AltaMascota() {
 
   const [nombre, setNombre] = useState('')
   const [especie, setEspecie] = useState('perro')
-  const [sexo, setSexo] = useState('macho')
+  const [sexo, setSexo] = useState('')
   const [raza, setRaza] = useState('')
   const [tamano, setTamano] = useState('mediano')
   const [color, setColor] = useState('')
@@ -91,7 +92,7 @@ export default function AltaMascota() {
 
       setNombre(mascota.nombre)
       setEspecie(mascota.especie)
-      setSexo(mascota.sexo || 'macho')
+      setSexo(mascota.sexo || '')
       setRaza(mascota.raza || '')
       setTamano(mascota.tamano || 'mediano')
       setColor(mascota.color || '')
@@ -261,7 +262,7 @@ export default function AltaMascota() {
             : { tipo: 'bloqueo', motivo: errorSubida.message })
           return
         }
-        setError('No pudimos subir la foto: ' + errorSubida.message)
+        setError(mensajeDeError(errorSubida, 'subir la foto'))
         return
       }
       fotoUrl = fotoNueva.url
@@ -296,7 +297,7 @@ export default function AltaMascota() {
       if (errorUpdate) {
         // No quedó guardada: la foto recién subida no tiene a quién pertenecer.
         if (fotoNueva) await borrarFoto(fotoNueva.ruta)
-        setError(errorUpdate.message)
+        setError(mensajeDeError(errorUpdate, 'guardar los cambios'))
         return
       }
       // Se reemplazó la foto: la anterior ya no la usa nadie.
@@ -315,7 +316,7 @@ export default function AltaMascota() {
       // La mascota no se guardó: se borra la foto para no dejarla huérfana.
       if (fotoNueva) await borrarFoto(fotoNueva.ruta)
       setGuardando(false)
-      setError(errorInsert.message)
+      setError(mensajeDeError(errorInsert, 'guardar la mascota'))
       return
     }
 
@@ -435,7 +436,9 @@ export default function AltaMascota() {
           className="entrada"
           value={sexo}
           onChange={(e) => setSexo(e.target.value)}
+          required
         >
+          <option value="" disabled>Elegí una opción</option>
           <option value="macho">Macho</option>
           <option value="hembra">Hembra</option>
         </select>
@@ -520,7 +523,7 @@ export default function AltaMascota() {
 
         <p className="ayuda">
           {domicilio
-            ? `Domicilio marcado (${domicilio.lat.toFixed(5)}, ${domicilio.lng.toFixed(5)}). Tocá el mapa para corregirlo.`
+            ? 'Domicilio marcado en el mapa. Tocá otro punto para corregirlo.'
             : 'Tocá el mapa para marcar el domicilio.'}
           {' '}El círculo muestra el radio de aviso configurado abajo.
         </p>

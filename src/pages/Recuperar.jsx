@@ -52,7 +52,9 @@ export default function Recuperar() {
       <p className="ayuda">Escribí el email de tu cuenta y te mandamos un enlace para elegir una nueva.</p>
 
       <form className="formulario-aviso" onSubmit={pedirEnlace}>
+        <label className="etiqueta-campo" htmlFor="campo-email">Email</label>
         <input
+          id="campo-email"
           className="entrada"
           type="email"
           placeholder="Email"

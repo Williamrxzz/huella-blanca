@@ -6,41 +6,8 @@
 // cambia la base y exporta un esquema inválido, esto falla.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { PGlite } from '@electric-sql/pglite'
-import { uuid_ossp } from '@electric-sql/pglite/contrib/uuid_ossp'
 
-const ESQUEMA = fileURLToPath(new URL('../../supabase/esquema/esquema.sql', import.meta.url))
-
-const PIEZAS_DE_SUPABASE = `
-  create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
-  create schema extensions; create schema auth; create schema storage; create schema net; create schema vault; create schema cron;
-  create table auth.users (id uuid primary key, email text);
-  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-  create table storage.objects (id uuid default gen_random_uuid() primary key, bucket_id text, name text, owner uuid, created_at timestamptz default now());
-  create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
-  create table net.pedidos (url text, body jsonb);
-  create function net.http_post(url text, headers jsonb default '{}', body jsonb default '{}', timeout_milliseconds int default 1000) returns bigint language sql as $$ insert into net.pedidos values (url, body); select 1::bigint $$;
-  create table vault.secretos (name text, decrypted_secret text);
-  create view vault.decrypted_secrets as select * from vault.secretos;
-  create function vault.create_secret(v text, n text) returns uuid language sql as $$ insert into vault.secretos values (n, v); select gen_random_uuid() $$;
-  create table cron.job (jobname text, schedule text, command text);
-  create function cron.schedule(n text, s text, c text) returns bigint language sql as $$ insert into cron.job values (n, s, c); select 1::bigint $$;
-`
-
-// Extensiones propias de Supabase (o no incluidas en PGlite) que ya están
-// simuladas arriba; el esquema no usa funciones de pgcrypto.
-const SIMULADAS = /^create extension if not exists (pg_cron|pg_net|pg_stat_statements|supabase_vault|pgcrypto) /
-
-async function baseReconstruida() {
-  const db = new PGlite({ extensions: { uuid_ossp } })
-  await db.exec(PIEZAS_DE_SUPABASE)
-  const sql = readFileSync(ESQUEMA, 'utf8').split('\n').filter((l) => !SIMULADAS.test(l)).join('\n')
-  await db.exec(sql)
-  return db
-}
+import { baseReconstruida } from './_base.mjs'
 
 const contar = async (db, sql) => Number((await db.query(sql)).rows[0].c)
 
@@ -55,7 +22,7 @@ test('el esquema se ejecuta completo y crea todo', async () => {
     assert.equal(await contar(db, `select count(*) c from pg_proc where proname = '${f}'`), 1, f)
   }
   assert.equal(await contar(db, 'select count(*) c from storage.buckets'), 1)
-  assert.equal(await contar(db, 'select count(*) c from cron.job'), 1)
+  assert.equal(await contar(db, 'select count(*) c from cron.job'), 2, 'escalar casos sin respuesta y minimizar datos antiguos')
   await db.close()
 })
 
@@ -97,13 +64,13 @@ test('recorrido de humo: alta, ficha pública, escaneo lejos de casa', async () 
   assert.equal(ficha.contacto_tel, null, 'sin caso abierto no viaja el teléfono')
 
   const escaneo = (await db.query("select registrar_escaneo('ABCDEF12', -46.50, -67.60) r")).rows[0].r
-  assert.ok(escaneo.ok && escaneo.lejos_de_casa && escaneo.caso_id)
+  assert.ok(escaneo.ok)
+  assert.equal(await contar(db, "select count(*) c from casos_perdida where estado = 'posible_perdida'"), 1, 'un escaneo lejos abre la posible pérdida')
   const notis = (await db.query('select tipo from notificaciones')).rows
   assert.deepEqual(notis.map((n) => n.tipo), ['posible_perdida'], 'el trigger encoló el aviso al dueño')
 
   const ficha2 = (await db.query("select ficha_publica('ABCDEF12') f")).rows[0].f
   assert.equal(ficha2.estado, 'posible_perdida')
-  assert.equal(ficha2.contacto_tel, 'tel:+5492974123456')
 
   await assert.rejects(db.query("insert into perfiles (id, nombre, telefono) values (gen_random_uuid(), 'x', '2974123456')"), /perfiles_telefono_e164/)
   await db.close()

@@ -1,3 +1,5 @@
+import CampoContrasena from '../components/CampoContrasena'
+import { mensajeDeError } from '../lib/errores'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -42,7 +44,7 @@ export default function Registro() {
       setError(
         errorRegistro.message.includes('already registered')
           ? 'Ese email ya tiene una cuenta. Iniciá sesión.'
-          : errorRegistro.message
+          : mensajeDeError(errorRegistro, 'crear tu cuenta')
       )
       return
     }
@@ -61,7 +63,7 @@ export default function Registro() {
     setEnviando(false)
 
     if (errorPerfil) {
-      setError('La cuenta se creó, pero no pudimos guardar el perfil: ' + errorPerfil.message)
+      setError('La cuenta se creó, pero no pudimos guardar el perfil. Entrá y completalo desde "Mi perfil".')
       return
     }
 
@@ -86,7 +88,9 @@ export default function Registro() {
       <p className="ayuda">Para cargar a tu mascota y recibir los avisos.</p>
 
       <form className="formulario-aviso" onSubmit={crearCuenta}>
+        <label className="etiqueta-campo" htmlFor="campo-tu-nombre">Tu nombre</label>
         <input
+          id="campo-tu-nombre"
           className="entrada"
           type="text"
           placeholder="Tu nombre"
@@ -96,7 +100,9 @@ export default function Registro() {
           autoComplete="name"
           required
         />
+        <label className="etiqueta-campo" htmlFor="campo-email">Email</label>
         <input
+          id="campo-email"
           className="entrada"
           type="email"
           placeholder="Email"
@@ -111,11 +117,7 @@ export default function Registro() {
           Para que quien encuentre a tu mascota pueda contactarte. Nunca se muestra en pantalla;
           si no lo cargás ahora, podés hacerlo después desde tu perfil.
         </p>
-        <input
-          className="entrada"
-          type="password"
-          placeholder="Contraseña"
-          aria-label="Contraseña"
+        <CampoContrasena
           value={contrasena}
           onChange={(e) => setContrasena(e.target.value)}
           autoComplete="new-password"

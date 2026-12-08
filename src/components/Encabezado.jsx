@@ -13,8 +13,9 @@ export default function Encabezado({ volver = null }) {
           <ChevronLeft size={22} strokeWidth={2.25} aria-hidden="true" />
         </Link>
       )}
-      <Link to="/" className="encabezado-logo-enlace" aria-label="Ir al inicio">
-        <img src="/pwa-512.png" alt="" className="encabezado-logo" />
+      <Link to="/" className="encabezado-logo-enlace" aria-label="Ir al inicio de Huella Blanca">
+        <img src="/favicon.svg" alt="" className="encabezado-logo" />
+        <span className="encabezado-nombre">Huella Blanca</span>
       </Link>
     </header>
   )

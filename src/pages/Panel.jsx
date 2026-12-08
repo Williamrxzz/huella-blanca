@@ -1,3 +1,4 @@
+import { genero } from '../lib/genero'
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet'
@@ -11,6 +12,7 @@ import CompartirBusqueda from '../components/CompartirBusqueda'
 import Cargando from '../components/Cargando'
 import SinFoto from '../components/SinFoto'
 import EstadoVacio from '../components/EstadoVacio'
+import { mensajeDeError } from '../lib/errores'
 
 function SelectorMapa({ onSeleccionar }) {
   useMapEvents({
@@ -234,7 +236,7 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
 
     setMarcando(false)
     setMostrandoFormularioPerdida(false)
-    if (errorRpc) setErrorCaso('No pudimos marcarla: ' + errorRpc.message)
+    if (errorRpc) setErrorCaso(mensajeDeError(errorRpc, 'marcarla'))
     else onCasoActualizado()
   }
 
@@ -248,7 +250,7 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
       .eq('id', caso.id)
 
     setDescartando(false)
-    if (errorRpc) setErrorCaso('No pudimos descartarla: ' + errorRpc.message)
+    if (errorRpc) setErrorCaso(mensajeDeError(errorRpc, 'descartarla'))
     else onCasoActualizado()
   }
 
@@ -310,7 +312,7 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
 
     setEliminando(false)
     setConfirmando(false)
-    if (errorUpdate) setError('No pudimos eliminarla: ' + errorUpdate.message)
+    if (errorUpdate) setError(mensajeDeError(errorUpdate, 'eliminarla'))
     else onEliminada()
   }
 
@@ -326,7 +328,7 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
         {caso?.estado === 'perdida' && (
           <span className="estado-caso">
             <TriangleAlert size={14} aria-hidden="true" />
-            Perdida, en búsqueda
+            {genero(mascota.sexo).Perdido}, en búsqueda
           </span>
         )}
 
@@ -344,6 +346,18 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
           </button>
         )}
 
+        {caso?.estado === 'posible_perdida' && (
+          <div className="pregunta-caso" role="group" aria-label={`¿Está ${mascota.nombre} ${genero(mascota.sexo).perdido}?`}>
+            <strong>¿Está {mascota.nombre} {genero(mascota.sexo).perdido}?</strong>
+            <span>
+              {caso.origen === 'aviso'
+                ? 'Alguien avisó que la vio.'
+                : 'Escanearon su placa lejos de casa.'}{' '}
+              Confirmalo o descartalo: si no respondés, pasa {genero(mascota.sexo).solo} a perdida.
+            </span>
+          </div>
+        )}
+
         <div className="acciones-mascota">
           {/* Primero lo que cambia el estado de la mascota (perdida / conmigo),
               después las acciones de consulta, y al final, solo texto, eliminar. */}
@@ -359,7 +373,8 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
               Sí, se perdió
             </button>
           )}
-          {caso?.estado === 'posible_perdida' && caso?.origen === 'automatico' && (
+          {/* Una sospecha la abre un escaneo lejos o un aviso de alguien: en los dos casos el dueño puede descartarla. */}
+          {caso?.estado === 'posible_perdida' && caso?.origen !== 'manual' && (
             <button className="boton-accion" type="button" onClick={descartarSospecha} disabled={descartando}>
               <House size={17} aria-hidden="true" />
               {descartando ? 'Descartando…' : 'Está conmigo'}
@@ -546,13 +561,18 @@ export default function Panel() {
     const { data } = await supabase
       .from('mascotas')
       .select('*, placas(codigo, estado)')
+      .eq('dueno_id', session.user.id) // el administrador también ve solo las suyas (D5)
       .eq('activa', true)
       .order('creado_en', { ascending: false })
 
-    const { data: casosAbiertos } = await supabase
-      .from('casos_perdida')
-      .select('id, mascota_id, estado, origen, ultima_lat, ultima_lng, iniciado_en')
-      .in('estado', ['perdida', 'posible_perdida'])
+    const idsMascotas = (data || []).map((m) => m.id)
+    const { data: casosAbiertos } = idsMascotas.length
+      ? await supabase
+          .from('casos_perdida')
+          .select('id, mascota_id, estado, origen, ultima_lat, ultima_lng, iniciado_en')
+          .in('mascota_id', idsMascotas)
+          .in('estado', ['perdida', 'posible_perdida'])
+      : { data: [] }
 
     const casosPorMascota = {}
     for (const caso of casosAbiertos || []) {

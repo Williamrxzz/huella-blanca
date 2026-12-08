@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { QRCodeCanvas } from 'qrcode.react'
+import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react'
 import { supabase } from '../lib/supabase'
+import { Printer } from 'lucide-react'
 import Encabezado from '../components/Encabezado'
 import Cargando from '../components/Cargando'
 
@@ -157,6 +158,19 @@ export default function GeneradorQR() {
           <div className="acciones-tarjeta">
             <button className="boton" onClick={compartirQR}>Compartir QR</button>
             <button className="boton secundario" onClick={compartirFicha}>Compartir ficha</button>
+            <button className="boton secundario" onClick={() => window.print()}>
+              <Printer size={18} aria-hidden="true" /> Imprimir placa
+            </button>
+          </div>
+
+          {/* Solo se ve al imprimir: una chapita de unos 3,5 cm lista para recortar y plastificar. */}
+          <div className="placa-impresa" aria-hidden="true">
+            <div className="placa-recorte">
+              <QRCodeSVG value={url} size={150} level="H" includeMargin />
+              <strong>{placa.mascotas?.nombre}</strong>
+              <span>Si me encontraste, escaneá el QR</span>
+              <span className="placa-codigo">{codigoParam}</span>
+            </div>
           </div>
 
           {linkCopiado && <p className="confirmacion">Link copiado</p>}

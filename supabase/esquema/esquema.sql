@@ -29,7 +29,6 @@ create table public.avistamientos (
   id uuid default gen_random_uuid() not null,
   mascota_id uuid not null,
   caso_id uuid,
-  escaneo_id uuid,
   lat double precision,
   lng double precision,
   origen text default 'gps'::text not null,
@@ -54,7 +53,8 @@ create table public.casos_perdida (
   rescatista_id uuid,
   mensaje_agradecimiento text,
   foto_reencuentro_url text,
-  escalado_en timestamp with time zone
+  escalado_en timestamp with time zone,
+  motivo_cierre text
 );
 
 create table public.escaneos (
@@ -82,7 +82,6 @@ create table public.mascotas (
   domicilio_lng double precision,
   radio_metros integer default 100 not null,
   pausado_hasta timestamp with time zone,
-  mostrar_salud boolean default false not null,
   salud text,
   activa boolean default true not null,
   creado_en timestamp with time zone default now() not null,
@@ -145,16 +144,23 @@ create table public.uso_ia (
 -- Restricciones (claves, únicas, checks; las foráneas al final)
 -- ---------------------------------------------------------------------------
 alter table public.avistamientos add constraint avistamientos_pkey PRIMARY KEY (id);
+alter table public.avistamientos add constraint avistamientos_coordenadas_rango CHECK ((((lat IS NULL) OR ((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision))) AND ((lng IS NULL) OR ((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision))))) NOT VALID;
 alter table public.avistamientos add constraint avistamientos_origen_check CHECK ((origen = ANY (ARRAY['gps'::text, 'manual'::text])));
 alter table public.avistamientos add constraint avistamientos_situacion_check CHECK ((situacion = ANY (ARRAY['conmigo'::text, 'la_vi_pasar'::text])));
+alter table public.avistamientos add constraint avistamientos_situacion_obligatoria CHECK ((situacion IS NOT NULL)) NOT VALID;
 alter table public.casos_perdida add constraint casos_perdida_pkey PRIMARY KEY (id);
 alter table public.casos_perdida add constraint casos_perdida_estado_check CHECK ((estado = ANY (ARRAY['posible_perdida'::text, 'perdida'::text, 'cerrada'::text, 'descartada'::text])));
-alter table public.casos_perdida add constraint casos_perdida_origen_check CHECK ((origen = ANY (ARRAY['manual'::text, 'automatico'::text])));
+alter table public.casos_perdida add constraint casos_perdida_motivo_cierre_check CHECK (((motivo_cierre IS NULL) OR (motivo_cierre = ANY (ARRAY['reencuentro'::text, 'falsa_alarma'::text, 'baja'::text]))));
+alter table public.casos_perdida add constraint casos_perdida_origen_check CHECK ((origen = ANY (ARRAY['manual'::text, 'automatico'::text, 'aviso'::text])));
+alter table public.casos_perdida add constraint casos_ultima_ubicacion_rango CHECK ((((ultima_lat IS NULL) OR ((ultima_lat >= ('-90'::integer)::double precision) AND (ultima_lat <= (90)::double precision))) AND ((ultima_lng IS NULL) OR ((ultima_lng >= ('-180'::integer)::double precision) AND (ultima_lng <= (180)::double precision))))) NOT VALID;
 alter table public.escaneos add constraint escaneos_pkey PRIMARY KEY (id);
+alter table public.escaneos add constraint escaneos_coordenadas_rango CHECK ((((lat IS NULL) OR ((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision))) AND ((lng IS NULL) OR ((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision))))) NOT VALID;
 alter table public.mascotas add constraint mascotas_pkey PRIMARY KEY (id);
 alter table public.mascotas add constraint mascotas_caracter_check CHECK ((caracter = ANY (ARRAY['amigable'::text, 'temerosa'::text, 'no_acercarse'::text])));
+alter table public.mascotas add constraint mascotas_domicilio_rango CHECK ((((domicilio_lat IS NULL) OR ((domicilio_lat >= ('-90'::integer)::double precision) AND (domicilio_lat <= (90)::double precision))) AND ((domicilio_lng IS NULL) OR ((domicilio_lng >= ('-180'::integer)::double precision) AND (domicilio_lng <= (180)::double precision))))) NOT VALID;
 alter table public.mascotas add constraint mascotas_especie_check CHECK ((especie = ANY (ARRAY['perro'::text, 'gato'::text, 'otro'::text])));
 alter table public.mascotas add constraint mascotas_horas_confirmacion_check CHECK (((horas_confirmacion >= 1) AND (horas_confirmacion <= 168)));
+alter table public.mascotas add constraint mascotas_radio_minimo CHECK ((radio_metros >= 100)) NOT VALID;
 alter table public.mascotas add constraint mascotas_sexo_check CHECK ((sexo = ANY (ARRAY['macho'::text, 'hembra'::text])));
 alter table public.mascotas add constraint mascotas_tamano_check CHECK ((tamano = ANY (ARRAY['pequeno'::text, 'mediano'::text, 'grande'::text])));
 alter table public.mascotas add constraint mascotas_visibilidad_salud_check CHECK ((visibilidad_salud = ANY (ARRAY['publico'::text, 'perdida'::text, 'privado'::text])));
@@ -166,14 +172,13 @@ alter table public.perfiles add constraint perfiles_rol_check CHECK ((rol = ANY 
 alter table public.perfiles add constraint perfiles_telefono_e164 CHECK (((telefono IS NULL) OR (telefono ~ '^\+[1-9][0-9]{7,14}$'::text)));
 alter table public.placas add constraint placas_pkey PRIMARY KEY (id);
 alter table public.placas add constraint placas_codigo_key UNIQUE (codigo);
-alter table public.placas add constraint placas_estado_check CHECK ((estado = ANY (ARRAY['sin_asignar'::text, 'activa'::text, 'baja'::text])));
+alter table public.placas add constraint placas_estado_check CHECK ((estado = ANY (ARRAY['activa'::text, 'baja'::text]))) NOT VALID;
 alter table public.suscripciones_push add constraint suscripciones_push_pkey PRIMARY KEY (id);
 alter table public.suscripciones_push add constraint suscripciones_push_endpoint_key UNIQUE (endpoint);
 alter table public.uso_ia add constraint uso_ia_pkey PRIMARY KEY (id);
 alter table public.uso_ia add constraint uso_ia_funcion_check CHECK ((funcion = ANY (ARRAY['sugerir-ficha'::text, 'subir-foto'::text])));
 
 alter table public.avistamientos add constraint avistamientos_caso_id_fkey FOREIGN KEY (caso_id) REFERENCES casos_perdida(id) ON DELETE SET NULL;
-alter table public.avistamientos add constraint avistamientos_escaneo_id_fkey FOREIGN KEY (escaneo_id) REFERENCES escaneos(id) ON DELETE SET NULL;
 alter table public.avistamientos add constraint avistamientos_mascota_id_fkey FOREIGN KEY (mascota_id) REFERENCES mascotas(id) ON DELETE CASCADE;
 alter table public.avistamientos add constraint avistamientos_reportado_por_fkey FOREIGN KEY (reportado_por) REFERENCES perfiles(id) ON DELETE SET NULL;
 alter table public.casos_perdida add constraint casos_perdida_mascota_id_fkey FOREIGN KEY (mascota_id) REFERENCES mascotas(id) ON DELETE CASCADE;
@@ -198,7 +203,6 @@ CREATE INDEX idx_escaneos_mascota ON public.escaneos USING btree (mascota_id, oc
 CREATE INDEX idx_mascotas_dueno ON public.mascotas USING btree (dueno_id);
 CREATE INDEX notificaciones_mascota_fecha_idx ON public.notificaciones USING btree (mascota_id, creado_en DESC);
 CREATE INDEX notificaciones_perfil_idx ON public.notificaciones USING btree (perfil_id, creado_en DESC);
-CREATE INDEX idx_placas_codigo ON public.placas USING btree (codigo);
 CREATE UNIQUE INDEX placas_una_activa_por_mascota ON public.placas USING btree (mascota_id) WHERE (estado = 'activa'::text);
 CREATE INDEX suscripciones_push_perfil_idx ON public.suscripciones_push USING btree (perfil_id);
 CREATE INDEX uso_ia_perfil_fecha ON public.uso_ia USING btree (perfil_id, creado_en DESC);
@@ -292,7 +296,17 @@ begin
       'avisos', (select count(*) from public.avistamientos),
       'casos_abiertos', (select count(*) from public.casos_perdida
                           where estado in ('perdida', 'posible_perdida')),
-      'reencuentros', (select count(*) from public.casos_perdida where estado = 'cerrada')
+      'reencuentros', (select count(*) from public.casos_perdida
+                        where estado = 'cerrada' and motivo_cierre = 'reencuentro'),
+      'tiempo_recuperacion_horas', (
+        select round((percentile_cont(0.5) within group (
+                 order by extract(epoch from (cerrado_en - iniciado_en)) / 3600))::numeric, 1)
+          from public.casos_perdida
+         where estado = 'cerrada' and motivo_cierre = 'reencuentro' and cerrado_en is not null),
+      'avisos_por_caso', (
+        select round(avg(n)::numeric, 1)
+          from (select count(*) as n from public.avistamientos
+                 where caso_id is not null group by caso_id) x)
     ),
     'escaneos_por_dia', (
       select json_agg(json_build_object('dia', d.dia, 'total', coalesce(e.total, 0)) order by d.dia)
@@ -312,15 +326,23 @@ begin
     ),
     'casos_por_estado', (
       select json_agg(json_build_object('estado', s.estado, 'total', coalesce(c.total, 0)) order by s.orden)
-      from (values ('perdida', 1), ('posible_perdida', 2), ('cerrada', 3), ('descartada', 4)) as s(estado, orden)
-      left join (select estado, count(*) as total from public.casos_perdida group by 1) c
-        on c.estado = s.estado
+      from (values ('perdida', 1), ('posible_perdida', 2), ('reencuentro', 3),
+                   ('falsa_alarma', 4), ('baja', 5)) as s(estado, orden)
+      left join (
+        select case
+                 when estado = 'cerrada' then coalesce(motivo_cierre, 'reencuentro')
+                 when estado = 'descartada' then 'falsa_alarma'
+                 else estado
+               end as estado,
+               count(*) as total
+          from public.casos_perdida group by 1
+      ) c on c.estado = s.estado
     )
   );
 end;
 $function$;
 revoke all on function public.admin_estadisticas() from public, anon, authenticated;
-grant execute on function public.admin_estadisticas() to authenticated, service_role;
+grant execute on function public.admin_estadisticas() to service_role, authenticated;
 
 CREATE OR REPLACE FUNCTION public.admin_listar_cuentas()
  RETURNS json
@@ -385,6 +407,7 @@ begin
 
   update casos_perdida
      set estado = 'cerrada',
+         motivo_cierre = 'reencuentro',
          cerrado_en = now(),
          rescatista_id = p_rescatista_id,
          mensaje_agradecimiento = nullif(btrim(p_mensaje), ''),
@@ -395,7 +418,7 @@ begin
 end;
 $function$;
 revoke all on function public.cerrar_caso(uuid,uuid,text,text) from public, anon, authenticated;
-grant execute on function public.cerrar_caso(uuid,uuid,text,text) to authenticated, service_role;
+grant execute on function public.cerrar_caso(uuid,uuid,text,text) to service_role, authenticated;
 
 CREATE OR REPLACE FUNCTION public.cerrar_casos_de_mascota_dada_de_baja()
  RETURNS trigger
@@ -405,9 +428,13 @@ CREATE OR REPLACE FUNCTION public.cerrar_casos_de_mascota_dada_de_baja()
 AS $function$
 begin
   update casos_perdida
-     set estado = 'cerrada', cerrado_en = now()
+     set estado = 'cerrada', motivo_cierre = 'baja', cerrado_en = now()
    where mascota_id = new.id
      and estado in ('posible_perdida', 'perdida');
+
+  -- La placa conserva mascota_id (el historial) pero deja de funcionar.
+  update placas set estado = 'baja'
+   where mascota_id = new.id and estado = 'activa';
   return new;
 end;
 $function$;
@@ -451,6 +478,21 @@ end;
 $function$;
 revoke all on function public.colaboradores_del_caso(uuid) from public, anon, authenticated;
 grant execute on function public.colaboradores_del_caso(uuid) to authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.completar_motivo_cierre()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+begin
+  if new.estado = 'descartada' and old.estado is distinct from 'descartada'
+     and new.motivo_cierre is null then
+    new.motivo_cierre := 'falsa_alarma';
+  end if;
+  return new;
+end;
+$function$;
+revoke all on function public.completar_motivo_cierre() from public, anon, authenticated;
+grant execute on function public.completar_motivo_cierre() to public, anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION public.distancia_legible(p_metros double precision)
  RETURNS text
@@ -574,6 +616,7 @@ declare
   v_placa placas%rowtype;
   v_mascota mascotas%rowtype;
   v_estado  text;
+  v_origen  text;
   v_mensaje text;
   v_escalado timestamptz;
   v_ultima_lat double precision;
@@ -602,14 +645,17 @@ begin
     return json_build_object('encontrada', false);
   end if;
 
-  select estado, mensaje, ultima_lat, ultima_lng, escalado_en
-    into v_estado, v_mensaje, v_ultima_lat, v_ultima_lng, v_escalado
+  select estado, origen, mensaje, ultima_lat, ultima_lng, escalado_en
+    into v_estado, v_origen, v_mensaje, v_ultima_lat, v_ultima_lng, v_escalado
   from casos_perdida
   where mascota_id = v_mascota.id
     and estado in ('posible_perdida','perdida')
   limit 1;
 
-  if v_estado is not null then
+  -- S2(a): el teléfono solo con la pérdida confirmada. Una posible pérdida la
+  -- puede abrir cualquiera que tenga el código; `perdida` la confirma el
+  -- dueño o la alcanza el plazo sin respuesta.
+  if v_estado = 'perdida' then
     select telefono into v_telefono
     from perfiles
     where id = v_mascota.dueno_id;
@@ -635,17 +681,23 @@ begin
                     or (v_mascota.visibilidad_salud = 'perdida' and v_estado is not null)
                then v_mascota.salud else null end,
     'estado',     coalesce(v_estado, 'en_casa'),
+    -- Qué abrió el caso: 'automatico' (un escaneo fuera del radio), 'aviso'
+    -- (alguien avisó que la vio) o 'manual' (el dueño). La ficha cuenta cada
+    -- cosa con su texto; antes decía "se detectó un escaneo lejos" también
+    -- cuando en realidad había avisado una persona (D4).
+    'origen',     v_origen,
     'perdida_automatica', v_estado = 'perdida' and v_escalado is not null,
     'mensaje_perdida',   v_mensaje,
-    'ultima_lat',        v_ultima_lat,
-    'ultima_lng',        v_ultima_lng,
+    -- S3: 3 decimales ≈ 100 m, la misma zona que la ficha dibuja.
+    'ultima_lat',        round(v_ultima_lat::numeric, 3),
+    'ultima_lng',        round(v_ultima_lng::numeric, 3),
     'contacto_tel',      case when v_telefono_digitos <> '' then 'tel:+' || v_telefono_digitos else null end,
     'contacto_whatsapp', case when v_telefono_digitos <> '' then 'https://wa.me/' || v_telefono_digitos else null end
   );
 end;
 $function$;
 revoke all on function public.ficha_publica(text) from public, anon, authenticated;
-grant execute on function public.ficha_publica(text) to public, anon, authenticated, service_role;
+grant execute on function public.ficha_publica(text) to service_role, public, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.generar_placa(p_mascota_id uuid)
  RETURNS text
@@ -781,6 +833,49 @@ end;
 $function$;
 revoke all on function public.limitar_notificacion_push() from public, anon, authenticated;
 grant execute on function public.limitar_notificacion_push() to public, anon, authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.minimizar_datos_antiguos()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  v_escaneos  int;
+  v_contactos int;
+  v_uso       int;
+begin
+  -- Ubicación de quien escanea: a los 30 días, solo la zona (~1 km). La
+  -- distancia a la casa y la fecha, que alimentan las estadísticas, quedan.
+  update escaneos
+     set lat = round(lat::numeric, 2), lng = round(lng::numeric, 2)
+   where ocurrido_en < now() - interval '30 days'
+     and ((lat is not null and lat::numeric <> round(lat::numeric, 2))
+       or (lng is not null and lng::numeric <> round(lng::numeric, 2)));
+  get diagnostics v_escaneos = row_count;
+
+  -- Contacto de quien avisó: se borra a los 30 días de cerrado el caso. El
+  -- aviso, su lugar y su hora quedan (REC01 los muestra en el historial).
+  update avistamientos a
+     set contacto = null
+   where a.contacto is not null
+     and exists (select 1 from casos_perdida c
+                  where c.id = a.caso_id
+                    and c.estado in ('cerrada', 'descartada')
+                    and c.cerrado_en < now() - interval '30 days');
+  get diagnostics v_contactos = row_count;
+
+  -- El límite de la IA mira la última hora: un día de registro sobra.
+  delete from uso_ia where creado_en < now() - interval '1 day';
+  get diagnostics v_uso = row_count;
+
+  return jsonb_build_object('escaneos_redondeados', v_escaneos,
+                            'contactos_borrados', v_contactos,
+                            'usos_ia_borrados', v_uso);
+end;
+$function$;
+revoke all on function public.minimizar_datos_antiguos() from public, anon, authenticated;
+grant execute on function public.minimizar_datos_antiguos() to service_role;
 
 CREATE OR REPLACE FUNCTION public.notificar_avistamiento()
  RETURNS trigger
@@ -1054,9 +1149,10 @@ declare
   v_avist_id uuid;
   v_con_ubicacion boolean := p_lat is not null and p_lng is not null;
 begin
+  -- D3: la mascota tiene que seguir activa (registrar_escaneo ya lo pedía).
   select m.* into v_mascota
   from placas p join mascotas m on m.id = p.mascota_id
-  where p.codigo = p_codigo and p.estado = 'activa';
+  where p.codigo = p_codigo and p.estado = 'activa' and m.activa = true;
   if not found then
     return json_build_object('ok', false, 'motivo', 'placa_inexistente');
   end if;
@@ -1079,10 +1175,11 @@ begin
     and estado in ('posible_perdida','perdida')
   limit 1;
 
-  -- Un aviso deliberado abre caso aunque la mascota esté cerca de casa
+  -- Un aviso deliberado abre caso aunque la mascota esté cerca de casa. D4:
+  -- con origen 'aviso', para no confundirlo con la detección automática.
   if v_caso_id is null then
     insert into casos_perdida (mascota_id, estado, origen, ultima_lat, ultima_lng)
-    values (v_mascota.id, 'posible_perdida', 'automatico',
+    values (v_mascota.id, 'posible_perdida', 'aviso',
             case when v_con_ubicacion then p_lat end,
             case when v_con_ubicacion then p_lng end)
     returning id into v_caso_id;
@@ -1095,7 +1192,8 @@ begin
      case when v_con_ubicacion then p_lat end,
      case when v_con_ubicacion then p_lng end,
      case when v_con_ubicacion then p_origen else 'manual' end,
-     p_situacion, nullif(btrim(p_mensaje), ''), nullif(btrim(p_contacto), ''), auth.uid())
+     coalesce(p_situacion, 'la_vi_pasar'),
+     nullif(btrim(p_mensaje), ''), nullif(btrim(p_contacto), ''), auth.uid())
   returning id into v_avist_id;
 
   if v_con_ubicacion then
@@ -1108,7 +1206,7 @@ begin
 end;
 $function$;
 revoke all on function public.registrar_avistamiento(text,double precision,double precision,text,text,text,text) from public, anon, authenticated;
-grant execute on function public.registrar_avistamiento(text,double precision,double precision,text,text,text,text) to public, anon, authenticated, service_role;
+grant execute on function public.registrar_avistamiento(text,double precision,double precision,text,text,text,text) to service_role, public, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.registrar_escaneo(p_codigo text, p_lat double precision DEFAULT NULL::double precision, p_lng double precision DEFAULT NULL::double precision)
  RETURNS json
@@ -1145,6 +1243,16 @@ begin
     return json_build_object('ok', true, 'propio', true);
   end if;
 
+  -- S2(b): tope de escaneos. Un uso real (varias personas mirando la ficha
+  -- durante una búsqueda) queda muy lejos de 30 por hora; solo frena a quien
+  -- manda coordenadas en bucle para abrir casos o sondear el radio. Responde
+  -- igual que un escaneo normal, para no dar pistas.
+  if (select count(*) from escaneos
+       where mascota_id = v_mascota.id
+         and ocurrido_en > now() - interval '1 hour') >= 30 then
+    return json_build_object('ok', true);
+  end if;
+
   if p_lat is not null and v_mascota.domicilio_lat is not null then
     v_dist := distancia_metros(p_lat, p_lng,
                 v_mascota.domicilio_lat, v_mascota.domicilio_lng);
@@ -1165,21 +1273,15 @@ begin
 
   if v_caso_id is null and v_lejos then
     insert into casos_perdida (mascota_id, estado, origen, ultima_lat, ultima_lng)
-    values (v_mascota.id, 'posible_perdida', 'automatico', p_lat, p_lng)
-    returning id into v_caso_id;
+    values (v_mascota.id, 'posible_perdida', 'automatico', p_lat, p_lng);
   end if;
 
-  return json_build_object(
-    'ok', true,
-    'mascota_id', v_mascota.id,
-    'caso_id', v_caso_id,
-    'lejos_de_casa', v_lejos,
-    'distancia_m', round(v_dist)::int
-  );
+  -- S1: nada más que "ok". Ni la distancia, ni si abrió un caso, ni el id.
+  return json_build_object('ok', true);
 end;
 $function$;
 revoke all on function public.registrar_escaneo(text,double precision,double precision) from public, anon, authenticated;
-grant execute on function public.registrar_escaneo(text,double precision,double precision) to public, anon, authenticated, service_role;
+grant execute on function public.registrar_escaneo(text,double precision,double precision) to service_role, public, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION public.rutas_fotos_cuenta(p_id uuid)
  RETURNS text[]
@@ -1212,6 +1314,7 @@ grant execute on function public.rutas_fotos_cuenta(uuid) to service_role;
 -- Triggers
 -- ---------------------------------------------------------------------------
 CREATE TRIGGER avistamientos_notificar AFTER INSERT ON public.avistamientos FOR EACH ROW EXECUTE FUNCTION notificar_avistamiento();
+CREATE TRIGGER casos_completar_motivo BEFORE UPDATE ON public.casos_perdida FOR EACH ROW EXECUTE FUNCTION completar_motivo_cierre();
 CREATE TRIGGER escaneos_notificar AFTER INSERT ON public.escaneos FOR EACH ROW EXECUTE FUNCTION notificar_escaneo();
 CREATE TRIGGER mascotas_baja_cierra_caso AFTER UPDATE OF activa ON public.mascotas FOR EACH ROW WHEN ((old.activa AND (NOT new.activa))) EXECUTE FUNCTION cerrar_casos_de_mascota_dada_de_baja();
 CREATE TRIGGER notificaciones_enviar AFTER INSERT ON public.notificaciones FOR EACH ROW EXECUTE FUNCTION enviar_notificacion_push();
@@ -1250,17 +1353,17 @@ create policy "casos: dueño lee" on public.casos_perdida as permissive for sele
   WHERE ((m.id = casos_perdida.mascota_id) AND (m.dueno_id = auth.uid())))));
 
 create policy "dueños actualizan casos de sus mascotas" on public.casos_perdida as permissive for update to authenticated
-  using ((EXISTS ( SELECT 1
+  using (((estado = ANY (ARRAY['posible_perdida'::text, 'perdida'::text])) AND (EXISTS ( SELECT 1
    FROM mascotas m
-  WHERE ((m.id = casos_perdida.mascota_id) AND (m.dueno_id = auth.uid())))))
-  with check ((EXISTS ( SELECT 1
+  WHERE ((m.id = casos_perdida.mascota_id) AND (m.dueno_id = auth.uid()))))))
+  with check (((estado = ANY (ARRAY['posible_perdida'::text, 'perdida'::text, 'descartada'::text])) AND (EXISTS ( SELECT 1
    FROM mascotas m
-  WHERE ((m.id = casos_perdida.mascota_id) AND (m.dueno_id = auth.uid())))));
+  WHERE ((m.id = casos_perdida.mascota_id) AND (m.dueno_id = auth.uid()))))));
 
 create policy "dueños crean casos de sus mascotas" on public.casos_perdida as permissive for insert to authenticated
-  with check ((EXISTS ( SELECT 1
+  with check (((estado = ANY (ARRAY['posible_perdida'::text, 'perdida'::text])) AND (EXISTS ( SELECT 1
    FROM mascotas m
-  WHERE ((m.id = casos_perdida.mascota_id) AND (m.dueno_id = auth.uid())))));
+  WHERE ((m.id = casos_perdida.mascota_id) AND (m.dueno_id = auth.uid()))))));
 
 create policy "escaneos: dueño lee" on public.escaneos as permissive for select to public
   using ((EXISTS ( SELECT 1
@@ -1321,8 +1424,8 @@ create policy suscripciones_push_propias_update on public.suscripciones_push as 
 create policy fotos_mascotas_borrado_propio_dueno on storage.objects as permissive for delete to authenticated
   using (((bucket_id = 'fotos-mascotas'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text)));
 
-create policy fotos_mascotas_lectura_publica on storage.objects as permissive for select to public
-  using ((bucket_id = 'fotos-mascotas'::text));
+create policy fotos_mascotas_lectura_propia on storage.objects as permissive for select to authenticated
+  using (((bucket_id = 'fotos-mascotas'::text) AND ((storage.foldername(name))[1] = (auth.uid())::text)));
 
 -- ---------------------------------------------------------------------------
 -- Permisos de tablas y columnas (lo que no figura, no está otorgado)
@@ -1336,29 +1439,21 @@ revoke all on public.perfiles from anon, authenticated;
 revoke all on public.placas from anon, authenticated;
 revoke all on public.suscripciones_push from anon, authenticated;
 revoke all on public.uso_ia from anon, authenticated;
-grant insert, maintain, references, select, trigger, truncate, update on public.avistamientos to anon;
-grant insert, maintain, references, select, trigger, truncate, update on public.avistamientos to authenticated;
+grant select on public.avistamientos to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.avistamientos to service_role;
-grant maintain, references, select, trigger, truncate on public.casos_perdida to anon;
-grant maintain, references, select, trigger, truncate on public.casos_perdida to authenticated;
+grant select on public.casos_perdida to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.casos_perdida to service_role;
-grant insert, maintain, references, select, trigger, truncate, update on public.escaneos to anon;
-grant insert, maintain, references, select, trigger, truncate, update on public.escaneos to authenticated;
+grant select on public.escaneos to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.escaneos to service_role;
-grant insert, maintain, references, select, trigger, truncate, update on public.mascotas to anon;
-grant insert, maintain, references, select, trigger, truncate, update on public.mascotas to authenticated;
+grant insert, select, update on public.mascotas to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.mascotas to service_role;
-grant insert, maintain, references, select, trigger, truncate, update on public.notificaciones to anon;
-grant insert, maintain, references, select, trigger, truncate, update on public.notificaciones to authenticated;
+grant select on public.notificaciones to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.notificaciones to service_role;
-grant maintain, references, select, trigger, truncate on public.perfiles to anon;
-grant maintain, references, select, trigger, truncate on public.perfiles to authenticated;
+grant select on public.perfiles to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.perfiles to service_role;
-grant insert, maintain, references, select, trigger, truncate, update on public.placas to anon;
-grant insert, maintain, references, select, trigger, truncate, update on public.placas to authenticated;
+grant select on public.placas to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.placas to service_role;
-grant delete, insert, maintain, references, select, trigger, truncate, update on public.suscripciones_push to anon;
-grant delete, insert, maintain, references, select, trigger, truncate, update on public.suscripciones_push to authenticated;
+grant delete, insert, select, update on public.suscripciones_push to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.suscripciones_push to service_role;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.uso_ia to service_role;
 grant insert (mascota_id, estado, origen, mensaje, ultima_lat, ultima_lng) on public.casos_perdida to authenticated;
@@ -1375,6 +1470,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 -- Tareas programadas (pg_cron)
 -- ---------------------------------------------------------------------------
 select cron.schedule('escalar-casos-sin-respuesta', '*/15 * * * *', 'select public.escalar_casos_sin_respuesta()');
+select cron.schedule('minimizar-datos-antiguos', '17 6 * * *', 'select public.minimizar_datos_antiguos()');
 
 -- ---------------------------------------------------------------------------
 -- Secretos en Vault (solo los nombres; el valor se carga a mano)

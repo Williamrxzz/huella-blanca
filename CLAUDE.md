@@ -39,9 +39,12 @@ propuesta las contradice, hay que descartarla:
   renderiza el número como texto en pantalla. Ese número sí viaja
   dentro del `href` del botón — es inevitable, esos esquemas necesitan
   el dato real para que el teléfono pueda llamar o abrir WhatsApp — pero
-  `ficha_publica()` solo lo incluye en el JSON cuando la mascota tiene
-  un caso de pérdida abierto (`perdida` o `posible_perdida`), nunca en
-  un escaneo normal. Ver `TRAZABILIDAD.md`, entrada del 2026-09-19.
+  `ficha_publica()` solo lo incluye en el JSON cuando el caso está en
+  `perdida` (confirmado por el dueño o pasado solo a `perdida` por falta de
+  respuesta), nunca en un escaneo normal ni con una `posible_perdida`: esa la
+  puede abrir cualquiera que tenga el código de la placa (desde el
+  2026-12-08; antes alcanzaba con un caso abierto de cualquiera de los dos
+  tipos). Ver `TRAZABILIDAD.md`, entradas del 2026-09-19 y 2026-12-08.
 - **Detección automática de pérdida:** si un escaneo ocurre fuera del
   `radio_metros` configurado para el domicilio, y el modo paseo no está
   activo, se abre un caso en estado `posible_perdida` y se avisa al dueño
@@ -153,7 +156,10 @@ Ya instalado y funcionando:
 - pg_cron + pg_net + Vault (extensiones de Supabase): el trigger de
   `notificaciones` llama a la Edge Function con `pg_net` usando un secreto
   guardado en Vault (`notificar_secret`); `pg_cron` corre
-  `escalar_casos_sin_respuesta()` cada 15 minutos.
+  `escalar_casos_sin_respuesta()` cada 15 minutos y, una vez por día,
+  `minimizar_datos_antiguos()`: a los 30 días la ubicación de los escaneos se
+  redondea a ~1 km y el contacto de quien avisó en un caso ya cerrado se borra
+  (no se elimina ninguna fila, sigue valiendo la baja lógica).
 
 Pendiente de incorporar: nada por ahora.
 
@@ -256,14 +262,14 @@ en la base), pausado_hasta (modo paseo: suspende
 la detección automática mientras esté en el futuro; lo leen
 `registrar_escaneo()` y `notificar_escaneo()`, y desde el 2026-11-18 el
 dueño lo activa desde el panel con "Modo paseo", por 2 h a 1 semana: DUE11),
-mostrar_salud (sin uso desde 2026-10-19; se elimina en una migración
-aparte), salud, visibilidad_senas y visibilidad_salud ('publico' |
+salud, visibilidad_senas y visibilidad_salud ('publico' |
 'perdida' | 'privado', por defecto 'publico' y 'privado'; DUE05),
 activa, creado_en.
 
 `placas` — id, codigo (único, aleatorio), mascota_id (FK, puede ser
-nulo), estado ('activa' | 'baja'; 'sin_asignar' sigue permitido por el
-check pero ya no se usa), creado_en. Al cargar una mascota se genera y
+nulo), estado ('activa' | 'baja'; 'sin_asignar' se quitó del check el
+2026-12-08), creado_en. Dar de baja la mascota da de baja su placa
+(conserva `mascota_id` para el historial). Al cargar una mascota se genera y
 vincula el código al instante (`generar_placa`, sin costo ni espera — la
 fricción en el registro es el mayor riesgo del producto). Si eso falló,
 el panel ofrece "Crear su código QR". Las placas por lote (generadas en
@@ -271,7 +277,11 @@ blanco por el administrador y activadas al escanearlas) se retiraron el
 2026-11-17 (ADM01, ver sección 7): las 45 que había pasaron a `baja`.
 
 `casos_perdida` — id, mascota_id, estado ('posible_perdida' | 'perdida'
-| 'cerrada' | 'descartada'), origen ('manual' | 'automatico'), mensaje,
+| 'cerrada' | 'descartada'), origen ('manual' | 'automatico' | 'aviso': lo
+abrió el dueño, un escaneo fuera del radio o el aviso de alguien),
+motivo_cierre ('reencuentro' | 'falsa_alarma' | 'baja', desde 2026-12-08:
+"Reencuentros" cuenta solo los primeros; el navegador no puede escribir
+`estado = 'cerrada'`, solo `cerrar_caso()` y la baja de la mascota cierran), mensaje,
 ultima_lat, ultima_lng, iniciado_en, cerrado_en, rescatista_id,
 mensaje_agradecimiento, foto_reencuentro_url (estas dos últimas, para
 REC02: el agradecimiento que el dueño deja al cerrar el caso).
@@ -280,7 +290,7 @@ Hay un índice único que impide dos casos abiertos para la misma mascota.
 `escaneos` — id, placa_id, mascota_id, lat, lng, distancia_m,
 ocurrido_en. Registra **todos** los escaneos, para las estadísticas.
 
-`avistamientos` — id, mascota_id, caso_id, escaneo_id, lat, lng, origen
+`avistamientos` — id, mascota_id, caso_id, lat, lng, origen
 ('gps' | 'manual'), situacion ('conmigo' | 'la_vi_pasar'), mensaje,
 foto_url, contacto, reportado_por (nulo si avisó alguien sin cuenta),
 creado_en. Registra solo los avisos deliberados.
@@ -342,15 +352,20 @@ sesión o el rol adentro). El detalle exacto está en
 - `ficha_publica(p_codigo text)` → JSON con los datos visibles de la
   mascota. Nunca devuelve domicilio. Devuelve `contacto_tel`
   (`tel:+...`) y `contacto_whatsapp` (`https://wa.me/...`)
-  **únicamente** cuando la mascota tiene un caso de pérdida abierto
-  (`perdida` o `posible_perdida`) y el dueño tiene teléfono cargado; en
-  cualquier otro caso esos dos campos vienen en `null` — así el número
-  no viaja al navegador en un escaneo normal (TRA05). Si el código no
+  **únicamente** cuando la mascota tiene un caso `perdida` y el dueño tiene
+  teléfono cargado; en cualquier otro caso esos dos campos vienen en `null` —
+  así el número no viaja al navegador en un escaneo normal ni con una
+  sospecha sin confirmar (TRA05, S2). La última ubicación sale redondeada a
+  3 decimales (~100 m, S3). Si el código no
   existe o la placa no tiene mascota (dada de baja, o de una cuenta
   eliminada), devuelve `{"encontrada": false}` sin más. Hasta el
   2026-11-17 una placa sin mascota respondía `sin_activar` e invitaba a
   "activarla", lo que permitía quedarse con la placa de un collar ajeno.
-- `registrar_escaneo(p_codigo, p_lat, p_lng)` → registra el escaneo,
+- `registrar_escaneo(p_codigo, p_lat, p_lng)` → **devuelve solo `{"ok": true}`**
+  (desde el 2026-12-08: con la distancia exacta al domicilio, tres llamadas
+  desde puntos distintos triangulaban la casa; la distancia queda guardada en
+  `escaneos` y la lee el dueño en su notificación). Registra hasta 30
+  escaneos por hora y por mascota. Registra el escaneo,
   con o sin ubicación. Si hay ubicación, calcula la distancia al
   domicilio y, si supera `radio_metros` y el modo paseo no está activo
   (`pausado_hasta` nulo o vencido), abre un caso en estado
