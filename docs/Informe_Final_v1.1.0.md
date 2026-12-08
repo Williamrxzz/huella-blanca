@@ -16,7 +16,7 @@ versión entregada. El detalle técnico de cada cambio, con su prueba, está en 
 | S2 | Un tercero habilitaba el teléfono | El teléfono viaja solo con un caso `perdida`; tope de 30 escaneos por hora y por mascota |
 | S3 | La última ubicación viajaba exacta | Se redondea a 3 decimales (~100 m) |
 | S4 | El bucket de fotos se podía listar | Se reemplazó la lectura abierta por una de la propia carpeta; ver una foto por su URL sigue funcionando |
-| S6 | El pase de las fotos se firmaba con la clave de servicio | El código usa `PASE_SECRET` (hasta cargarlo, usa la clave anterior para no romper el despliegue) |
+| S6 | El pase de las fotos se firmaba con la clave de servicio | Secreto propio `PASE_SECRET` cargado en Supabase y funciones `sugerir-ficha` y `subir-foto` redesplegadas (2026-12-08) |
 | S7 | Permisos de tabla demasiado amplios | `anon` sin permisos de tabla; `authenticated` sin `TRUNCATE`, `REFERENCES`, `TRIGGER`, `MAINTAIN` ni escritura directa de las tablas que solo escriben las funciones |
 | M1 | La política de privacidad prometía más de lo que se cumplía | Reescrita contra lo que de verdad se guarda (zona de ~100 m, teléfono solo con pérdida confirmada, plazos) |
 | M6 | Datos de quien ayuda sin plazo | Tarea diaria `minimizar_datos_antiguos()`: a los 30 días la ubicación de los escaneos se redondea a ~1 km y el contacto de quien avisó se borra |
@@ -79,8 +79,7 @@ versión entregada. El detalle técnico de cada cambio, con su prueba, está en 
 
 Quedan sin aplicar en esta versión, por orden de importancia:
 
-- **Del lado de la persona (no se puede hacer desde el código):** cargar el secreto `PASE_SECRET` en
-  Supabase y desplegar `sugerir-ficha` y `subir-foto`; el tope de gasto en la consola de Anthropic;
+- **Del lado de la persona (no se puede hacer desde el código):** el tope de gasto en la consola de Anthropic;
   un correo propio (SMTP) para el límite de registros por hora; traducir la plantilla del correo de
   recuperación; actualizar Trello (TR1 y TR2; el conector de Trello no está autorizado en esta sesión).
 - **Diseño:** sistema de color por estado y paleta unificada, alta de mascota en cuatro pasos,
