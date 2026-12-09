@@ -2390,3 +2390,7 @@ oscuro sí). Causa: la regla que sacó las huellas de atrás del texto puso al e
 blanco, pero el título y la descripción seguían en blanco. Se pusieron en azul de acción y gris oscuro
 solo en modo claro (en oscuro no cambian; en alto contraste, negro). Probado: lint, 49 pruebas
 unitarias y captura del encabezado en modo claro.
+
+Ajuste visual del mismo día: el encabezado del inicio en modo claro pasó a una banda azul de la marca con el
+texto en blanco (más llamativa, ~6,6:1 de contraste y sin huellas por detrás del texto). Oscuro y alto
+contraste no cambian de criterio. Para volver atrás: `git revert` de este commit.

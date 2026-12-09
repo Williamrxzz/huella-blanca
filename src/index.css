@@ -1723,10 +1723,17 @@ select.entrada {
 .inicio .hero, .inicio .enlace-discreto { background: rgba(250, 249, 247, 0.92); border-radius: 14px; }
 .inicio .hero { padding: 14px 12px; }
 html[data-tema="oscuro"] .inicio .hero, html[data-tema="oscuro"] .inicio .enlace-discreto { background: transparent; }
-/* En modo claro el encabezado del inicio tiene fondo casi blanco: el título y la descripción van en tinta
-   oscura (antes quedaban en blanco sobre blanco y no se leían). En modo oscuro siguen claros. */
-html:not([data-tema="oscuro"]) .inicio .hero h1 { color: var(--color-accion); }
-html:not([data-tema="oscuro"]) .inicio .hero .subtitulo { color: #33373c; }
+/* Encabezado del inicio en modo claro: una banda azul de la marca con el texto en blanco (llama la atención
+   y se lee bien: blanco sobre #2E5C8A da ~6,6 a 1). Es un fondo sólido, así que las huellas no pasan por detrás
+   del texto. En modo oscuro conserva su degradado; con alto contraste, negro sobre blanco. */
+html:not([data-tema="oscuro"]):not([data-contraste="alto"]) .inicio .hero {
+  background: linear-gradient(135deg, #2e5c8a, #1d4a73);
+  border-radius: 0 0 28px 28px;
+  padding: 40px 20px 30px;
+}
+html:not([data-tema="oscuro"]):not([data-contraste="alto"]) .inicio .hero h1 { color: #fff; }
+html:not([data-tema="oscuro"]):not([data-contraste="alto"]) .inicio .hero .subtitulo { color: rgba(255, 255, 255, 0.94); }
+html:not([data-tema="oscuro"]):not([data-contraste="alto"]) .inicio .hero .logo { border: 3px solid #fff; }
 html[data-contraste="alto"] .inicio .hero h1,
 html[data-contraste="alto"] .inicio .hero .subtitulo { color: #000; }
 
