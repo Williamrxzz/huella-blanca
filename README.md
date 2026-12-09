@@ -13,10 +13,10 @@ registrarse. El dueño usa la app instalable para gestionar la búsqueda.
 
 ## Versión publicada
 
-**En Vercel está publicada la versión `v1.1.0`** (tag `v1.1.0`, con su release en GitHub): la
+**En Vercel está publicada la versión `v1.1.1`** (tag `v1.1.1`, con su release en GitHub; la `v1.1.0` fue la primera tanda): la
 entrega final corregida según la devolución de la docente. El tag `entrega-final` conserva, sin
 moverse, la versión que se entregó. Las correcciones, con lo aplicado, las ideas elegidas y lo que no
-se aplicó, están en [`docs/Informe_Final_v1.1.0.md`](docs/Informe_Final_v1.1.0.md).
+se aplicó, están en [`docs/Informe_Final_v1.1.md`](docs/Informe_Final_v1.1.md).
 
 **Sobre los tags de los sprints:** `sprint-1-entrega` a `sprint-4-entrega` marcan el cierre
 documental de cada sprint, no el momento en que se escribió el código: casi todo el código de los

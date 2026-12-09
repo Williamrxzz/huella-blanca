@@ -1,8 +1,8 @@
-# Huella Blanca — Informe de correcciones de la versión v1.1.0
+# Huella Blanca — Informe de correcciones de la versión v1.1.1
 
 Respuesta a la devolución de la docente sobre el tag `entrega-final` (informe de pruebas
 `INFORME.pdf` y documento `Recomendaciones.html`). Esta versión se publica con el tag
-**`v1.1.0`**; el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
+**`v1.1.1`** (la `v1.1.0` fue la primera tanda de correcciones y queda como referencia); el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
 versión entregada. El detalle técnico de cada cambio, con su prueba, está en `TRAZABILIDAD.md`
 (entradas del 2026-12-08, bloques 1 a 4 y siguientes).
 
@@ -48,6 +48,9 @@ versión entregada. El detalle técnico de cada cambio, con su prueba, está en 
 - Alta de mascota: el sexo empieza sin elegir y el domicilio no se muestra como coordenadas.
 - Género de la mascota en la ficha y el panel ("perdido/perdida", "lo/la").
 - Ficha con enlace de salida al inicio; logo con el nombre y `aria-label`.
+- Alta de mascota en cuatro pasos (foto, datos, carácter y señas, domicilio) con barra de avance.
+- Ficha: la alerta de pérdida va arriba de la foto, antes que cualquier otra cosa.
+- Un color por estado en el panel: rojo perdida, ámbar sospecha, azul de paseo, verde en casa.
 - Contraste en modo oscuro del cartel del carácter; el alto contraste dibuja bordes solo en lo que
   se toca o se escribe; huellas de fondo más suaves.
 - IA: las señas sugeridas ya no incluyen lo típico de la raza.
@@ -55,7 +58,7 @@ versión entregada. El detalle técnico de cada cambio, con su prueba, está en 
 
 ### Proceso
 
-- **G1:** la versión corregida se publica con el tag nuevo `v1.1.0`; `entrega-final` no se movió.
+- **G1:** la versión corregida se publica con tags nuevos (`v1.1.0` y `v1.1.1`); `entrega-final` no se movió.
 - **G2:** el README aclara que los tags de los sprints 1 a 4 marcan el cierre documental.
 
 ## 2. Ideas elegidas
@@ -82,9 +85,7 @@ Quedan sin aplicar en esta versión, por orden de importancia:
 - **Del lado de la persona (no se puede hacer desde el código):** el tope de gasto en la consola de Anthropic;
   un correo propio (SMTP) para el límite de registros por hora; traducir la plantilla del correo de
   recuperación; actualizar Trello (TR1 y TR2; el conector de Trello no está autorizado en esta sesión).
-- **Diseño:** sistema de color por estado y paleta unificada, alta de mascota en cuatro pasos,
-  alerta de pérdida arriba con un solo mapa en la ficha, lugar propio para el botón AA, partir el
-  diálogo de pérdida desde el escaneo que lo disparó.
+- **Diseño:** paleta unificada en toda la app (hoy el color por estado está en el panel y las alertas), un solo mapa en la ficha, lugar propio para el botón AA, partir el diálogo de pérdida desde el escaneo que lo disparó.
 - **Peso:** miniaturas de las fotos (W3).
 - **Proceso:** ramas, PR e integración continua quedan como hábito para el próximo proyecto.
 
