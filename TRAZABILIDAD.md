@@ -2410,3 +2410,9 @@ ejemplo, ingreso, registro): quedó un defecto, la banda roja de la ficha pasaba
 cortaba el texto; ahora tiene 64 px libres a la derecha. Verificado que el ícono de la PWA es la huella
 blanca sobre azul. Sin cambiar: los tamaños de texto (hay ocho valores, todos escalados por el menú de
 accesibilidad); queda como mejora de orden interno.
+
+## 2026-12-09 — Afiche: la foto ya no se recorta
+
+Al compartir la búsqueda de Blanca, el afiche le cortaba la cara: la foto vertical se recortaba para llenar el
+marco horizontal ("cover", centrado). Ahora la foto se dibuja entera y centrada, y los costados se rellenan con la
+misma foto agrandada y desenfocada (sin franjas vacías). Probado generando el afiche con la foto real de Blanca.

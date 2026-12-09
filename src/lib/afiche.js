@@ -69,12 +69,24 @@ function rectanguloRedondeado(ctx, x, y, ancho, alto, radio) {
   ctx.closePath()
 }
 
-// Dibuja la foto recortada "cover", centrada: no sabemos dónde está el animal
-// dentro de la foto, y el centro es lo que menos suele dejar afuera.
+// Dibuja la foto ENTERA, centrada ("contain"): una foto vertical recortada al marco horizontal del afiche
+// dejaba afuera la cara de la mascota, que es lo que más importa para reconocerla. El resto del marco se
+// rellena con la misma foto agrandada y desenfocada (si el navegador no sabe desenfocar, queda agrandada y
+// aclarada), así no quedan franjas vacías.
 function dibujarFoto(ctx, imagen, x, y, ancho, alto) {
-  const escala = Math.max(ancho / imagen.width, alto / imagen.height)
-  const w = imagen.width * escala
-  const h = imagen.height * escala
+  const cubrir = Math.max(ancho / imagen.width, alto / imagen.height)
+  const wc = imagen.width * cubrir
+  const hc = imagen.height * cubrir
+  ctx.save()
+  if ('filter' in ctx) ctx.filter = 'blur(28px)'
+  ctx.drawImage(imagen, x + (ancho - wc) / 2, y + (alto - hc) / 2, wc, hc)
+  ctx.restore()
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
+  ctx.fillRect(x, y, ancho, alto)
+
+  const entera = Math.min(ancho / imagen.width, alto / imagen.height)
+  const w = imagen.width * entera
+  const h = imagen.height * entera
   ctx.drawImage(imagen, x + (ancho - w) / 2, y + (alto - h) / 2, w, h)
 }
 
