@@ -1,8 +1,8 @@
-# Huella Blanca — Informe de correcciones de la versión v1.1.3
+# Huella Blanca — Informe de correcciones de la versión v1.1.4
 
 Respuesta a la devolución de la docente sobre el tag `entrega-final` (informe de pruebas
 `INFORME.pdf` y documento `Recomendaciones.html`). Esta versión se publica con el tag
-**`v1.1.3`** (las `v1.1.0`, `v1.1.1` y `v1.1.2` fueron tandas anteriores y quedan como referencia); el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
+**`v1.1.4`** (las `v1.1.0` a `v1.1.3` fueron tandas anteriores y quedan como referencia); el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
 versión entregada. El detalle técnico de cada cambio, con su prueba, está en `TRAZABILIDAD.md`
 (entradas del 2026-12-08, bloques 1 a 4 y siguientes).
 
@@ -90,8 +90,8 @@ Quedan sin aplicar en esta versión, por orden de importancia:
 - **Del lado de la persona (hecho el 2026-12-09):** tope de gasto de US$ 5 sin recarga en la consola de
   Anthropic; correo propio (Gmail como SMTP, hallazgo 32: llegó el correo de recuperación) y plantillas de
   los correos traducidas al español; Trello actualizado (TR1 a TR3: comentarios en PER03, TRA09, ADM01 y
-  DUE05, criterios de PER03 tildados y tarjeta de la devolución). Falta solo nombrar las etiquetas por
-  bloque y prioridad (TR4), que el conector de Trello no permite.
+  DUE05, criterios de PER03 tildados y tarjeta de la devolución). Las etiquetas por
+  bloque y prioridad (TR4) no se crean: decisión del dueño, el conector de Trello tampoco lo permite.
 - **Hechos al cierre de v1.1.2:** miniaturas de las fotos (W3, 256 px, se borran junto con la foto y al
   eliminar la cuenta) y el conteo de fotos sin verificar y de fallos de la IA para el administrador.
 - **S5, aplicada con un matiz:** no se rechaza ante cualquier 4xx, porque la API de Anthropic responde 400 cuando
@@ -105,8 +105,10 @@ Quedan sin aplicar en esta versión, por orden de importancia:
 
 ## 5. Pruebas
 
-- 46 pruebas unitarias sin red (`npm test`), 16 de ellas nuevas para esta versión.
+- 49 pruebas unitarias sin red (`npm test`) y `npm run lint` sin errores.
 - Pruebas de punta a punta contra producción (`PRUEBAS_EN_PRODUCCION=si npm run test:e2e`), con
   cuentas temporales que se borran solas; se agregó `privacidad-datos.mjs` y se adaptaron las que
   leían datos que la base ya no devuelve.
+- Auditoría final del 2026-12-09: 22 de 22 pruebas de punta a punta en verde (402 comprobaciones), con la checklist de la devolución recorrida contra el código, el esquema de producción y las pruebas: 31 puntos resueltos y 5 que no aplican por decisión de diseño documentada.
+- Último ajuste de la v1.1.4: los totales de `/admin/estadisticas` concuerdan en singular ("1 aviso").
 - Las migraciones se aplicaron a la base de producción y se verificaron contra el catálogo.

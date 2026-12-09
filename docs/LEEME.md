@@ -22,7 +22,7 @@ retiradas, cada una con su fundamento.
 | Anexo G — Diseño de Pantallas | `Anexo_G_Diseno_de_Pantallas_HuellaBlanca.pdf` |
 | Anexo I — Checklist de Pruebas en Campo | `Anexo_I_Checklist_Pruebas_en_Campo_HuellaBlanca.pdf` |
 | Anexo J — Evaluación Heurística | `Anexo_J_Evaluacion_Heuristica_HuellaBlanca.pdf` |
-| Informe de correcciones v1.1.3 (devolución de la entrega final) | `Informe_Final_Correcciones_v1.1.3.pdf` (fuente: `Informe_Final_v1.1.md`) |
+| Informe de correcciones v1.1.4 (devolución de la entrega final) | `Informe_Final_Correcciones_v1.1.4.pdf` (fuente: `Informe_Final_v1.1.md`) |
 | Entrega del Sprint 3 (26/10/2026) | `Entrega_Sprint_3_Huella_Blanca.pdf` |
 
 La entrega del Sprint 3 es el documento de esa entrega; el estado final de cada historia
