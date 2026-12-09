@@ -44,13 +44,13 @@ function TablaDatos({ filas, columna1, columna2 }) {
   )
 }
 
-function GraficoPorDia({ titulo, datos, unidad }) {
+function GraficoPorDia({ titulo, datos, unidad, unidadSingular }) {
   const filas = datos.map((d) => ({ etiqueta: etiquetaDia(d.dia), total: d.total }))
   const suma = filas.reduce((a, f) => a + f.total, 0)
   return (
     <section className="admin-grafico">
       <h2>{titulo}</h2>
-      <p className="ayuda">Últimos 30 días: {suma} {unidad}</p>
+      <p className="ayuda">Últimos 30 días: {suma} {suma === 1 ? unidadSingular : unidad}</p>
       <div className="admin-grafico-lienzo" role="img" aria-label={`${titulo}, últimos 30 días, total ${suma}`}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={filas} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
@@ -134,8 +134,8 @@ export default function AdminEstadisticas() {
             <Tarjeta valor={t.fallos_ia_7d ?? 0} titulo="Fallos de la IA (7 días)" />
           </div>
 
-          <GraficoPorDia titulo="Escaneos por día" datos={datos.escaneos_por_dia} unidad="escaneos" />
-          <GraficoPorDia titulo="Avisos por día" datos={datos.avisos_por_dia} unidad="avisos" />
+          <GraficoPorDia titulo="Escaneos por día" datos={datos.escaneos_por_dia} unidad="escaneos" unidadSingular="escaneo" />
+          <GraficoPorDia titulo="Avisos por día" datos={datos.avisos_por_dia} unidad="avisos" unidadSingular="aviso" />
 
           <section className="admin-grafico">
             <h2>Casos por estado</h2>

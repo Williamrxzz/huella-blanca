@@ -2349,3 +2349,28 @@ Hallazgos 8, 9, 20, 36 y D6 y los de entrada/registro.
   como `sin_verificar`. Antes se había rechazado S5 por completo; el pedido era "solo dejar pasar ante timeout o
   5xx" y esto lo cumple sin romper la app cuando se acaba el crédito.
 - Suite completa contra producción: 401 de 402; la falla era la prueba nueva corriendo antes de desplegar.
+
+## 2026-12-09 — Cierre de la ronda de correcciones (v1.1.4)
+
+Esta ronda responde al informe de evaluación de la cátedra del 08 y 09/12/2026 (`INFORME.pdf` y el
+documento de recomendaciones). Se corrigió en las tandas v1.1.0 a v1.1.4: seguridad S1–S7 (teléfono
+solo con caso en `perdida`, ubicación redondeada, secreto propio del pase, imagen rota rechazada),
+base D y M (CHECK de coordenadas y radio mínimo, purga de `uso_ia`, índices y políticas redundantes,
+columnas sin uso), analítica (tiempo de recuperación y avisos por caso), política de privacidad,
+prompt de señas, alta en cuatro pasos, mostrar contraseña, cámara bloqueada, placa imprimible, ingreso
+con Google, correo propio en español y borrado de miniaturas al eliminar la cuenta.
+
+Último ajuste (v1.1.4): `/admin/estadisticas` concuerda en singular ("1 aviso", "1 escaneo").
+
+Revisados y resueltos sin código nuevo:
+- **"Búsquedas anteriores" colapsable (hallazgo 36):** no se agrega. `MapaAvistamientos.jsx` ya filtra
+  avisos y escaneos por el caso visto (`caso_id`), así que los de una búsqueda vieja no se mezclan con
+  los de hoy; un colapsable sumaría una pantalla sin dato nuevo.
+- **Reúso de `genero.js` en el afiche:** no corresponde. El afiche ya concuerda género con `sexo`
+  ("Perra/Perro", "pequeña/pequeño"), y `genero.js` cubre otras palabras (perdido, lo, solo).
+
+No aplicado, por decisión documentada: texto "código ya no activo" (anti-apropiación de placas),
+tope máximo de `radio_metros`, M8, dominio propio (costo), G3 y etiquetas de Trello (a mano).
+
+Pruebas: `npm test` 49/49, `npm run lint` sin errores; las de punta a punta de la ronda se corrieron
+al publicar la v1.1.3 (CI en verde).
