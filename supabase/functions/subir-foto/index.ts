@@ -97,6 +97,9 @@ Deno.serve(async (req) => {
       if (categoria === 'sin_animal' || categoria === 'inapropiada') {
         return responder({ ok: false, error: 'foto_rechazada', categoria, motivo: resultado.clasificacion.motivo }, 422)
       }
+    } else if ('imagenRechazada' in resultado && resultado.imagenRechazada) {
+      await registrarFalloIa(uid, 'subir-foto', 'imagen_rechazada_por_la_api')
+      return responder({ ok: false, error: 'imagen_invalida', motivo: 'No pudimos procesar esa imagen. Probá con otra foto.' }, 422)
     } else {
       // La IA no respondió: se guarda igual, sin verificar, y queda registrado para el administrador.
       categoria = 'sin_verificar'

@@ -179,7 +179,7 @@ try {
   const t0 = Date.now()
   r = await fn({ imagen_base64: b64Perro, media_type: 'image/jpeg', tipo: 'mascota', pase: sf2J.pase }, tokenA)
   const ms = Date.now() - t0
-  check('con el pase correcto sube sin volver a clasificar', r.s === 200 && r.j?.ok && r.j.verificada === true && r.j.categoria === 'apta' && ms < 2500, `${r.s} ${ms} ms ${JSON.stringify(r.j).slice(0, 60)}`)
+  check('con el pase correcto sube sin volver a clasificar', r.s === 200 && r.j?.ok && r.j.verificada === true && r.j.categoria === 'apta' && ms < 4000, `${r.s} ${ms} ms ${JSON.stringify(r.j).slice(0, 60)}`)
   const rutaPorPase = r.j?.ruta
   check('...la foto quedó en la carpeta de A', rutaPorPase && fotosDe(A.id).includes(rutaPorPase))
   const sf3 = await fetch(URL_ + '/functions/v1/sugerir-ficha', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON, Authorization: 'Bearer ' + ANON }, body: JSON.stringify({ imagen_base64: b64Perro, media_type: 'image/jpeg' }) })

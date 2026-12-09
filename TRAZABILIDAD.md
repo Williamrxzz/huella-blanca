@@ -2338,3 +2338,14 @@ Hallazgos 8, 9, 20, 36 y D6 y los de entrada/registro.
   la cuenta del dueño) y las plantillas de Supabase se tradujeron al español. Hallazgo 32 aplicado.
 - **Trello:** actualizadas PER03 (criterios tildados y descripción), TRA09, ADM01 y DUE05, más dos tarjetas
   nuevas (devolución v1.1.x e ingreso con Google).
+
+## 2026-12-09 — Auditoría final (S5)
+
+- Se repasó todo el informe contra producción con la clave pública (sin sesión): el bucket no se puede listar,
+  las 9 tablas dan 42501 al leerlas directo, `admin_estadisticas` da permiso denegado, el rol no se puede escribir
+  y la ficha de una mascota sin caso no trae teléfono, domicilio ni ubicación.
+- **S5 aplicada con matiz:** `clasificar.ts` marca `imagenRechazada` cuando la API contesta 400 y el texto no
+  habla de crédito; `subir-foto` responde 422 y no guarda. El resto de los fallos sigue dejando pasar la foto
+  como `sin_verificar`. Antes se había rechazado S5 por completo; el pedido era "solo dejar pasar ante timeout o
+  5xx" y esto lo cumple sin romper la app cuando se acaba el crédito.
+- Suite completa contra producción: 401 de 402; la falla era la prueba nueva corriendo antes de desplegar.

@@ -43,7 +43,7 @@ try {
   // es un fallo real de la IA y no gasta crédito.
   const roto = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), randomBytes(300)]).toString('base64')
   r = await funcion('subir-foto', { imagen_base64: roto, media_type: 'image/jpeg', tipo: 'mascota', pase: null }, token)
-  check('subir-foto con la IA sin responder → se guarda como sin_verificar', r.s === 200 && r.j?.ok && r.j?.categoria === 'sin_verificar', `${r.s} ${JSON.stringify(r.j)}`)
+  check('S5: una imagen que la API rechaza (400, no por crédito) no se guarda', r.s === 422 && r.j?.ok === false && !r.j?.ruta, `${r.s} ${JSON.stringify(r.j)}`)
   const fallos = db(`select funcion, motivo from ia_fallos where perfil_id = '${id}'`)
   check('...y el fallo quedó registrado para el administrador', fallos.length === 1 && fallos[0].funcion === 'subir-foto', JSON.stringify(fallos))
   const leer = await api('GET', '/rest/v1/ia_fallos?select=*', null, {}, token)

@@ -94,8 +94,11 @@ Quedan sin aplicar en esta versión, por orden de importancia:
   bloque y prioridad (TR4), que el conector de Trello no permite.
 - **Hechos al cierre de v1.1.2:** miniaturas de las fotos (W3, 256 px, se borran junto con la foto y al
   eliminar la cuenta) y el conteo de fotos sin verificar y de fallos de la IA para el administrador.
-- **Rechazadas, con motivo:** S5 (rechazar ante cualquier 4xx rompería la app al acabarse el crédito de la IA)
-  y M8 (`uso_ia` apunta a `auth.users` porque `sugerir-ficha` exige sesión, no perfil). Hallazgo 15: la base
+- **S5, aplicada con un matiz:** no se rechaza ante cualquier 4xx, porque la API de Anthropic responde 400 cuando
+  se acaba el crédito y la app dejaría de poder subir fotos. Se rechaza el 400 que no es por crédito (imagen rota o
+  armada para saltear la verificación); timeout, 5xx, 401/402/403/429 y crédito agotado dejan pasar la foto
+  como `sin_verificar`. Prueba: `limite-ia.mjs`.
+- **Rechazada, con motivo:** M8 (`uso_ia` apunta a `auth.users` porque `sugerir-ficha` exige sesión, no perfil). Hallazgo 15: la base
   responde igual a una placa dada de baja y a una inexistente (decisión del 2026-11-17 contra el robo de
   placas), así que el texto dice "puede que se haya dado de baja".
 - **Proceso:** ramas y PR por historia quedan como hábito para el próximo proyecto (la integración continua ya está).

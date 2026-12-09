@@ -126,7 +126,13 @@ export async function clasificarImagen(imagen_base64: string, media_type: string
     })
 
     if (!respuestaClaude.ok) {
-      return { ok: false as const, error: 'error_api_claude', detalle: await respuestaClaude.text(), status: 502 }
+      const detalle = await respuestaClaude.text()
+      // S5 de la devolución: un 400 que NO es por falta de crédito significa que la API no pudo
+      // procesar esta imagen (rota o armada para saltear la verificación): no se guarda. Todo lo
+      // demás (timeout, 5xx, 401, 402, 403, 429, crédito agotado) deja pasar la foto sin verificar,
+      // porque la app tiene que seguir funcionando si la IA no responde.
+      const porCredito = /credit|balance|billing|plans/i.test(detalle)
+      return { ok: false as const, error: 'error_api_claude', detalle, status: 502, imagenRechazada: respuestaClaude.status === 400 && !porCredito }
     }
     const datos = await respuestaClaude.json()
     const llamada = datos.content?.find((bloque: any) => bloque.type === 'tool_use')

@@ -118,9 +118,11 @@ por adelantado, y el README ya no dice "sin servicios pagos".
   funciones responden 429 con un mensaje para la persona.
 - **Qué pasa cuando se corta el crédito o falla la API:** la verificación se
   apaga sin romper la app. Si falla `sugerir-ficha`, la persona sigue sin
-  sugerencias; si falla `subir-foto`, **la foto se guarda igual como
-  `sin_verificar`** (la regla del proyecto es que la app siga funcionando si la
-  IA no responde). Esto es lo que pasa hoy y se dejó así a propósito.
+  sugerencias; si falla `subir-foto` por timeout, error 5xx, falta de crédito o
+  límite de la API, **la foto se guarda igual como `sin_verificar`** (la regla del
+  proyecto es que la app siga funcionando si la IA no responde). La excepción
+  (S5, desde 2026-12-09): si la API contesta 400 por la imagen en sí (rota o armada
+  para saltear la verificación) y no por crédito, la foto **no se guarda**.
 - **Cómo se entera el administrador (desde el 2026-12-09):** cada fallo de la IA
   queda registrado en la tabla `ia_fallos` (se limpia a los 90 días) y
   `/admin/estadisticas` muestra dos contadores: *Fotos sin verificar por la IA
