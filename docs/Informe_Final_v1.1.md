@@ -87,11 +87,16 @@ versión entregada. El detalle técnico de cada cambio, con su prueba, está en 
 
 Quedan sin aplicar en esta versión, por orden de importancia:
 
-- **Del lado de la persona (no se puede hacer desde el código):** el tope de gasto en la consola de Anthropic;
-  un correo propio (SMTP) para el límite de registros por hora; traducir la plantilla del correo de
-  recuperación; actualizar Trello (TR1 y TR2; el conector de Trello no está autorizado en esta sesión).
-- **Peso:** miniaturas de las fotos (W3).
-- **IA:** que el administrador vea cuántas fotos quedaron sin verificar (opcional).
+- **Del lado de la persona (no se puede hacer desde el código):** el tope de gasto de US$ 5 en la consola de
+  Anthropic; confirmar que llegan los correos desde el Gmail propio configurado como SMTP (hallazgo 32);
+  traducir la plantilla del correo de recuperación; actualizar Trello (TR1 a TR4; el conector de Trello no
+  está autorizado en esta sesión).
+- **Hechos al cierre de v1.1.2:** miniaturas de las fotos (W3, 256 px, se borran junto con la foto y al
+  eliminar la cuenta) y el conteo de fotos sin verificar y de fallos de la IA para el administrador.
+- **Rechazadas, con motivo:** S5 (rechazar ante cualquier 4xx rompería la app al acabarse el crédito de la IA)
+  y M8 (`uso_ia` apunta a `auth.users` porque `sugerir-ficha` exige sesión, no perfil). Hallazgo 15: la base
+  responde igual a una placa dada de baja y a una inexistente (decisión del 2026-11-17 contra el robo de
+  placas), así que el texto dice "puede que se haya dado de baja".
 - **Proceso:** ramas y PR por historia quedan como hábito para el próximo proyecto (la integración continua ya está).
 
 ## 5. Pruebas

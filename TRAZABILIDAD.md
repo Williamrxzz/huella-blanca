@@ -2311,4 +2311,10 @@ Hallazgos 8, 9, 20, 36 y D6 y los de entrada/registro.
 - **Diálogo "Se perdió":** el mapa parte del escaneo que disparó la alerta.
 - **Notificaciones** (migración `20261209000001_genero_notificaciones.sql`, aplicada): "perdido" /
   "perdida" según el sexo.
-- **Sin hacer:** miniaturas de fotos (W3) y el conteo de fotos sin verificar para el administrador.
+- **IA:** límite de 15 clasificaciones por hora (era 30); tabla `ia_fallos` y dos contadores en
+  `/admin/estadisticas` (migración `20261209000002_ia_fallos.sql`, aplicada).
+- **Miniaturas (W3):** `subir-foto` guarda una miniatura de 256 px (`-mini.jpg`) junto a cada foto; el panel
+  y el historial la usan. Al probarla apareció un error: eliminar una cuenta dejaba las miniaturas en
+  Storage. `eliminar-cuenta` ahora borra toda la carpeta de la cuenta (`dbf2057`; prueba
+  `eliminar-cuenta.py` 28/28 y `fotos-storage` 23/23).
+- **Fondo de huellas** aclarado y texto del inicio sobre fondo sólido.
