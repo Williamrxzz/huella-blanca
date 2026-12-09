@@ -131,6 +131,14 @@ Ya instalado y funcionando:
   dominio, plan de Supabase ni SMTP (2026-11-18); la app es para mostrar el
   proyecto. El correo gratuito de Supabase tiene un tope bajo por hora: en
   una demo, no crear muchas cuentas seguidas.
+- **Ingreso con Google** (desde el 2026-12-09): botón "Continuar con Google" en
+  `/login` y `/registro` (`src/components/BotonGoogle.jsx`, `signInWithOAuth`). Es
+  gratis y evita el límite de correos por hora. Solo para el dueño: quien encuentra
+  una mascota sigue sin registrarse. Google informa nombre y email, nada más; el
+  perfil se crea en `Panel.jsx` al primer ingreso y el consentimiento queda
+  registrado (la política lo dice). Mientras la pantalla de consentimiento de Google
+  esté en modo Prueba, solo entran los usuarios de prueba cargados ahí. El Client
+  Secret vive solo en Supabase, nunca en el repositorio.
 - jsqr — lectura de códigos QR desde la cámara dentro de la propia app
   (`/escanear`), pensado para hacer la demo sin depender del lector de
   QR nativo del celular.
@@ -420,8 +428,11 @@ Desde el frontend se llaman con `supabase.rpc('nombre', { parametros })`.
 
 ### Datos de prueba cargados
 
-- Usuario en Authentication con UID
-  `8fbf2316-eb8a-4c28-abb0-c5073c3e0d98`, con su perfil creado.
+- Cuenta del dueño del proyecto (administradora), creada el 2026-12-09 con
+  "Continuar con Google". Reemplazó a la cuenta de pruebas original (UID
+  `8fbf2316-…`, borrada ese día después de pasar a la nueva sus mascotas, avisos,
+  notificaciones y dispositivos push; las fotos siguen en la carpeta de Storage de
+  la cuenta vieja). Ver `TRAZABILIDAD.md`, entrada del 2026-12-09.
 - Mascota "Blanca": perro, hembra, mestiza, mediano, negra con pecho
   blanco, temerosa, domicilio en Caleta Olivia, radio de 100 metros y 24 h
   para confirmar una posible pérdida (verificado contra la base el

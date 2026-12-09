@@ -2318,3 +2318,19 @@ Hallazgos 8, 9, 20, 36 y D6 y los de entrada/registro.
   Storage. `eliminar-cuenta` ahora borra toda la carpeta de la cuenta (`dbf2057`; prueba
   `eliminar-cuenta.py` 28/28 y `fotos-storage` 23/23).
 - **Fondo de huellas** aclarado y texto del inicio sobre fondo sólido.
+
+## 2026-12-09 — Ingreso con Google y cuenta del dueño
+
+- **Pedido del dueño:** entrar más rápido, sin contraseña ni correo de confirmación (también alivia el
+  límite de correos por hora del hallazgo 32).
+- **Hecho (`fb7d750`):** `BotonGoogle.jsx` en `/login` y `/registro` (en el registro exige aceptar la
+  política antes), nombre tomado de Google al crear el perfil, sección nueva en `/privacidad`. La CSP no
+  cambia: Google se abre por navegación, no por pedidos de la app.
+- **Configuración fuera del código:** cliente OAuth en Google Cloud y proveedor activado en Supabase.
+- **Cuentas:** el dueño creó su cuenta con Google; se le dio el rol `admin` desde la base (el navegador no
+  puede elegirlo) y se le pasaron las 3 mascotas, avisos, notificaciones y dispositivos push de la cuenta de
+  pruebas original, que se borró. Verificado con los totales de la base antes y después (8 mascotas,
+  16 casos, 10 avisos, 3 fotos). La cuenta de evaluación de la cátedra no se tocó.
+- **Pruebas:** lint y build; el ingreso real con Google lo probó el dueño en producción (ve sus mascotas).
+- **Correo (hallazgo 32):** el SMTP propio queda sin confirmar; la prueba con un email sin cuenta no
+  envía nada por diseño de Supabase.

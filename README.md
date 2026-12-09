@@ -40,7 +40,7 @@ Lo principal:
 - **Dueño:** alta de mascota con foto (la IA verifica la foto y sugiere los
   datos), QR automático, marcar como perdida, notificaciones push, mapa de
   avisos, "Compartir la búsqueda" con afiche, modo paseo, reemplazar el
-  código QR, agradecer a quien ayudó, recuperar la contraseña y eliminar la
+  código QR, agradecer a quien ayudó, recuperar la contraseña, ingresar con Google y eliminar la
   propia cuenta.
 - **Detección automática:** un escaneo lejos de casa abre una posible
   pérdida y avisa al dueño; si no responde en el plazo que eligió, pasa
