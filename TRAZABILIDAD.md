@@ -2382,3 +2382,11 @@ Se recorrió la checklist completa contra el código, el esquema de producción 
 dueño del proyecto: el tope de gasto mensual de US$ 5 en la consola de Anthropic (ítem 6) y que
 Supabase sigue sin pausarse (ítem 31). Las etiquetas por bloque de Trello (parte de los ítems 21 y 33)
 no se crean: decisión del dueño, queda como mejora de proceso para otro proyecto.
+
+## 2026-12-09 — Corrección: título del inicio ilegible en modo claro
+
+Al probar desde otro celular, el título y la descripción del inicio casi no se leían en modo claro (en
+oscuro sí). Causa: la regla que sacó las huellas de atrás del texto puso al encabezado un fondo casi
+blanco, pero el título y la descripción seguían en blanco. Se pusieron en azul de acción y gris oscuro
+solo en modo claro (en oscuro no cambian; en alto contraste, negro). Probado: lint, 49 pruebas
+unitarias y captura del encabezado en modo claro.
