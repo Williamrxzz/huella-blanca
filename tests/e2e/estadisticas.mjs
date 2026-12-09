@@ -70,6 +70,9 @@ try {
   const real = db("select (select count(*) from escaneos) e, (select count(*) from perfiles) p")[0]
   const tarj = await ev("[...document.querySelectorAll('.admin-tarjeta')].map(t=>t.innerText.replace(/\\n/g,' '))")
   check('los totales coinciden con la base', tarj.some(t=>t.startsWith(real.e+' Escaneos')) && tarj.some(t=>t.startsWith(real.p+' Cuentas')), JSON.stringify(tarj.slice(0,5)))
+  // Hallazgo 37: el administrador ve cuántas fotos quedaron sin verificar por la IA.
+  const sinVerif = db("select (select count(*) from ia_fallos where funcion = 'subir-foto' and creado_en > now() - interval '30 days') f, (select count(*) from ia_fallos where creado_en > now() - interval '7 days') s")[0]
+  check('muestra las fotos sin verificar y los fallos de la IA, con los números de la base', tarj.some(t=>t.startsWith(sinVerif.f+' Fotos sin verificar')) && tarj.some(t=>t.startsWith(sinVerif.s+' Fallos de la IA')), JSON.stringify(tarj.slice(-3)))
   const desborde = await ev('document.documentElement.scrollWidth > innerWidth')
   check('sin scroll horizontal', desborde === false)
   await foto('est-1-claro.png')

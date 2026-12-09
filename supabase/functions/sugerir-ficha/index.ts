@@ -12,7 +12,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { clasificarImagen } from '../_shared/clasificar.ts'
 import { decodificarBase64, firmarPase, sha256Hex } from '../_shared/pase.ts'
-import { MOTIVO_LIMITE, registrarUsoIa } from '../_shared/limite.ts'
+import { MOTIVO_LIMITE, registrarFalloIa, registrarUsoIa } from '../_shared/limite.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -59,7 +59,10 @@ Deno.serve(async (req) => {
     }
 
     const resultado = await clasificarImagen(imagen_base64, media_type)
-    if (!resultado.ok) return responder({ error: resultado.error, detalle: resultado.detalle }, resultado.status)
+    if (!resultado.ok) {
+      await registrarFalloIa(uid, 'sugerir-ficha', resultado.error)
+      return responder({ error: resultado.error, detalle: resultado.detalle }, resultado.status)
+    }
 
     const { clasificacion } = resultado
     let pase: string | null = null

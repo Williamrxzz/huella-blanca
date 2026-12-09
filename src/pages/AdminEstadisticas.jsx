@@ -130,6 +130,8 @@ export default function AdminEstadisticas() {
             <Tarjeta valor={t.reencuentros} titulo="Reencuentros" />
             <Tarjeta valor={t.tiempo_recuperacion_horas == null ? '—' : `${t.tiempo_recuperacion_horas} h`} titulo="Tiempo de recuperación (mediana)" />
             <Tarjeta valor={t.avisos_por_caso ?? '—'} titulo="Avisos por búsqueda (promedio)" />
+            <Tarjeta valor={t.fotos_sin_verificar_30d ?? 0} titulo="Fotos sin verificar por la IA (30 días)" />
+            <Tarjeta valor={t.fallos_ia_7d ?? 0} titulo="Fallos de la IA (7 días)" />
           </div>
 
           <GraficoPorDia titulo="Escaneos por día" datos={datos.escaneos_por_dia} unidad="escaneos" />

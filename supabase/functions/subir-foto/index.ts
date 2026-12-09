@@ -10,10 +10,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { clasificarImagen } from '../_shared/clasificar.ts'
 import { decodificarBase64, sha256Hex, verificarPase } from '../_shared/pase.ts'
-import { MOTIVO_LIMITE, registrarUsoIa } from '../_shared/limite.ts'
+import { MOTIVO_LIMITE, registrarFalloIa, registrarUsoIa } from '../_shared/limite.ts'
 
 const BUCKET = 'fotos-mascotas'
-const TAMANO_MAXIMO = 6 * 1024 * 1024
+const TAMANO_MAXIMO = 5 * 1024 * 1024 // tope de la API de imágenes de Anthropic
 const PREFIJOS: Record<string, string> = { mascota: '', reencuentro: 'reencuentro-' }
 
 const CORS = {
@@ -82,8 +82,9 @@ Deno.serve(async (req) => {
         return responder({ ok: false, error: 'foto_rechazada', categoria, motivo: resultado.clasificacion.motivo }, 422)
       }
     } else {
-      // La IA no respondió: se guarda igual, sin verificar.
+      // La IA no respondió: se guarda igual, sin verificar, y queda registrado para el administrador.
       categoria = 'sin_verificar'
+      await registrarFalloIa(uid, 'subir-foto', resultado.error)
     }
   }
 
