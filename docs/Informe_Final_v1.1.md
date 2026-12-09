@@ -87,10 +87,11 @@ versión entregada. El detalle técnico de cada cambio, con su prueba, está en 
 
 Quedan sin aplicar en esta versión, por orden de importancia:
 
-- **Del lado de la persona (no se puede hacer desde el código):** el tope de gasto de US$ 5 en la consola de
-  Anthropic; confirmar que llegan los correos desde el Gmail propio configurado como SMTP (hallazgo 32);
-  traducir la plantilla del correo de recuperación; actualizar Trello (TR1 a TR4; el conector de Trello no
-  está autorizado en esta sesión).
+- **Del lado de la persona (hecho el 2026-12-09):** tope de gasto de US$ 5 sin recarga en la consola de
+  Anthropic; correo propio (Gmail como SMTP, hallazgo 32: llegó el correo de recuperación) y plantillas de
+  los correos traducidas al español; Trello actualizado (TR1 a TR3: comentarios en PER03, TRA09, ADM01 y
+  DUE05, criterios de PER03 tildados y tarjeta de la devolución). Falta solo nombrar las etiquetas por
+  bloque y prioridad (TR4), que el conector de Trello no permite.
 - **Hechos al cierre de v1.1.2:** miniaturas de las fotos (W3, 256 px, se borran junto con la foto y al
   eliminar la cuenta) y el conteo de fotos sin verificar y de fallos de la IA para el administrador.
 - **Rechazadas, con motivo:** S5 (rechazar ante cualquier 4xx rompería la app al acabarse el crédito de la IA)

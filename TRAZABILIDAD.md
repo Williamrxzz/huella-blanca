@@ -2334,3 +2334,7 @@ Hallazgos 8, 9, 20, 36 y D6 y los de entrada/registro.
 - **Pruebas:** lint y build; el ingreso real con Google lo probó el dueño en producción (ve sus mascotas).
 - **Correo (hallazgo 32):** el SMTP propio queda sin confirmar; la prueba con un email sin cuenta no
   envía nada por diseño de Supabase.
+- **Correo (actualización):** el SMTP propio con Gmail quedó confirmado (llegó el correo de recuperación a
+  la cuenta del dueño) y las plantillas de Supabase se tradujeron al español. Hallazgo 32 aplicado.
+- **Trello:** actualizadas PER03 (criterios tildados y descripción), TRA09, ADM01 y DUE05, más dos tarjetas
+  nuevas (devolución v1.1.x e ingreso con Google).

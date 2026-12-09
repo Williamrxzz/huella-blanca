@@ -86,8 +86,10 @@ rol del navegador puede borrar casos, avisos ni escaneos).
   se desactiva en esa línea, con su comentario (`npm run lint` pasa sin errores).
 - Las notificaciones push se probaron en un solo teléfono; falta probarlas en la
   otra plataforma (Android o iPhone).
-- El correo de recuperación de contraseña usa la plantilla por defecto de
-  Supabase (en inglés) y su límite de envíos por hora.
+- Los correos de la app (confirmación de cuenta y recuperación de contraseña) salen
+  de un Gmail propio configurado como SMTP en Supabase y con las plantillas traducidas
+  al español (2026-12-09). Gmail tiene su propio tope diario de envíos; además se puede
+  ingresar con Google, que no usa correo.
 - Integración continua: GitHub Actions corre `npm run lint` y `npm test` en cada
   push y pull request (`.github/workflows/ci.yml`). Las pruebas de punta a punta
   (`npm run test:e2e`) se siguen corriendo a mano porque usan la base real.
