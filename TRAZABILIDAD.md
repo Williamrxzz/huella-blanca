@@ -2374,3 +2374,11 @@ tope máximo de `radio_metros`, M8, dominio propio (costo), G3 y etiquetas de Tr
 
 Pruebas: `npm test` 49/49, `npm run lint` sin errores; las de punta a punta de la ronda se corrieron
 al publicar la v1.1.3 (CI en verde).
+
+## 2026-12-09 — Auditoría final de la checklist de la devolución
+
+Se recorrió la checklist completa contra el código, el esquema de producción y las pruebas:
+22 de 22 pruebas de punta a punta en verde (402 comprobaciones) y 49 unitarias. Cerrados por el
+dueño del proyecto: el tope de gasto mensual de US$ 5 en la consola de Anthropic (ítem 6) y que
+Supabase sigue sin pausarse (ítem 31). Las etiquetas por bloque de Trello (parte de los ítems 21 y 33)
+no se crean: decisión del dueño, queda como mejora de proceso para otro proyecto.
