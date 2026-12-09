@@ -310,22 +310,8 @@ export default function FichaPublica({ demo = false }) {
 
   return (
     <main className="pagina pagina-ficha">
-      <div className="ficha-foto-fija">
-        {ficha.foto_url
-          ? <img className="foto" src={ficha.foto_url} alt={ficha.nombre} />
-          : <SinFoto grande />}
-      </div>
-
-      <div className="ficha-contenido">
-      <Encabezado volver={demo ? '/' : undefined} />
-      {demo && (
-        <p className="aviso-ejemplo" role="note">
-          <strong>Ficha de ejemplo.</strong> Es lo que ve quien escanea la placa de una mascota
-          perdida. Podés tocar todo: no se envía nada a nadie.
-        </p>
-      )}
       {perdida && (
-        <div className={`alerta ${ficha.estado === 'perdida' ? 'confirmada' : 'posible'}`}>
+        <div className={`alerta banda-perdida ${ficha.estado === 'perdida' ? 'confirmada' : 'posible'}`}>
           <span className="punto" aria-hidden="true" />
           <div>
             <strong>
@@ -341,14 +327,29 @@ export default function FichaPublica({ demo = false }) {
                   ? `${ficha.origen === 'aviso' ? `Alguien avisó que ${g.lo} vio` : 'La detectamos lejos de su casa'} y su familia todavía no respondió. Si ${g.lo} ves, avisá.`
                   : `Su familia confirmó que no está en casa. Si ${g.lo} ves, avisá.`}
             </p>
-            {ficha.mensaje_perdida && (
-              <blockquote className="alerta-mensaje">
-                <span>Mensaje de su familia</span>
-                {ficha.mensaje_perdida}
-              </blockquote>
-            )}
           </div>
         </div>
+      )}
+
+      <div className="ficha-foto-fija">
+        {ficha.foto_url
+          ? <img className="foto" src={ficha.foto_url} alt={ficha.nombre} />
+          : <SinFoto grande />}
+      </div>
+
+      <div className="ficha-contenido">
+      <Encabezado volver={demo ? '/' : undefined} />
+      {demo && (
+        <p className="aviso-ejemplo" role="note">
+          <strong>Ficha de ejemplo.</strong> Es lo que ve quien escanea la placa de una mascota
+          perdida. Podés tocar todo: no se envía nada a nadie.
+        </p>
+      )}
+      {perdida && ficha.mensaje_perdida && (
+        <blockquote className="mensaje-familia alerta-mensaje">
+          <span>Mensaje de su familia</span>
+          {ficha.mensaje_perdida}
+        </blockquote>
       )}
 
       <h1>¡Hola! Soy {ficha.nombre}</h1>

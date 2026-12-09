@@ -2275,3 +2275,21 @@ Hallazgos 8, 9, 20, 36 y D6 y los de entrada/registro.
 - **Ficha:** enlace visible "¿Qué es Huella Blanca? Ir al inicio".
 - Pendiente del bloque: sistema de color y estados, logo, alta en pasos, banda de pérdida arriba y
   un solo mapa en la ficha.
+
+## 2026-12-08 — Devolución de la entrega final, bloque 4 (segunda parte) y bloques 5 a 7
+
+- **Alta de mascota en cuatro pasos** (Foto, Datos, Carácter y señas, Domicilio), con barra de
+  avance y validación en cada paso. Todos los campos siguen en la página (los pasos que no se ven
+  llevan `hidden`), así que las pruebas de pantalla siguen encontrando cada campo. Al **editar** se
+  ven todos juntos, como antes. El mapa se dibuja solo cuando se ve el paso del domicilio (Leaflet
+  no calcula bien su tamaño dentro de un contenedor oculto).
+- **Ficha pública:** la alerta de pérdida pasó arriba de la foto, como banda; el mensaje de la familia
+  quedó en el contenido.
+- **Un color por estado** en las tarjetas del panel: rojo = perdida, ámbar = sospecha, azul = de
+  paseo, verde = en casa (nuevo chip "En casa").
+- **Ideas:** "Imprimir placa" y avisos que esperan la señal (`src/lib/avisoEnEspera.js`).
+- **Accesibilidad y peso:** contraste del cartel del carácter en modo oscuro, alto contraste sin
+  recuadros en textos, etiquetas visibles, logo con nombre (`favicon.svg`), `globIgnores` para las
+  pantallas de administración.
+- **Despliegue:** `PASE_SECRET` cargado en Supabase y `sugerir-ficha` y `subir-foto` redesplegadas.
+- **Pendiente:** miniaturas de las fotos (W3), el botón AA con lugar propio en el encabezado.

@@ -332,6 +332,20 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
           </span>
         )}
 
+        {caso?.estado === 'posible_perdida' && (
+          <span className="estado-caso posible">
+            <TriangleAlert size={14} aria-hidden="true" />
+            Sospecha de pérdida
+          </span>
+        )}
+
+        {!caso && !enPaseo && (
+          <span className="estado-caso en-casa">
+            <House size={14} aria-hidden="true" />
+            En casa
+          </span>
+        )}
+
         {enPaseo && !caso && (
           <span className="estado-paseo">
             <Footprints size={14} aria-hidden="true" />

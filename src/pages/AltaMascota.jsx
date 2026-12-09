@@ -63,6 +63,9 @@ export default function AltaMascota() {
   const [domicilio, setDomicilio] = useState(null)
   const [buscandoUbicacion, setBuscandoUbicacion] = useState(false)
 
+  // Alta en cuatro pasos (al editar se ven todos juntos, como antes).
+  const [paso, setPaso] = useState(1)
+  const [errorPaso, setErrorPaso] = useState(null)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState(null)
   const [errorCarga, setErrorCarga] = useState(null)
@@ -335,6 +338,26 @@ export default function AltaMascota() {
     navigate(`/placas?codigo=${codigo}&nueva=1`)
   }
 
+  const ver = (n) => editando || paso === n
+
+  function irAlPaso(n) {
+    setErrorPaso(null)
+    setPaso(n)
+    window.scrollTo?.({ top: 0 })
+  }
+
+  function siguiente() {
+    if (paso === 1 && (analizandoFoto || fotoRechazada)) {
+      setErrorPaso(analizandoFoto ? 'Esperá a que termine de verificarse la foto.' : 'Elegí otra foto o quitala para seguir.')
+      return
+    }
+    if (paso === 2) {
+      if (!nombre.trim()) { setErrorPaso('Contanos cómo se llama.'); return }
+      if (!sexo) { setErrorPaso('Elegí si es macho o hembra: así la ficha habla bien de ella o de él.'); return }
+    }
+    irAlPaso(paso + 1)
+  }
+
   if (!sesion || cargandoMascota) return <Cargando texto="Cargando…" />
 
   if (errorCarga) return (
@@ -350,6 +373,17 @@ export default function AltaMascota() {
       <h1>{editando ? 'Editar mascota' : 'Cargar mascota'}</h1>
 
       <form className="formulario-aviso" onSubmit={guardar}>
+        {!editando && (
+          <ol className="pasos-alta" aria-label="Pasos para cargar la mascota">
+            {['Foto', 'Datos', 'Carácter y señas', 'Domicilio'].map((t, i) => (
+              <li key={t} className={paso === i + 1 ? 'actual' : paso > i + 1 ? 'hecho' : ''} aria-current={paso === i + 1 ? 'step' : undefined}>
+                <span>{i + 1}</span> {t}
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <div className="paso-formulario" hidden={!ver(1)}>
         {/* La foto va primero: con ella la IA sugiere especie, tamaño, color y
             señas, y el resto del formulario se completa casi solo. */}
         <SelectorFoto etiqueta="Foto (opcional, pero recomendada)" archivo={foto} urlActual={fotoUrlActual} onChange={elegirFoto} alt={nombre} />
@@ -407,6 +441,9 @@ export default function AltaMascota() {
         )}
 
 
+        </div>
+
+        <div className="paso-formulario" hidden={!ver(2)}>
         <label className="etiqueta-campo" htmlFor="nombre-mascota">Nombre</label>
         <input
           id="nombre-mascota"
@@ -475,6 +512,9 @@ export default function AltaMascota() {
           onChange={(e) => setColor(e.target.value)}
         />
 
+        </div>
+
+        <div className="paso-formulario" hidden={!ver(3)}>
         <label className="etiqueta-campo" htmlFor="senas">Señas particulares (opcional)</label>
         <textarea
           id="senas"
@@ -510,6 +550,31 @@ export default function AltaMascota() {
         </select>
         <p className="ayuda">Se lo decimos a quien la encuentre, para que sepa cómo acercarse.</p>
 
+        <label className="etiqueta-campo" htmlFor="salud">Salud (opcional)</label>
+        <textarea
+          id="salud"
+          className="entrada"
+          placeholder="Ej.: toma medicación, es alérgica a…"
+          value={salud}
+          onChange={(e) => setSalud(e.target.value)}
+          rows={2}
+        />
+
+        <label className="etiqueta-campo" htmlFor="visibilidad-salud">¿Quién ve la información de salud?</label>
+        <select
+          id="visibilidad-salud"
+          className="entrada"
+          value={visibilidadSalud}
+          onChange={(e) => setVisibilidadSalud(e.target.value)}
+        >
+          <option value="publico">Cualquiera que escanee la placa</option>
+          <option value="perdida">Solo si está perdida</option>
+          <option value="privado">Nadie (solo vos)</option>
+        </select>
+
+        </div>
+
+        <div className="paso-formulario" hidden={!ver(4)}>
         <label className="etiqueta-campo">¿Dónde vive?</label>
         <p className="ayuda">Se guarda solo como un punto en el mapa y no se le muestra nunca a nadie: sirve para avisarte si la escanean lejos de casa.</p>
         <button
@@ -528,6 +593,7 @@ export default function AltaMascota() {
           {' '}El círculo muestra el radio de aviso configurado abajo.
         </p>
 
+        {ver(4) && (
         <MapContainer
           key={`${centroMapa.lat}-${centroMapa.lng}`}
           center={[centroMapa.lat, centroMapa.lng]}
@@ -550,6 +616,7 @@ export default function AltaMascota() {
             </>
           )}
         </MapContainer>
+        )}
 
         <label className="etiqueta-campo" htmlFor="radio-aviso">¿A qué distancia de tu casa te avisamos?</label>
         <select
@@ -581,33 +648,21 @@ export default function AltaMascota() {
         </select>
         <p className="ayuda">Pasado ese tiempo la marcamos como perdida, y su ficha muestra cómo contactarte.</p>
 
-        <label className="etiqueta-campo" htmlFor="salud">Salud (opcional)</label>
-        <textarea
-          id="salud"
-          className="entrada"
-          placeholder="Ej.: toma medicación, es alérgica a…"
-          value={salud}
-          onChange={(e) => setSalud(e.target.value)}
-          rows={2}
-        />
-
-        <label className="etiqueta-campo" htmlFor="visibilidad-salud">¿Quién ve la información de salud?</label>
-        <select
-          id="visibilidad-salud"
-          className="entrada"
-          value={visibilidadSalud}
-          onChange={(e) => setVisibilidadSalud(e.target.value)}
-        >
-          <option value="publico">Cualquiera que escanee la placa</option>
-          <option value="perdida">Solo si está perdida</option>
-          <option value="privado">Nadie (solo vos)</option>
-        </select>
+        </div>
 
         {error && <p className="ayuda error" role="alert">{error}</p>}
 
         {/* Mientras la IA analiza la foto no se puede guardar: si no, una foto
             que después resulta bloqueada llegaría a guardarse igual. */}
-        <button className="boton" type="submit" disabled={guardando || analizandoFoto || fotoRechazada}>
+        {errorPaso && <p className="ayuda error" role="alert">{errorPaso}</p>}
+
+        {!editando && paso < 4 && (
+          <button className="boton" type="button" onClick={siguiente}>Siguiente</button>
+        )}
+        {!editando && paso > 1 && (
+          <button className="boton terciario" type="button" onClick={() => irAlPaso(paso - 1)}>Atrás</button>
+        )}
+        <button className="boton" type="submit" hidden={!editando && paso !== 4} disabled={guardando || analizandoFoto || fotoRechazada}>
           {guardando
             ? 'Guardando…'
             : analizandoFoto

@@ -49,7 +49,7 @@ try {
   await ir('/mascotas/nueva')
   const opciones = await ev("[...document.querySelectorAll('#radio-aviso option')].map(o=>o.innerText)")
   check('radio de aviso: opciones con significado, empieza en una cuadra', JSON.stringify(opciones) === JSON.stringify(['Una cuadra (100 m)', 'Unas tres cuadras (300 m)', 'El barrio (500 m)', 'Un kilómetro', 'Tres kilómetros']) && (await ev("document.querySelector('#radio-aviso').value")) === '100', JSON.stringify(opciones))
-  check('...con una frase que explica qué significa', /te avisamos que podría estar perdida/.test(await texto()))
+  check('...con una frase que explica qué significa', /te avisamos que podría estar perdida/.test(await ev('document.body.textContent')))
   check('foto: botón propio "Elegir foto", sin el control del navegador a la vista', (await ev("document.querySelector('.selector-foto-boton')?.innerText.trim()")) === 'Elegir foto' && (await ev("getComputedStyle(document.querySelector('.selector-foto input[type=file]')).width")) === '1px')
   const doc = await cmd('DOM.getDocument', { depth: -1 })
   const q = await cmd('DOM.querySelector', { nodeId: doc.result.root.nodeId, selector: '.selector-foto input[type=file]' })
