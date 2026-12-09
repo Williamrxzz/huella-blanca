@@ -246,21 +246,21 @@ h2 { font-size: calc(18px * var(--escala-texto)); margin: 28px 0 8px; }
 }
 
 .alerta.posible {
-  background: #fdf3e2;
-  border: 1px solid #eccf9a;
-  color: #8a5a12;
+  background: color-mix(in srgb, var(--estado-posible) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--estado-posible) 35%, #fff);
+  color: color-mix(in srgb, var(--estado-posible) 70%, #000);
 }
 
-.alerta.posible .punto { background: #c98a1f; }
+.alerta.posible .punto { background: var(--estado-posible); }
 
 .alerta.confirmada {
-  background: #fdecec;
-  border: 1px solid #e6b4b4;
-  color: #8c2f2f;
+  background: color-mix(in srgb, var(--estado-perdida) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--estado-perdida) 35%, #fff);
+  color: color-mix(in srgb, var(--estado-perdida) 70%, #000);
 }
 
 .alerta.confirmada .punto {
-  background: #c23a3a;
+  background: var(--estado-perdida);
   animation: pulso 1.6s ease-in-out infinite;
 }
 
@@ -675,9 +675,9 @@ textarea.entrada { resize: vertical; font-family: inherit; }
   padding: 3px 10px;
   font-size: calc(12.5px * var(--escala-texto));
   font-weight: 600;
-  background: #fdecec;
-  color: #8c2f2f;
-  border: 1px solid #e6b4b4;
+  background: color-mix(in srgb, var(--estado-perdida) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--estado-perdida) 35%, #fff);
+  color: color-mix(in srgb, var(--estado-perdida) 70%, #000);
 }
 
 .superposicion {
@@ -1485,9 +1485,9 @@ html[data-tema="oscuro"] .zona-eliminar { border-top-color: #34383d; }
   padding: 3px 10px;
   font-size: calc(12.5px * var(--escala-texto));
   font-weight: 600;
-  background: #e8f3ea;
-  border: 1px solid #b7dcbe;
-  color: #2f6b3c;
+  background: color-mix(in srgb, var(--estado-casa) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--estado-casa) 35%, #fff);
+  color: color-mix(in srgb, var(--estado-casa) 70%, #000);
 }
 html[data-tema="oscuro"] .estado-paseo { background: #1c3324; border-color: #3d6b4a; color: #a8dcb4; }
 html[data-contraste="alto"] .estado-paseo { background: #fff; border: 2px solid #000; color: #000; }
@@ -1670,7 +1670,7 @@ html[data-tema="oscuro"] .pasos-alta li.actual { color: #fff; border-bottom-colo
 
 /* La alerta de pérdida va arriba de todo, antes que la foto: es lo primero que tiene que leer
    quien escanea (hallazgo de usabilidad). El mensaje del dueño queda en el contenido. */
-.banda-perdida { flex: 0 0 auto; margin: 0; border-radius: 0; border-width: 0 0 1px; padding: 10px 16px; }
+.banda-perdida { flex: 0 0 auto; margin: 0; border-radius: 0; border-width: 0 0 1px; padding: 10px 64px 10px 16px; } /* 64 px a la derecha: ahí queda el botón AA */
 .banda-perdida strong { margin-bottom: 0; }
 .banda-perdida p { font-size: calc(13px * var(--escala-texto)); }
 .mensaje-familia {
@@ -1681,8 +1681,16 @@ html[data-tema="oscuro"] .pasos-alta li.actual { color: #fff; border-bottom-colo
 
 /* Un color por estado, siempre el mismo (hallazgo de diseño):
    rojo = perdida, ámbar = sospecha, azul = de paseo, verde = en casa. */
-.estado-caso.posible { background: #fdf3e2; border-color: #eccf9a; color: #8a5a12; }
-.estado-caso.en-casa { background: #e6f4ea; border-color: #b9dcc3; color: #1f5a30; }
+.estado-caso.posible {
+  background: color-mix(in srgb, var(--estado-posible) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--estado-posible) 35%, #fff);
+  color: color-mix(in srgb, var(--estado-posible) 70%, #000);
+}
+.estado-caso.en-casa {
+  background: color-mix(in srgb, var(--estado-casa) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--estado-casa) 35%, #fff);
+  color: color-mix(in srgb, var(--estado-casa) 70%, #000);
+}
 .estado-paseo { background: #e6eff8; border-color: #b4cde6; color: #1d4a75; }
 html[data-tema="oscuro"] .estado-caso.posible { background: #3a2c12; border-color: #6b4f1f; color: #f0c981; }
 html[data-tema="oscuro"] .estado-caso.en-casa { background: #1c3324; border-color: #3d6b4a; color: #a8dcb4; }

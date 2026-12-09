@@ -2398,3 +2398,15 @@ contraste no cambian de criterio. Para volver atrás: `git revert` de este commi
 Texto del inicio (2026-12-09): el encabezado ahora dice en una frase de qué se trata ("Ayudamos a que las
 mascotas perdidas vuelvan a casa") y en una línea cómo funciona (placa con QR, se escanea sin instalar
 nada), para que se entienda en pocos segundos. Debajo siguen los dos caminos, con el escaneo primero.
+
+## 2026-12-09 — Revisión visual del sistema de colores
+
+Al repasar el informe se vio que las variables `--estado-casa`, `--estado-posible` y `--estado-perdida`
+estaban definidas pero nada las usaba: los colores de las etiquetas estaban escritos a mano. Ahora las
+etiquetas de estado de la mascota (`.estado-caso`, `.estado-paseo`) y las alertas de la ficha
+(`.alerta.posible`, `.alerta.confirmada`) derivan de esas variables (fondo y borde con `color-mix`, texto
+oscurecido; contraste de 5,7 a 8,5 a 1). Se revisaron capturas reales en claro y oscuro (inicio, ficha de
+ejemplo, ingreso, registro): quedó un defecto, la banda roja de la ficha pasaba por debajo del botón AA y
+cortaba el texto; ahora tiene 64 px libres a la derecha. Verificado que el ícono de la PWA es la huella
+blanca sobre azul. Sin cambiar: los tamaños de texto (hay ocho valores, todos escalados por el menú de
+accesibilidad); queda como mejora de orden interno.
