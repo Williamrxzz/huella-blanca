@@ -1,8 +1,8 @@
-# Huella Blanca — Informe de correcciones de la versión v1.1.2
+# Huella Blanca — Informe de correcciones de la versión v1.1.3
 
 Respuesta a la devolución de la docente sobre el tag `entrega-final` (informe de pruebas
 `INFORME.pdf` y documento `Recomendaciones.html`). Esta versión se publica con el tag
-**`v1.1.2`** (las `v1.1.0` y `v1.1.1` fueron tandas anteriores y quedan como referencia); el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
+**`v1.1.3`** (las `v1.1.0`, `v1.1.1` y `v1.1.2` fueron tandas anteriores y quedan como referencia); el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
 versión entregada. El detalle técnico de cada cambio, con su prueba, está en `TRAZABILIDAD.md`
 (entradas del 2026-12-08, bloques 1 a 4 y siguientes).
 
