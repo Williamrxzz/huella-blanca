@@ -13,7 +13,7 @@ registrarse. El dueño usa la app instalable para gestionar la búsqueda.
 
 ## Versión publicada
 
-**En Vercel está publicada la versión `v1.1.1`** (tag `v1.1.1`, con su release en GitHub; la `v1.1.0` fue la primera tanda): la
+**En Vercel está publicada la versión `v1.1.2`** (tag `v1.1.2`, con su release en GitHub; las `v1.1.0` y `v1.1.1` fueron tandas anteriores): la
 entrega final corregida según la devolución de la docente. El tag `entrega-final` conserva, sin
 moverse, la versión que se entregó. Las correcciones, con lo aplicado, las ideas elegidas y lo que no
 se aplicó, están en [`docs/Informe_Final_v1.1.md`](docs/Informe_Final_v1.1.md).
@@ -87,16 +87,43 @@ rol del navegador puede borrar casos, avisos ni escaneos).
 - Las notificaciones push se probaron en un solo teléfono; falta probarlas en la
   otra plataforma (Android o iPhone).
 - El correo de recuperación de contraseña usa la plantilla por defecto de
-  Supabase (en inglés) y su límite de envíos por hora. No hay servicios pagos.
-- No hay integración continua: las pruebas se corren a mano (`npm test` y
-  `npm run test:e2e`).
+  Supabase (en inglés) y su límite de envíos por hora.
+- Integración continua: GitHub Actions corre `npm run lint` y `npm test` en cada
+  push y pull request (`.github/workflows/ci.yml`). Las pruebas de punta a punta
+  (`npm run test:e2e`) se siguen corriendo a mano porque usan la base real.
 - Historias opcionales sin hacer: TRA07 (foto en el aviso) y ADM03 (moderar fichas).
 
 ## Stack
 
 React + Vite (PWA con vite-plugin-pwa), Supabase (PostgreSQL, Auth,
 Storage, Edge Functions, pg_cron), Leaflet + OpenStreetMap, Web Push,
-Claude (Haiku) para verificar fotos, Vercel. Sin servicios pagos.
+Claude (Haiku) para verificar fotos, Vercel.
+
+## Costos
+
+Hosting, base de datos, correo y notificaciones usan planes gratuitos. **La
+excepción es la IA**: la API de Anthropic se paga por uso, con crédito cargado
+por adelantado, y el README ya no dice "sin servicios pagos".
+
+- **Costo por foto:** aproximadamente US$ 0,003 a 0,006 con Haiku 4.5.
+- **Tope de gasto:** en la consola de Anthropic hay un límite mensual de
+  **US$ 5, sin recarga automática**. No existe un tope total en el código: se
+  controla ahí.
+- **Límite por cuenta:** hasta **15 clasificaciones por hora** y por cuenta
+  (tabla `uso_ia`, compartida por `sugerir-ficha` y `subir-foto`). Era 30 hasta el
+  2026-12-09; 15 alcanza de sobra para cargar y corregir las fotos de un par de
+  mascotas y reduce el daño si una sola cuenta abusa. Pasado el límite, las dos
+  funciones responden 429 con un mensaje para la persona.
+- **Qué pasa cuando se corta el crédito o falla la API:** la verificación se
+  apaga sin romper la app. Si falla `sugerir-ficha`, la persona sigue sin
+  sugerencias; si falla `subir-foto`, **la foto se guarda igual como
+  `sin_verificar`** (la regla del proyecto es que la app siga funcionando si la
+  IA no responde). Esto es lo que pasa hoy y se dejó así a propósito.
+- **Cómo se entera el administrador (desde el 2026-12-09):** cada fallo de la IA
+  queda registrado en la tabla `ia_fallos` (se limpia a los 90 días) y
+  `/admin/estadisticas` muestra dos contadores: *Fotos sin verificar por la IA
+  (30 días)* y *Fallos de la IA (7 días)*. Si el segundo sube y no hay uso real,
+  la IA dejó de responder: revisar el crédito en la consola de Anthropic.
 
 ## Instalación
 

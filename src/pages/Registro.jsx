@@ -118,6 +118,7 @@ export default function Registro() {
           si no lo cargás ahora, podés hacerlo después desde tu perfil.
         </p>
         <CampoContrasena
+          ayuda="Mínimo 6 caracteres."
           value={contrasena}
           onChange={(e) => setContrasena(e.target.value)}
           autoComplete="new-password"

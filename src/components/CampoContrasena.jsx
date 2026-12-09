@@ -3,7 +3,7 @@ import { Eye, EyeOff } from 'lucide-react'
 
 // Campo de contraseña con botón "Mostrar" (informe de pruebas: en el celular,
 // escribir una contraseña a ciegas es la causa más común de registros fallidos).
-export default function CampoContrasena({ etiqueta = 'Contraseña', ...resto }) {
+export default function CampoContrasena({ etiqueta = 'Contraseña', ayuda = null, ...resto }) {
   const [visible, setVisible] = useState(false)
   const id = useId()
   return (
@@ -28,6 +28,7 @@ export default function CampoContrasena({ etiqueta = 'Contraseña', ...resto }) 
         {visible ? <EyeOff size={20} aria-hidden="true" /> : <Eye size={20} aria-hidden="true" />}
       </button>
     </div>
+    {ayuda && <p className="ayuda">{ayuda}</p>}
     </>
   )
 }

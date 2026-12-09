@@ -57,25 +57,21 @@ function Inicio() {
         </p>
       </div>
 
-      <ol className="pasos">
-        <li>
-          <span className="numero">1</span>
-          Tu mascota lleva una chapita con un código QR único.
-        </li>
-        <li>
-          <span className="numero">2</span>
-          Quien la encuentra lo escanea con la cámara y ve su ficha —
-          sin instalar nada ni registrarse.
-        </li>
-        <li>
-          <span className="numero">3</span>
-          Vos recibís el aviso al instante y coordinás el reencuentro.
-        </li>
-      </ol>
+      {/* Dos personas distintas llegan acá: quien encontró una mascota y quien la busca. */}
+      <section className="camino" aria-labelledby="camino-encontre">
+        <h2 id="camino-encontre">Encontré una mascota</h2>
+        <p className="ayuda">Escaneá el código QR de su placa y avisá a su familia. No hace falta registrarse.</p>
+        <Link className="boton" to="/escanear">Escanear la placa</Link>
+        <IngresarCodigo />
+      </section>
 
-      <Link className="boton" to="/login">Iniciar sesión</Link>
-      <Link className="boton secundario" to="/escanear">Escanear un QR</Link>
-      <IngresarCodigo />
+      <section className="camino" aria-labelledby="camino-tengo">
+        <h2 id="camino-tengo">Tengo una mascota</h2>
+        <p className="ayuda">Cargá su ficha y recibí un aviso apenas alguien la encuentre.</p>
+        <Link className="boton secundario" to="/login">Iniciar sesión</Link>
+        <Link className="enlace-discreto" to="/registro">Crear una cuenta</Link>
+      </section>
+
       <Link className="enlace-discreto" to="/ejemplo">Ver un ejemplo de ficha</Link>
       <Link className="enlace-discreto" to="/privacidad">Política de privacidad</Link>
     </main>

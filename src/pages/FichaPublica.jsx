@@ -331,12 +331,6 @@ export default function FichaPublica({ demo = false }) {
         </div>
       )}
 
-      <div className="ficha-foto-fija">
-        {ficha.foto_url
-          ? <img className="foto" src={ficha.foto_url} alt={ficha.nombre} />
-          : <SinFoto grande />}
-      </div>
-
       <div className="ficha-contenido">
       <Encabezado volver={demo ? '/' : undefined} />
       {demo && (
@@ -352,22 +346,35 @@ export default function FichaPublica({ demo = false }) {
         </blockquote>
       )}
 
+      {/* La foto ahora se desplaza con la página; sin foto, es solo una franja. */}
+      <div className={`ficha-foto-fija${ficha.foto_url ? '' : ' sin-foto'}`}>
+        {ficha.foto_url
+          ? <img className="foto" src={ficha.foto_url} alt={ficha.nombre} />
+          : <SinFoto grande />}
+      </div>
+
       <h1>¡Hola! Soy {ficha.nombre}</h1>
       <p className="ayuda">Llamal{ficha.sexo === 'macho' ? 'o' : 'a'} por su nombre, para que se acerque con más confianza.</p>
 
-      <ul className="datos">
-        {ficha.especie && <li><span>Especie:</span> {ficha.especie}</li>}
-        {ficha.sexo && (
-          <li className={ficha.sexo === 'macho' ? 'chip-macho' : 'chip-hembra'}>
-            <span>Sexo:</span> {ficha.sexo === 'macho' ? 'Macho' : 'Hembra'}
-          </li>
-        )}
-        {ficha.raza && <li><span>Raza:</span> {ficha.raza}</li>}
-        {ficha.tamano && <li><span>Tamaño:</span> {ficha.tamano}</li>}
-        {ficha.color && <li><span>Color:</span> {ficha.color}</li>}
-        {ficha.senas && <li><span>Señas:</span> {ficha.senas}</li>}
-        {ficha.salud && <li><span>Salud:</span> {ficha.salud}</li>}
-      </ul>
+      {/* Los datos en una sola línea y con mayúsculas parejas (informe, ficha pública). */}
+      <p className="datos-linea">
+        {[
+          ficha.especie,
+          ficha.sexo === 'macho' ? 'Macho' : ficha.sexo === 'hembra' ? 'Hembra' : null,
+          ficha.raza,
+          ficha.tamano === 'pequeno' ? 'pequeño' : ficha.tamano,
+          ficha.color,
+        ]
+          .filter(Boolean)
+          .map((d) => d.charAt(0).toUpperCase() + d.slice(1))
+          .join(' · ')}
+      </p>
+      {(ficha.senas || ficha.salud) && (
+        <ul className="datos">
+          {ficha.senas && <li><span>Señas:</span> {ficha.senas}</li>}
+          {ficha.salud && <li><span>Salud:</span> {ficha.salud}</li>}
+        </ul>
+      )}
 
       {ficha.caracter && INFO_CARACTER[ficha.caracter] && (
         <div className="caracter">
@@ -376,7 +383,7 @@ export default function FichaPublica({ demo = false }) {
         </div>
       )}
 
-      {perdida && ficha.ultima_lat != null && ficha.ultima_lng != null && (
+      {perdida && !mostrarFormulario && ficha.ultima_lat != null && ficha.ultima_lng != null && (
         <>
           <p className="subtitulo-mapa">Última ubicación donde se encontraba {ficha.nombre}</p>
           <Suspense fallback={<MapaCargando />}>

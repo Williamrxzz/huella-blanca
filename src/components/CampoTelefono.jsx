@@ -10,7 +10,9 @@ export default function CampoTelefono({ valor, onCambio, mostrarError }) {
 
   return (
     <div className="campo-con-ayuda">
+      <label className="etiqueta-campo" htmlFor="campo-telefono">Celular con código de área (opcional)</label>
       <input
+        id="campo-telefono"
         className="entrada"
         type="tel"
         inputMode="tel"

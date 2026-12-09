@@ -23,8 +23,9 @@ function SelectorMapa({ onSeleccionar }) {
   return null
 }
 
-function FormularioPerdida({ mascota, onCancelar, onConfirmar, enviando }) {
-  const [ubicacion, setUbicacion] = useState(null)
+function FormularioPerdida({ mascota, sugerida, onCancelar, onConfirmar, enviando }) {
+  // Si un escaneo disparó la alerta, el mapa parte de ese punto (informe: el diálogo no partía del escaneo).
+  const [ubicacion, setUbicacion] = useState(sugerida || null)
   const [mensaje, setMensaje] = useState('')
 
   function confirmar() {
@@ -40,7 +41,7 @@ function FormularioPerdida({ mascota, onCancelar, onConfirmar, enviando }) {
         </p>
 
         <MapContainer
-          center={[mascota.domicilio_lat, mascota.domicilio_lng]}
+          center={sugerida ? [sugerida.lat, sugerida.lng] : [mascota.domicilio_lat, mascota.domicilio_lng]}
           zoom={14}
           className="mapa-domicilio"
         >
@@ -53,7 +54,9 @@ function FormularioPerdida({ mascota, onCancelar, onConfirmar, enviando }) {
         </MapContainer>
         <p className="ayuda">
           {ubicacion
-            ? `Última ubicación marcada (${ubicacion.lat.toFixed(5)}, ${ubicacion.lng.toFixed(5)}).`
+            ? (sugerida && ubicacion === sugerida
+                ? 'Propusimos el lugar donde escanearon la placa. Tocá el mapa para corregirlo.'
+                : 'Última ubicación marcada en el mapa.')
             : 'Tocá el mapa para marcar dónde la viste por última vez (opcional).'}
         </p>
 
@@ -500,6 +503,7 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
       {mostrandoFormularioPerdida && (
         <FormularioPerdida
           mascota={mascota}
+          sugerida={caso?.ultima_lat != null && caso?.ultima_lng != null ? { lat: caso.ultima_lat, lng: caso.ultima_lng } : null}
           onCancelar={() => setMostrandoFormularioPerdida(false)}
           onConfirmar={marcarPerdida}
           enviando={marcando}

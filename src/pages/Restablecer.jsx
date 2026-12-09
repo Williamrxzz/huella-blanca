@@ -76,6 +76,7 @@ export default function Restablecer() {
       <form className="formulario-aviso" onSubmit={guardar}>
         <CampoContrasena
           etiqueta="Contraseña nueva"
+          ayuda="Mínimo 6 caracteres."
           value={contrasena}
           onChange={(e) => setContrasena(e.target.value)}
           autoComplete="new-password"

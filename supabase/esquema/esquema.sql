@@ -67,6 +67,14 @@ create table public.escaneos (
   ocurrido_en timestamp with time zone default now() not null
 );
 
+create table public.ia_fallos (
+  id uuid default gen_random_uuid() not null,
+  perfil_id uuid,
+  funcion text not null,
+  motivo text,
+  creado_en timestamp with time zone default now() not null
+);
+
 create table public.mascotas (
   id uuid default gen_random_uuid() not null,
   dueno_id uuid not null,
@@ -155,6 +163,8 @@ alter table public.casos_perdida add constraint casos_perdida_origen_check CHECK
 alter table public.casos_perdida add constraint casos_ultima_ubicacion_rango CHECK ((((ultima_lat IS NULL) OR ((ultima_lat >= ('-90'::integer)::double precision) AND (ultima_lat <= (90)::double precision))) AND ((ultima_lng IS NULL) OR ((ultima_lng >= ('-180'::integer)::double precision) AND (ultima_lng <= (180)::double precision))))) NOT VALID;
 alter table public.escaneos add constraint escaneos_pkey PRIMARY KEY (id);
 alter table public.escaneos add constraint escaneos_coordenadas_rango CHECK ((((lat IS NULL) OR ((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision))) AND ((lng IS NULL) OR ((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision))))) NOT VALID;
+alter table public.ia_fallos add constraint ia_fallos_pkey PRIMARY KEY (id);
+alter table public.ia_fallos add constraint ia_fallos_funcion_check CHECK ((funcion = ANY (ARRAY['sugerir-ficha'::text, 'subir-foto'::text])));
 alter table public.mascotas add constraint mascotas_pkey PRIMARY KEY (id);
 alter table public.mascotas add constraint mascotas_caracter_check CHECK ((caracter = ANY (ARRAY['amigable'::text, 'temerosa'::text, 'no_acercarse'::text])));
 alter table public.mascotas add constraint mascotas_domicilio_rango CHECK ((((domicilio_lat IS NULL) OR ((domicilio_lat >= ('-90'::integer)::double precision) AND (domicilio_lat <= (90)::double precision))) AND ((domicilio_lng IS NULL) OR ((domicilio_lng >= ('-180'::integer)::double precision) AND (domicilio_lng <= (180)::double precision))))) NOT VALID;
@@ -185,6 +195,7 @@ alter table public.casos_perdida add constraint casos_perdida_mascota_id_fkey FO
 alter table public.casos_perdida add constraint casos_perdida_rescatista_id_fkey FOREIGN KEY (rescatista_id) REFERENCES perfiles(id) ON DELETE SET NULL;
 alter table public.escaneos add constraint escaneos_mascota_id_fkey FOREIGN KEY (mascota_id) REFERENCES mascotas(id) ON DELETE SET NULL;
 alter table public.escaneos add constraint escaneos_placa_id_fkey FOREIGN KEY (placa_id) REFERENCES placas(id) ON DELETE SET NULL;
+alter table public.ia_fallos add constraint ia_fallos_perfil_id_fkey FOREIGN KEY (perfil_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table public.mascotas add constraint mascotas_dueno_id_fkey FOREIGN KEY (dueno_id) REFERENCES perfiles(id) ON DELETE CASCADE;
 alter table public.notificaciones add constraint notificaciones_mascota_id_fkey FOREIGN KEY (mascota_id) REFERENCES mascotas(id) ON DELETE SET NULL;
 alter table public.notificaciones add constraint notificaciones_perfil_id_fkey FOREIGN KEY (perfil_id) REFERENCES perfiles(id) ON DELETE CASCADE;
@@ -200,6 +211,7 @@ CREATE INDEX idx_avist_caso ON public.avistamientos USING btree (caso_id, creado
 CREATE UNIQUE INDEX idx_caso_abierto_unico ON public.casos_perdida USING btree (mascota_id) WHERE (estado = ANY (ARRAY['posible_perdida'::text, 'perdida'::text]));
 CREATE INDEX idx_casos_mascota ON public.casos_perdida USING btree (mascota_id);
 CREATE INDEX idx_escaneos_mascota ON public.escaneos USING btree (mascota_id, ocurrido_en DESC);
+CREATE INDEX ia_fallos_creado_en_idx ON public.ia_fallos USING btree (creado_en);
 CREATE INDEX idx_mascotas_dueno ON public.mascotas USING btree (dueno_id);
 CREATE INDEX notificaciones_mascota_fecha_idx ON public.notificaciones USING btree (mascota_id, creado_en DESC);
 CREATE INDEX notificaciones_perfil_idx ON public.notificaciones USING btree (perfil_id, creado_en DESC);
@@ -306,7 +318,15 @@ begin
       'avisos_por_caso', (
         select round(avg(n)::numeric, 1)
           from (select count(*) as n from public.avistamientos
-                 where caso_id is not null group by caso_id) x)
+                 where caso_id is not null group by caso_id) x),
+      -- Fotos que se guardaron sin pasar por la IA porque no respondió (créditos
+      -- agotados, API caída, imagen que no pudo leer). Para darse cuenta de que
+      -- la verificación se apagó.
+      'fotos_sin_verificar_30d', (select count(*) from public.ia_fallos
+                                   where funcion = 'subir-foto'
+                                     and creado_en > now() - interval '30 days'),
+      'fallos_ia_7d', (select count(*) from public.ia_fallos
+                        where creado_en > now() - interval '7 days')
     ),
     'escaneos_por_dia', (
       select json_agg(json_build_object('dia', d.dia, 'total', coalesce(e.total, 0)) order by d.dia)
@@ -584,7 +604,7 @@ declare
   v_total   int := 0;
 begin
   for v_caso in
-    select c.id, c.mascota_id, m.dueno_id, m.nombre, m.horas_confirmacion
+    select c.id, c.mascota_id, m.dueno_id, m.nombre, m.sexo, m.horas_confirmacion
     from casos_perdida c
     join mascotas m on m.id = c.mascota_id
     where c.estado = 'posible_perdida'
@@ -595,7 +615,7 @@ begin
      where id = v_caso.id and estado = 'posible_perdida';
     perform encolar_notificacion(
       v_caso.dueno_id, v_caso.mascota_id, 'perdida_automatica',
-      v_caso.nombre || ' pasó a perdida',
+      v_caso.nombre || ' pasó a ' || case when v_caso.sexo = 'macho' then 'perdido' else 'perdida' end,
       'Pasaron ' || v_caso.horas_confirmacion || ' h sin respuesta a la posible pérdida. Si está con vos, cerrá el caso desde el panel.',
       '/panel');
     v_total := v_total + 1;
@@ -844,6 +864,7 @@ declare
   v_escaneos  int;
   v_contactos int;
   v_uso       int;
+  v_fallos    int;
 begin
   -- Ubicación de quien escanea: a los 30 días, solo la zona (~1 km). La
   -- distancia a la casa y la fecha, que alimentan las estadísticas, quedan.
@@ -869,9 +890,14 @@ begin
   delete from uso_ia where creado_en < now() - interval '1 day';
   get diagnostics v_uso = row_count;
 
+  -- Los fallos de la IA sirven para ver tendencias: 90 días alcanzan.
+  delete from ia_fallos where creado_en < now() - interval '90 days';
+  get diagnostics v_fallos = row_count;
+
   return jsonb_build_object('escaneos_redondeados', v_escaneos,
                             'contactos_borrados', v_contactos,
-                            'usos_ia_borrados', v_uso);
+                            'usos_ia_borrados', v_uso,
+                            'fallos_ia_borrados', v_fallos);
 end;
 $function$;
 revoke all on function public.minimizar_datos_antiguos() from public, anon, authenticated;
@@ -961,7 +987,7 @@ begin
        and (v_mascota.pausado_hasta is null or v_mascota.pausado_hasta < now()) then
       perform encolar_notificacion(
         v_mascota.dueno_id, v_mascota.id, 'posible_perdida',
-        '¿' || v_mascota.nombre || ' está perdida?',
+        '¿' || v_mascota.nombre || ' está ' || case when v_mascota.sexo = 'macho' then 'perdido' else 'perdida' end || '?',
         'Escanearon su placa a ' || v_dist || ' de tu casa. Confirmá o descartá la pérdida.',
         v_url);
     end if;
@@ -1327,6 +1353,7 @@ CREATE TRIGGER proteger_rol_perfil BEFORE INSERT OR UPDATE ON public.perfiles FO
 alter table public.avistamientos enable row level security;
 alter table public.casos_perdida enable row level security;
 alter table public.escaneos enable row level security;
+alter table public.ia_fallos enable row level security;
 alter table public.mascotas enable row level security;
 alter table public.notificaciones enable row level security;
 alter table public.perfiles enable row level security;
@@ -1433,6 +1460,7 @@ create policy fotos_mascotas_lectura_propia on storage.objects as permissive for
 revoke all on public.avistamientos from anon, authenticated;
 revoke all on public.casos_perdida from anon, authenticated;
 revoke all on public.escaneos from anon, authenticated;
+revoke all on public.ia_fallos from anon, authenticated;
 revoke all on public.mascotas from anon, authenticated;
 revoke all on public.notificaciones from anon, authenticated;
 revoke all on public.perfiles from anon, authenticated;
@@ -1445,6 +1473,7 @@ grant select on public.casos_perdida to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.casos_perdida to service_role;
 grant select on public.escaneos to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.escaneos to service_role;
+grant delete, insert, maintain, references, select, trigger, truncate, update on public.ia_fallos to service_role;
 grant insert, select, update on public.mascotas to authenticated;
 grant delete, insert, maintain, references, select, trigger, truncate, update on public.mascotas to service_role;
 grant select on public.notificaciones to authenticated;

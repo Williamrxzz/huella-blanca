@@ -2293,3 +2293,22 @@ Hallazgos 8, 9, 20, 36 y D6 y los de entrada/registro.
   pantallas de administración.
 - **Despliegue:** `PASE_SECRET` cargado en Supabase y `sugerir-ficha` y `subir-foto` redesplegadas.
 - **Pendiente:** miniaturas de las fotos (W3), el botón AA con lugar propio en el encabezado.
+
+## 2026-12-09 — Devolución de la entrega final: lo que quedaba (v1.1.2)
+
+- **README:** sección "Costos" (la IA usa crédito de Anthropic, cuánto cuesta por foto, sin tope total
+  en el código y qué pasa si se acaba); ya no dice "sin servicios pagos".
+- **`subir-foto`:** tope de 5 MB (era 6), el que acepta la API de imágenes. Redesplegada.
+- **Integración continua:** `.github/workflows/ci.yml` corre lint y pruebas unitarias en cada push y PR.
+- **Ficha pública:** datos en una línea con mayúsculas parejas; la foto se desplaza con la página y,
+  sin foto, es una franja baja; al abrir "La vi acá" se oculta el mapa de la última ubicación (un solo
+  mapa).
+- **Inicio:** dos caminos, "Encontré una mascota" (escanear o escribir el código) y "Tengo una mascota".
+- **Sistema visual:** variables `--color-accion` y de estado; ícono de la PWA y favicon en azul
+  (antes degradado violeta-rosa); un solo estilo de campo (los selectores también blancos con borde);
+  lugar reservado para el botón AA en el encabezado.
+- **Formularios:** etiqueta visible en el teléfono; "Mínimo 6 caracteres" visible en las contraseñas.
+- **Diálogo "Se perdió":** el mapa parte del escaneo que disparó la alerta.
+- **Notificaciones** (migración `20261209000001_genero_notificaciones.sql`, aplicada): "perdido" /
+  "perdida" según el sexo.
+- **Sin hacer:** miniaturas de fotos (W3) y el conteo de fotos sin verificar para el administrador.
