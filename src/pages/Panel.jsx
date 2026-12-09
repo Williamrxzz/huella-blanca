@@ -550,9 +550,10 @@ export default function Panel() {
       const telefonoInicial = telNormalizado.ok ? telNormalizado.valor : null
       await supabase.from('perfiles').insert({
         id: session.user.id,
-        nombre: session.user.user_metadata?.nombre || '',
+        nombre: session.user.user_metadata?.nombre || session.user.user_metadata?.full_name || session.user.user_metadata?.name || '',
         telefono: telefonoInicial,
-        privacidad_aceptada_en: session.user.user_metadata?.privacidad_aceptada_en || null,
+        // Con Google el consentimiento se da al apretar el botón (el texto lo avisa).
+        privacidad_aceptada_en: session.user.user_metadata?.privacidad_aceptada_en || (session.user.app_metadata?.provider === 'google' ? new Date().toISOString() : null),
         // rol no se manda: la base lo fija en 'usuario' (el navegador no puede elegirlo).
       })
       setTelefono(telefonoInicial)

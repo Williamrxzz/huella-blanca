@@ -1723,3 +1723,8 @@ select.entrada {
 .inicio .hero, .inicio .enlace-discreto { background: rgba(250, 249, 247, 0.92); border-radius: 14px; }
 .inicio .hero { padding: 14px 12px; }
 html[data-tema="oscuro"] .inicio .hero, html[data-tema="oscuro"] .inicio .enlace-discreto { background: transparent; }
+
+/* Ingresar con Google */
+.boton-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.separador-o { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: #6f6e6a; font-size: calc(13px * var(--escala-texto)); }
+.separador-o::before, .separador-o::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: 0.3; }

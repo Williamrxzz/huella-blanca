@@ -109,6 +109,13 @@ export default function Privacidad() {
         la base de datos, no solo la pantalla) y las contraseñas no las guarda la app: las maneja
         el servicio de cuentas de Supabase.
       </p>
+      <h2>Ingresar con Google</h2>
+      <p>
+        Si elegís ingresar con tu cuenta de Google, Google le informa a Huella Blanca tu nombre y tu
+        email, y nada más; la app no recibe tu contraseña de Google ni accede a tus contactos ni a
+        tus archivos. Para usarla no hace falta tener una cuenta de Google: también podés registrarte
+        con un email y una contraseña.
+      </p>
     </main>
   )
 }

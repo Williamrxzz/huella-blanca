@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Encabezado from '../components/Encabezado'
+import BotonGoogle from '../components/BotonGoogle'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -58,6 +59,11 @@ export default function Login() {
           {enviando ? 'Ingresando…' : 'Ingresar'}
         </button>
       </form>
+
+      <div className="separador-o"><span>o</span></div>
+      <BotonGoogle />
+      <p className="ayuda">Al continuar con Google aceptás la{' '}
+        <Link to="/privacidad">política de privacidad</Link>.</p>
 
       <Link className="enlace-discreto" to="/recuperar">¿Olvidaste tu contraseña?</Link>
 

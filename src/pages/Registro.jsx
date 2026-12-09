@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import Encabezado from '../components/Encabezado'
 import CampoTelefono from '../components/CampoTelefono'
 import AceptoPrivacidad from '../components/AceptoPrivacidad'
+import BotonGoogle from '../components/BotonGoogle'
 import { normalizarTelefono } from '../lib/telefono'
 
 export default function Registro() {
@@ -133,6 +134,10 @@ export default function Registro() {
           {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
         </button>
       </form>
+
+      <div className="separador-o"><span>o</span></div>
+      <BotonGoogle texto="Registrarme con Google" deshabilitado={!aceptaPrivacidad} />
+      {!aceptaPrivacidad && <p className="ayuda">Aceptá la política de privacidad para usar Google.</p>}
 
       <Link className="enlace-discreto" to="/login">Ya tengo cuenta</Link>
     </main>
