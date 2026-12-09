@@ -2394,3 +2394,7 @@ unitarias y captura del encabezado en modo claro.
 Ajuste visual del mismo día: el encabezado del inicio en modo claro pasó a una banda azul de la marca con el
 texto en blanco (más llamativa, ~6,6:1 de contraste y sin huellas por detrás del texto). Oscuro y alto
 contraste no cambian de criterio. Para volver atrás: `git revert` de este commit.
+
+Texto del inicio (2026-12-09): el encabezado ahora dice en una frase de qué se trata ("Ayudamos a que las
+mascotas perdidas vuelvan a casa") y en una línea cómo funciona (placa con QR, se escanea sin instalar
+nada), para que se entienda en pocos segundos. Debajo siguen los dos caminos, con el escaneo primero.

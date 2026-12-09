@@ -51,9 +51,12 @@ function Inicio() {
       <div className="hero">
         <img className="logo" src="/pwa-512.png" alt="Huella Blanca" />
         <h1>Huella Blanca</h1>
+        <p className="subtitulo subtitulo-principal">
+          Ayudamos a que las mascotas perdidas vuelvan a casa.
+        </p>
         <p className="subtitulo">
-          Identificación y recuperación de mascotas perdidas mediante un
-          código QR en el collar.
+          Cada mascota lleva una placa con un código QR. Quien la encuentra lo escanea con el
+          celular y avisa al dueño al instante, sin instalar nada.
         </p>
       </div>
 

@@ -1737,6 +1737,9 @@ html:not([data-tema="oscuro"]):not([data-contraste="alto"]) .inicio .hero .logo 
 html[data-contraste="alto"] .inicio .hero h1,
 html[data-contraste="alto"] .inicio .hero .subtitulo { color: #000; }
 
+.subtitulo-principal { font-size: calc(19px * var(--escala-texto)); font-weight: 700; margin: 8px 0 6px; }
+.hero .subtitulo:not(.subtitulo-principal) { font-size: calc(14px * var(--escala-texto)); }
+
 /* Ingresar con Google */
 .boton-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
 .separador-o { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: #6f6e6a; font-size: calc(13px * var(--escala-texto)); }
