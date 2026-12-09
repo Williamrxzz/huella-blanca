@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { iconoCasa } from '../lib/leaflet-iconos'
 import { MapContainer, TileLayer, Marker, Circle, useMapEvents } from 'react-leaflet'
+import GestoMapa from '../components/GestoMapa'
 import { supabase } from '../lib/supabase'
 import { borrarFoto, fotoAJpegBase64, subirFoto, verificarFoto } from '../lib/fotos'
 import { pedirUbicacion } from '../lib/ubicacion'
@@ -604,6 +605,7 @@ export default function AltaMascota() {
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
+          <GestoMapa />
           <SelectorMapa onSeleccionar={setDomicilio} />
           {domicilio && (
             <>

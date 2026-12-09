@@ -3,6 +3,7 @@ import { genero } from '../lib/genero'
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet'
+import GestoMapa from '../components/GestoMapa'
 import { ChevronRight, Ellipsis, Footprints, House, LogOut, MapPin, Megaphone, PawPrint, Pencil, QrCode, RefreshCw, Trash2, TriangleAlert, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import '../lib/leaflet-iconos'
@@ -50,6 +51,7 @@ function FormularioPerdida({ mascota, sugerida, onCancelar, onConfirmar, enviand
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
+          <GestoMapa />
           <SelectorMapa onSeleccionar={setUbicacion} />
           {ubicacion && <Marker position={[ubicacion.lat, ubicacion.lng]} />}
         </MapContainer>

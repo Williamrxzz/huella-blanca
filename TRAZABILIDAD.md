@@ -2416,3 +2416,14 @@ accesibilidad); queda como mejora de orden interno.
 Al compartir la búsqueda de Blanca, el afiche le cortaba la cara: la foto vertical se recortaba para llenar el
 marco horizontal ("cover", centrado). Ahora la foto se dibuja entera y centrada, y los costados se rellenan con la
 misma foto agrandada y desenfocada (sin franjas vacías). Probado generando el afiche con la foto real de Blanca.
+
+## 2026-12-09 — Ficha: botones de contacto más chicos y mapas que no atrapan el scroll
+
+- Los botones "WhatsApp" y "Llamar" eran dos cuadrados de 104 px, demasiado grandes para lo que hacen. Ahora son
+  dos botones de 48 px de alto, lado a lado (mínimo táctil de 44 px).
+- En el celular, un mapa que se arrastra con un dedo atrapaba el scroll: quien bajaba y apoyaba el dedo sobre el
+  mapa ya no podía seguir. Con pantalla táctil, el mapa ya no se arrastra con un dedo (la página sigue
+  deslizándose); se acerca, aleja y mueve con dos dedos o con los botones + y −, y tocar sigue marcando un punto.
+  Aparece el aviso "Para mover el mapa, usá dos dedos". Con mouse no cambia nada. Aplicado a todos los mapas.
+  Probado con un celular simulado: arrastrar un dedo sobre el mapa, en la versión anterior no movía la página
+  (695 → 695) y con el cambio sí (653 → 503).

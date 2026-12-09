@@ -4,6 +4,7 @@
 // con datos móviles, ve la ficha antes y gasta menos.
 import { MapContainer, TileLayer, Marker, Circle, useMapEvents } from 'react-leaflet'
 import '../lib/leaflet-iconos'
+import GestoMapa from './GestoMapa'
 
 const CAPA = {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -15,6 +16,7 @@ export function ZonaUltimaUbicacion({ lat, lng }) {
   return (
     <MapContainer center={[lat, lng]} zoom={15} className="mapa-domicilio">
       <TileLayer {...CAPA} />
+      <GestoMapa />
       <Circle center={[lat, lng]} radius={100} pathOptions={{ color: '#2e5c8a', weight: 1, fillOpacity: 0.12 }} />
     </MapContainer>
   )
@@ -39,6 +41,7 @@ export function SelectorLugar({ centro, ubicacion, onSeleccionar }) {
       className="mapa-domicilio"
     >
       <TileLayer {...CAPA} />
+      <GestoMapa />
       <AlTocar onSeleccionar={onSeleccionar} />
       {ubicacion && <Marker position={[ubicacion.lat, ubicacion.lng]} />}
     </MapContainer>
