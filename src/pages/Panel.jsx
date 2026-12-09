@@ -1,3 +1,4 @@
+import { urlMiniatura, alFallarMiniatura } from '../lib/fotos'
 import { genero } from '../lib/genero'
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
@@ -35,9 +36,9 @@ function FormularioPerdida({ mascota, sugerida, onCancelar, onConfirmar, enviand
   return (
     <div className="superposicion">
       <div className="tarjeta-confirmacion">
-        <h2>Reportar a {mascota.nombre} como perdida</h2>
+        <h2>Reportar a {mascota.nombre} como {genero(mascota.sexo).perdido}</h2>
         <p className="ayuda">
-          Opcional: marcá dónde la viste por última vez y dejá un mensaje para quien la encuentre.
+          Opcional: marcá dónde la viste por última vez y dejá un mensaje para quien {genero(mascota.sexo).lo} encuentre.
         </p>
 
         <MapContainer
@@ -62,8 +63,8 @@ function FormularioPerdida({ mascota, sugerida, onCancelar, onConfirmar, enviand
 
         <textarea
           className="entrada"
-          placeholder="Mensaje para quien la encuentre (opcional)"
-          aria-label="Mensaje para quien la encuentre"
+          placeholder={`Mensaje para quien ${genero(mascota.sexo).lo} encuentre (opcional)`}
+          aria-label="Mensaje para quien encuentre a la mascota"
           value={mensaje}
           onChange={(e) => setMensaje(e.target.value)}
           rows={3}
@@ -322,7 +323,7 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
   return (
     <li>
       {mascota.foto_url
-        ? <img className="miniatura" src={mascota.foto_url} alt={mascota.nombre} />
+        ? <img className="miniatura" src={urlMiniatura(mascota.foto_url)} onError={(e) => alFallarMiniatura(e, mascota.foto_url)} loading="lazy" decoding="async" alt={mascota.nombre} />
         : <SinFoto />}
       <div>
         <span className="nombre">{mascota.nombre}</span>
@@ -458,7 +459,7 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
             } : {
               icono: Footprints,
               titulo: 'Modo paseo',
-              descripcion: 'Si salís a pasear o de viaje con ella, pausá la alerta de "lejos de casa" por un rato.',
+              descripcion: `Si salís a pasear o de viaje con ${mascota.sexo === 'macho' ? 'él' : 'ella'}, pausá la alerta de "lejos de casa" por un rato.`,
               onElegir: () => setEligiendoPaseo(true),
             }] : []),
             ...(placaActiva ? [{

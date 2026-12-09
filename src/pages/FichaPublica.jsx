@@ -24,20 +24,21 @@ function IconoWhatsApp(props) {
   )
 }
 
-const INFO_CARACTER = {
+// Los textos concuerdan con el sexo de la mascota (hallazgo 23); `g` viene de lib/genero.js.
+const infoCaracter = (g, macho) => ({
   amigable: {
     etiqueta: 'Es amigable',
-    recomendacion: 'Podés acercarte con calma. Hablale suave y dejá que te huela la mano antes de tocarla.',
+    recomendacion: `Podés acercarte con calma. Hablale suave y dejá que te huela la mano antes de tocar${g.lo}.`,
   },
   temerosa: {
-    etiqueta: 'Es temerosa, acercate despacio',
-    recomendacion: 'No la persigas ni le grites. Agachate, hablale bajito y dejá que sea ella quien se acerque.',
+    etiqueta: macho ? 'Es temeroso, acercate despacio' : 'Es temerosa, acercate despacio',
+    recomendacion: `No ${g.lo} persigas ni le grites. Agachate, hablale bajito y dejá que sea ${macho ? 'él' : 'ella'} quien se acerque.`,
   },
   no_acercarse: {
     etiqueta: 'Mejor no acercarse, avisá al dueño',
-    recomendacion: 'No intentes tocarla ni agarrarla. Quedate a distancia, avisá al dueño con tu ubicación y esperá indicaciones.',
+    recomendacion: `No intentes tocar${g.lo} ni agarrar${g.lo}. Quedate a distancia, avisá al dueño con tu ubicación y esperá indicaciones.`,
   },
-}
+})
 
 const CENTRO_INICIAL = { lat: -46.4380, lng: -67.5280 } // Caleta Olivia
 
@@ -315,7 +316,7 @@ export default function FichaPublica({ demo = false }) {
           <span className="punto" aria-hidden="true" />
           <div>
             <strong>
-              {ficha.estado === 'perdida' ? 'Reportada como perdida' : 'Podría estar perdida'}
+              {ficha.estado === 'perdida' ? `Reportad${g.sufijo} como ${g.perdido}` : `Podría estar ${g.perdido}`}
             </strong>
             <p>
               {ficha.estado !== 'perdida'
@@ -376,10 +377,10 @@ export default function FichaPublica({ demo = false }) {
         </ul>
       )}
 
-      {ficha.caracter && INFO_CARACTER[ficha.caracter] && (
+      {ficha.caracter && infoCaracter(g, ficha.sexo === 'macho')[ficha.caracter] && (
         <div className="caracter">
-          <strong>{INFO_CARACTER[ficha.caracter].etiqueta}</strong>
-          <p>{INFO_CARACTER[ficha.caracter].recomendacion}</p>
+          <strong>{infoCaracter(g, ficha.sexo === 'macho')[ficha.caracter].etiqueta}</strong>
+          <p>{infoCaracter(g, ficha.sexo === 'macho')[ficha.caracter].recomendacion}</p>
         </div>
       )}
 

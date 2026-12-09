@@ -548,7 +548,7 @@ export default function AltaMascota() {
           <option value="temerosa">Es temerosa: hay que acercarse despacio</option>
           <option value="no_acercarse">Mejor no acercarse</option>
         </select>
-        <p className="ayuda">Se lo decimos a quien la encuentre, para que sepa cómo acercarse.</p>
+        <p className="ayuda">Se lo decimos a quien encuentre a tu mascota, para que sepa cómo acercarse.</p>
 
         <label className="etiqueta-campo" htmlFor="salud">Salud (opcional)</label>
         <textarea

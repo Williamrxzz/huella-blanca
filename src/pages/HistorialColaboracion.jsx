@@ -1,3 +1,4 @@
+import { urlMiniatura, alFallarMiniatura } from '../lib/fotos'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -69,7 +70,7 @@ export default function HistorialColaboracion() {
           {reencuentros.map((r) => (
             <li key={r.id}>
               {r.mascota_foto
-                ? <img className="miniatura" src={r.mascota_foto} alt={r.mascota_nombre} />
+                ? <img className="miniatura" src={urlMiniatura(r.mascota_foto)} onError={(e) => alFallarMiniatura(e, r.mascota_foto)} loading="lazy" decoding="async" alt={r.mascota_nombre} />
                 : <SinFoto />}
               <div>
                 <span className="nombre">{r.mascota_nombre}</span>
@@ -101,7 +102,7 @@ export default function HistorialColaboracion() {
           {avistamientos.map((a) => (
             <li key={a.id}>
               {a.mascota_foto
-                ? <img className="miniatura" src={a.mascota_foto} alt={a.mascota_nombre} />
+                ? <img className="miniatura" src={urlMiniatura(a.mascota_foto)} onError={(e) => alFallarMiniatura(e, a.mascota_foto)} loading="lazy" decoding="async" alt={a.mascota_nombre} />
                 : <SinFoto />}
               <div>
                 <span className="nombre">{a.mascota_nombre}</span>

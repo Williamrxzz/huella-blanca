@@ -94,9 +94,20 @@ export function rutaDesdeUrl(url) {
 // Borra una foto por su ruta o su URL pública. Nunca lanza: si no se puede
 // borrar (por ejemplo, ya no existe) queda una foto huérfana, pero no se
 // interrumpe lo que la persona estaba haciendo.
+// Junto a cada foto hay una miniatura `…-mini.jpg` (la genera `subir-foto`). Las fotos anteriores
+// a esa versión no la tienen: quien la muestra usa `alFallar` para volver a la foto entera.
+export function urlMiniatura(url) {
+  return typeof url === 'string' && url.endsWith('.jpg') ? url.replace(/\.jpg$/, '-mini.jpg') : url
+}
+
+export function alFallarMiniatura(e, urlOriginal) {
+  if (e.currentTarget.src !== urlOriginal) e.currentTarget.src = urlOriginal
+}
+
 export async function borrarFoto(rutaOUrl) {
   const ruta = rutaOUrl?.includes(MARCA_PUBLICA) ? rutaDesdeUrl(rutaOUrl) : rutaOUrl
   if (!ruta) return false
-  const { error } = await supabase.storage.from(BUCKET_FOTOS).remove([ruta])
+  const mini = ruta.replace(/\.jpg$/, '-mini.jpg')
+  const { error } = await supabase.storage.from(BUCKET_FOTOS).remove(mini === ruta ? [ruta] : [ruta, mini])
   return !error
 }

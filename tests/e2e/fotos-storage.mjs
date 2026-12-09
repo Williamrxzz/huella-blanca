@@ -6,12 +6,12 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
-import { fotoDePerro, URL_, CHROME, DIR, sleep, resultados, check, db, SERVICE, ANON, api, rpc } from './comun.mjs'
+import { fotoDePerro, URL_, CHROME, DIR, sleep, resultados, check, db, SERVICE, ANON, api, rpc, borrarCuenta } from './comun.mjs'
 
 const B = process.env.BASE || 'http://localhost:5173'
 const FOTO = await fotoDePerro()
 
-const fotosDe = (uid) => db(`select name from storage.objects where bucket_id='fotos-mascotas' and name like '${uid}/%' order by created_at`).map(f => f.name)
+const fotosDe = (uid) => db(`select name from storage.objects where bucket_id='fotos-mascotas' and name like '${uid}/%' and name not like '%-mini.jpg' order by created_at`).map(f => f.name)
 
 const TAG = 'prueba-fotos-' + randomBytes(3).toString('hex')
 const cols = "(select count(*) from perfiles) perfiles, (select count(*) from mascotas) mascotas, (select count(*) from placas) placas, (select count(*) from auth.users) usuarios_auth, (select count(*) from storage.objects where bucket_id='fotos-mascotas') fotos, (select count(*) from notificaciones) notificaciones"
@@ -139,6 +139,12 @@ try {
   fotos = fotosDe(A.id)
   check('alta correcta: mascota creada con su foto en Storage', nueva && fotos.length === 2 && fotos.some(f => nueva.foto_url.endsWith(f)), JSON.stringify(fotos))
 
+  // W3: junto a cada foto hay una miniatura (-mini.jpg) y se borra con ella
+  const minis = db(`select name, (metadata->>'size')::int as bytes from storage.objects where bucket_id='fotos-mascotas' and name like '${A.id}/%-mini.jpg'`)
+  const grandes = db(`select name, (metadata->>'size')::int as bytes from storage.objects where bucket_id='fotos-mascotas' and name like '${A.id}/%' and name not like '%-mini.jpg'`)
+  check('W3: cada foto tiene su miniatura y las de las fotos borradas no quedaron', minis.length === grandes.length && grandes.every(g => minis.some(m => m.name === g.name.replace(/\.jpg$/, '-mini.jpg'))), JSON.stringify({ minis: minis.length, grandes: grandes.length }))
+  check('W3: la miniatura pesa mucho menos que la foto', minis.length > 0 && minis.every(m => grandes.some(g => g.name.replace(/\.jpg$/, '-mini.jpg') === m.name && m.bytes < g.bytes)), JSON.stringify([minis[0]?.bytes, grandes[0]?.bytes]))
+
   // ---- 5. seguridad: B no puede borrar fotos de A ----
   const login = await fetch(URL_ + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: ANON, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: Bu.email, password: clave }) })
   const tokenB = (await login.json()).access_token
@@ -152,11 +158,7 @@ try {
   check('la prueba terminó sin excepciones', false, e.message || String(e))
 } finally {
   console.log('limpiando…')
-  for (const id of ids) {
-    const rutas = (await api('POST', '/rest/v1/rpc/rutas_fotos_cuenta', { p_id: id })).j
-    if (Array.isArray(rutas) && rutas.length) await fetch(`${URL_}/storage/v1/object/fotos-mascotas`, { method: 'DELETE', headers: { apikey: SERVICE, Authorization: 'Bearer ' + SERVICE, 'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: rutas }) })
-    await api('POST', '/rest/v1/rpc/purgar_cuenta', { p_id: id }); await api('DELETE', '/auth/v1/admin/users/' + id)
-  }
+  for (const id of ids) await borrarCuenta(id)
   db(`delete from placas where mascota_id is null and estado='baja' and creado_en > now() - interval '15 minutes'`)
   try { chrome?.kill() } catch {}
   const f = db('select ' + cols)[0]

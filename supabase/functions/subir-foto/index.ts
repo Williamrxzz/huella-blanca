@@ -8,11 +8,27 @@
 //      verificar (la app sigue funcionando si la IA no responde);
 //   4. se guarda en la carpeta de la cuenta con la clave de servicio.
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { Image } from 'https://deno.land/x/imagescript@1.3.0/mod.ts'
 import { clasificarImagen } from '../_shared/clasificar.ts'
 import { decodificarBase64, sha256Hex, verificarPase } from '../_shared/pase.ts'
 import { MOTIVO_LIMITE, registrarFalloIa, registrarUsoIa } from '../_shared/limite.ts'
 
 const BUCKET = 'fotos-mascotas'
+
+// W3 del informe: el panel mostraba la foto de 1280 px en un círculo de 56 px. Junto a la foto
+// se guarda una miniatura cuadrada de 256 px (recortada desde arriba, donde suele estar la
+// cabeza del animal). Si no se puede generar, no pasa nada: el panel usa la foto entera.
+async function crearMiniatura(bytes: Uint8Array): Promise<Uint8Array | null> {
+  try {
+    const imagen = await Image.decode(bytes)
+    const lado = Math.min(imagen.width, imagen.height)
+    const recorte = imagen.crop(Math.floor((imagen.width - lado) / 2), 0, lado, lado)
+    recorte.resize(256, 256)
+    return await recorte.encodeJPEG(75)
+  } catch {
+    return null
+  }
+}
 const TAMANO_MAXIMO = 5 * 1024 * 1024 // tope de la API de imágenes de Anthropic
 const PREFIJOS: Record<string, string> = { mascota: '', reencuentro: 'reencuentro-' }
 
@@ -92,6 +108,11 @@ Deno.serve(async (req) => {
   const ruta = `${uid}/${PREFIJOS[tipo]}${Date.now()}-${hash.slice(0, 12)}.jpg`
   const { error: errorSubida } = await servicio.storage.from(BUCKET).upload(ruta, bytes, { contentType: 'image/jpeg' })
   if (errorSubida) return responder({ ok: false, error: 'no_se_pudo_guardar', detalle: errorSubida.message }, 500)
+
+  const miniatura = await crearMiniatura(bytes)
+  if (miniatura) {
+    await servicio.storage.from(BUCKET).upload(ruta.replace(/\.jpg$/, '-mini.jpg'), miniatura, { contentType: 'image/jpeg' })
+  }
 
   const { data } = servicio.storage.from(BUCKET).getPublicUrl(ruta)
   return responder({ ok: true, ruta, url: data.publicUrl, categoria, verificada })

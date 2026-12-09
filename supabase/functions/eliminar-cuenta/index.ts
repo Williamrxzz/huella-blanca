@@ -80,8 +80,13 @@ Deno.serve(async (req) => {
   const { data: rutas, error: errorRutas } = await servicio.rpc('rutas_fotos_cuenta', { p_id: id })
   if (errorRutas) return responder({ ok: false, error: 'fallo_rutas', detalle: errorRutas.message }, 500)
 
-  if (rutas?.length) {
-    const { error: errorFotos } = await servicio.storage.from(BUCKET).remove(rutas)
+  // Se borra todo lo que haya en la carpeta de la cuenta: las fotos que la base
+  // todavía referencia, sus miniaturas (-mini.jpg) y cualquier resto suelto.
+  const { data: enCarpeta } = await servicio.storage.from(BUCKET).list(id, { limit: 1000 })
+  const todas = new Set<string>([...(rutas ?? []), ...(enCarpeta ?? []).map((o: { name: string }) => `${id}/${o.name}`)])
+  for (const r of [...todas]) todas.add(r.replace(/\.jpg$/, '-mini.jpg'))
+  if (todas.size) {
+    const { error: errorFotos } = await servicio.storage.from(BUCKET).remove([...todas])
     if (errorFotos) return responder({ ok: false, error: 'fallo_fotos', detalle: errorFotos.message }, 500)
   }
 

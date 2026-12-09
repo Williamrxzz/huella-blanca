@@ -10,5 +10,6 @@ export function genero(sexo) {
     Lo: macho ? 'Lo' : 'La',
     el: macho ? 'el' : 'la',
     solo: macho ? 'solo' : 'sola',
+    sufijo: macho ? 'o' : 'a',
   }
 }

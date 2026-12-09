@@ -11,7 +11,7 @@ import { fotoDePerro, URL_, CHROME, DIR, sleep, resultados, check, db, SERVICE, 
 const B = process.env.BASE || 'http://localhost:5173'
 const FOTO = await fotoDePerro()
 
-const fotosDe = (uid) => db(`select name from storage.objects where bucket_id='fotos-mascotas' and name like '${uid}/%' order by created_at`).map(f => f.name)
+const fotosDe = (uid) => db(`select name from storage.objects where bucket_id='fotos-mascotas' and name like '${uid}/%' and name not like '%-mini.jpg' order by created_at`).map(f => f.name)
 
 const TAG = 'prueba-ia02-' + randomBytes(3).toString('hex')
 const cols = "(select count(*) from perfiles) perfiles, (select count(*) from mascotas) mascotas, (select count(*) from placas) placas, (select count(*) from auth.users) usuarios_auth, (select count(*) from storage.objects where bucket_id='fotos-mascotas') fotos, (select count(*) from notificaciones) notificaciones"
