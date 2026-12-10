@@ -19,7 +19,7 @@ export default function ErrorDeConexion({ mensaje, onReintentar, codigo = null }
     <main className="pagina error-conexion">
       <Encabezado />
       <WifiOff size={40} strokeWidth={1.6} aria-hidden="true" />
-      <h1>No pudimos abrir esta pantalla</h1>
+      <h1>{/conexión|señal/i.test(mensaje || '') ? 'No hay conexión' : 'No pudimos abrir esta pantalla'}</h1>
       <p className="ayuda" role="alert">{mensaje}</p>
       {codigo && (
         <div className="caracter">

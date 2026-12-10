@@ -305,6 +305,12 @@ export default function FichaPublica({ demo = false }) {
         o que el código esté mal escrito.</p>
       <p className="ayuda">Código leído: {codigo}</p>
       <IngresarCodigo />
+      <Link className="boton secundario" to="/escanear">Escanear otra placa</Link>
+      <p className="ayuda">
+        Si encontraste un animal y no podés avisar a su familia, llevalo a una veterinaria o
+        avisá a la municipalidad: pueden revisar si tiene un chip.
+      </p>
+      <Link className="enlace-discreto" to="/">Ir al inicio</Link>
     </main>
   )
 

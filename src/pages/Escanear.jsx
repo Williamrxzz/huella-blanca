@@ -110,9 +110,9 @@ export default function Escanear() {
             <div role="alert">
               <p className="ayuda error">No pudimos usar la cámara.</p>
               <p className="ayuda">
-                Si el navegador te preguntó y dijiste que no, tocá el candado de la barra de
-                direcciones, permití la cámara y volvé a intentar. También podés escribir el
-                código que está impreso en la placa.
+                Si dijiste que no cuando el navegador preguntó: en Android, tocá el candado de la
+                barra de direcciones y permití la cámara; en iPhone, andá a Ajustes → Safari → Cámara.
+                Después volvé a intentar. También podés escribir el código que está impreso en la placa.
               </p>
             </div>
           ) : (

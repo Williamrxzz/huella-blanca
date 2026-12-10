@@ -2507,3 +2507,15 @@ alarma" también para una búsqueda confirmada (pide confirmación; cierra el ca
 sumar a "Reencuentros"). Se sigue mostrando solo lo de la búsqueda actual. Pendiente: plegar las
 "Búsquedas anteriores". Verificado con captura (dos escaneos, un aviso y una búsqueda cerrada que no se mezcla);
 lint, 53 unitarias y `rescatista`, `interfaz`, `bajas-logicas` y `encabezados` de punta a punta sin fallos.
+
+## 2026-12-10 — Revisión con capturas de errores, alta y registro contra las Recomendaciones
+
+Se recorrieron con capturas las pantallas de error y el alta. Ya estaban según el informe: la pantalla de
+sin conexión (qué pasó, código de la placa para anotar, "Reintentar" e "Ir al inicio"), el alta en cuatro pasos
+con barra de avance, el sexo sin preseleccionar, el domicilio mostrado como "marcado en el mapa", la
+contraseña con ojo y "Mínimo 6 caracteres" visible, y el mapa de la pérdida que parte del escaneo que la
+disparó. Se corrigieron tres cosas: "Placa no reconocida" ahora tiene salidas (escribir el código, "Escanear
+otra placa", qué hacer si se encontró un animal, "Ir al inicio"); el error de cámara dice cómo habilitarla en
+Android y en iPhone; y la pantalla de conexión se titula "No hay conexión" cuando ese es el problema. No se
+aplicó el texto "Este código ya no está activo" para placas dadas de baja (decisión de privacidad documentada).
+Pendiente: plegar las "Búsquedas anteriores" en Avistamientos.
