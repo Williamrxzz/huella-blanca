@@ -1642,3 +1642,17 @@ html[data-tema="oscuro"] .boton-accion.alerta,
 html[data-tema="oscuro"] .boton-accion.primario { background: var(--color-accion); color: #fff; }
 html[data-contraste="alto"] .boton-accion.alerta,
 html[data-contraste="alto"] .boton-accion.primario { background: #000; color: #fff; }
+
+/* Búsquedas anteriores: plegadas, cada una con su resultado. */
+.busquedas-anteriores h2 { margin-top: var(--e5); }
+.busqueda-anterior { border: 1px solid #e3e2df; border-radius: var(--e3); margin: 0 0 var(--e2); background: #fff; }
+.busqueda-anterior summary { list-style: none; cursor: pointer; min-height: 44px; padding: var(--e3) var(--e4); display: flex; align-items: center; justify-content: space-between; gap: var(--e3); font-size: var(--t-base); }
+.busqueda-anterior-texto { display: flex; flex-direction: column; gap: var(--e1); min-width: 0; }
+.busqueda-anterior summary::-webkit-details-marker { display: none; }
+.busqueda-anterior summary::after { content: "+"; flex: 0 0 auto; font-size: 20px; }
+.busqueda-anterior[open] summary::after { content: "–"; }
+.busqueda-anterior summary small { color: #5f5e5a; font-size: var(--t-chico); }
+.busqueda-anterior .lista-avistamientos { margin: 0; padding: 0 var(--e3) var(--e3); }
+html[data-tema="oscuro"] .busqueda-anterior { background: #1c1f24; border-color: #2f343b; }
+html[data-tema="oscuro"] .busqueda-anterior summary small { color: #a9adb3; }
+html[data-contraste="alto"] .busqueda-anterior { background: #fff; border: 2px solid #000; }

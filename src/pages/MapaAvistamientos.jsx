@@ -201,6 +201,47 @@ function FormularioReencuentro({ mascota, casoId, onCancelar, onConfirmar, envia
 // Ajusta el mapa para que se vean a la vez el domicilio y todos los avisos con
 // ubicación, en vez de quedar fijo sobre el domicilio con avisos fuera de la
 // vista. Solo vuelve a ajustar cuando cambian los puntos, no en cada dibujo.
+// Texto de la lista: escaneos y avisos de una búsqueda, numerados en orden.
+function ListaEventos({ eventos }) {
+  const textoCasa = (m) => `a ${textoDistancia(m ?? 0)} de casa`
+  return (
+    <ul className="lista-avistamientos">
+      {eventos.map((ev) => (
+        <li key={ev.id}>
+          <div className="fila-principal-avistamiento">
+            <span className="situacion-avistamiento">
+              <span className={`numero-evento${ev.tipo === 'aviso' ? ' aviso' : ''}`}>{ev.numero}</span>
+              {ev.tipo === 'aviso'
+                ? `Aviso: ${ETIQUETA_SITUACION[ev.dato.situacion] || ev.dato.situacion}`
+                : 'Escanearon la placa'}
+            </span>
+            <span className="hora-avistamiento">{formatearFecha(ev.cuando)}</span>
+          </div>
+          {ev.tipo === 'escaneo' && (
+            <div className="detalle-avistamiento">
+              <span>{ev.dato.lat != null ? textoCasa(ev.dato.distancia_m) : 'Sin ubicación'}</span>
+            </div>
+          )}
+          {ev.tipo === 'aviso' && (ev.dato.mensaje || ev.dato.contacto) && (
+            <div className="detalle-avistamiento">
+              {ev.dato.mensaje && <span>{ev.dato.mensaje}</span>}
+              {ev.dato.contacto && <span>Contacto: {ev.dato.contacto}</span>}
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// Cómo terminó una búsqueda, en palabras del dueño.
+function resultadoDeBusqueda(c) {
+  if (c.estado === 'descartada') return 'Falsa alarma'
+  if (c.motivo_cierre === 'baja') return 'Dada de baja'
+  if (c.motivo_cierre === 'falsa_alarma') return 'Falsa alarma'
+  return 'Volvió a casa'
+}
+
 function AjustarVista({ puntos }) {
   const map = useMap()
   const clave = JSON.stringify(puntos)
@@ -219,6 +260,7 @@ export default function MapaAvistamientos() {
   const [mascota, setMascota] = useState(null)
   const [avistamientos, setAvistamientos] = useState([])
   const [escaneos, setEscaneos] = useState([])
+  const [casosAnteriores, setCasosAnteriores] = useState([])
   const [casoVisto, setCasoVisto] = useState(null) // la búsqueda actual o, si no hay, la última
   const [descartando, setDescartando] = useState(false)
   const [caso, setCaso] = useState(null)
@@ -281,6 +323,12 @@ export default function MapaAvistamientos() {
       .limit(1)
       .maybeSingle()
 
+    const { data: todosLosCasos } = await supabase
+      .from('casos_perdida')
+      .select('id, estado, motivo_cierre, iniciado_en, cerrado_en')
+      .eq('mascota_id', id)
+      .order('iniciado_en', { ascending: false })
+
     const { data: casoAbierto } = await supabase
       .from('casos_perdida')
       .select('id, estado, origen, ultima_lat, ultima_lng, iniciado_en')
@@ -292,6 +340,7 @@ export default function MapaAvistamientos() {
     setAvistamientos(datosAvistamientos || [])
     setEscaneos(datosEscaneos || [])
     setCasoVisto(ultimoCaso || null)
+    setCasosAnteriores((todosLosCasos || []).filter((c) => c.id !== ultimoCaso?.id))
     setCaso(casoAbierto || null)
     setCargando(false)
   }
@@ -351,25 +400,24 @@ export default function MapaAvistamientos() {
 
   // Solo lo de la búsqueda que se está mirando (la actual, o la última si ya cerró):
   // los avisos de un caso viejo no se mezclan con los de hoy (D6, hallazgo 36).
-  const desde = casoVisto ? new Date(casoVisto.iniciado_en).getTime() : null
-  const hasta = casoVisto?.cerrado_en ? new Date(casoVisto.cerrado_en).getTime() : Infinity
   const avisos = casoVisto ? avistamientos.filter((a) => a.caso_id === casoVisto.id) : []
-  const escaneosDelCaso = casoVisto
-    ? escaneos.filter((e) => {
-        const t = new Date(e.ocurrido_en).getTime()
-        return t >= desde && t <= hasta
-      })
-    : []
   const conUbicacion = avisos.filter((a) => a.lat != null && a.lng != null)
   const sinUbicacion = avisos.length - conUbicacion.length
-  // Escaneos y avisos en una sola línea de tiempo, del primero al último, numerada.
-  // Es lo más útil durante una búsqueda: el recorrido.
-  const eventos = [
-    ...avisos.map((a) => ({ tipo: 'aviso', id: `a${a.id}`, cuando: a.creado_en, dato: a })),
-    ...escaneosDelCaso.map((e) => ({ tipo: 'escaneo', id: `e${e.id}`, cuando: e.ocurrido_en, dato: e })),
-  ]
-    .sort((x, y) => new Date(x.cuando) - new Date(y.cuando))
-    .map((ev, i) => ({ ...ev, numero: i + 1 }))
+  // Escaneos y avisos de una búsqueda en una sola línea de tiempo, del primero al último,
+  // numerada. Es lo más útil durante una búsqueda: el recorrido.
+  const construirEventos = (c) => {
+    const d = new Date(c.iniciado_en).getTime()
+    const h = c.cerrado_en ? new Date(c.cerrado_en).getTime() : Infinity
+    return [
+      ...avistamientos.filter((a) => a.caso_id === c.id).map((a) => ({ tipo: 'aviso', id: `a${a.id}`, cuando: a.creado_en, dato: a })),
+      ...escaneos
+        .filter((e) => { const t = new Date(e.ocurrido_en).getTime(); return t >= d && t <= h })
+        .map((e) => ({ tipo: 'escaneo', id: `e${e.id}`, cuando: e.ocurrido_en, dato: e })),
+    ]
+      .sort((x, y) => new Date(x.cuando) - new Date(y.cuando))
+      .map((ev, i) => ({ ...ev, numero: i + 1 }))
+  }
+  const eventos = casoVisto ? construirEventos(casoVisto) : []
   const conPunto = eventos.filter((ev) => ev.dato.lat != null && ev.dato.lng != null)
   const ultimoConUbicacion = conPunto[conPunto.length - 1]?.id
   const textoCasa = (m) => `a ${textoDistancia(m ?? 0)} de casa`
@@ -534,33 +582,28 @@ export default function MapaAvistamientos() {
             <span><span className="numero-evento" />Escanearon la placa</span>
             <span><span className="numero-evento aviso" />Avisó alguien</span>
           </p>
-          <ul className="lista-avistamientos">
-            {eventos.map((ev) => (
-              <li key={ev.id}>
-                <div className="fila-principal-avistamiento">
-                  <span className="situacion-avistamiento">
-                    <span className={`numero-evento${ev.tipo === 'aviso' ? ' aviso' : ''}`}>{ev.numero}</span>
-                    {ev.tipo === 'aviso'
-                      ? `Aviso: ${ETIQUETA_SITUACION[ev.dato.situacion] || ev.dato.situacion}`
-                      : 'Escanearon la placa'}
-                  </span>
-                  <span className="hora-avistamiento">{formatearFecha(ev.cuando)}</span>
-                </div>
-                {ev.tipo === 'escaneo' && (
-                  <div className="detalle-avistamiento">
-                    <span>{ev.dato.lat != null ? textoCasa(ev.dato.distancia_m) : 'Sin ubicación'}</span>
-                  </div>
-                )}
-                {ev.tipo === 'aviso' && (ev.dato.mensaje || ev.dato.contacto) && (
-                  <div className="detalle-avistamiento">
-                    {ev.dato.mensaje && <span>{ev.dato.mensaje}</span>}
-                    {ev.dato.contacto && <span>Contacto: {ev.dato.contacto}</span>}
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+          <ListaEventos eventos={eventos} />
         </>
+      )}
+
+      {casosAnteriores.length > 0 && (
+        <section className="busquedas-anteriores">
+          <h2>Búsquedas anteriores</h2>
+          {casosAnteriores.map((c) => {
+            const evs = construirEventos(c)
+            return (
+              <details key={c.id} className="busqueda-anterior">
+                <summary>
+                  <div className="busqueda-anterior-texto">
+                    <span><strong>{resultadoDeBusqueda(c)}</strong> · {formatearFecha(c.iniciado_en)}</span>
+                    <small>{evs.length === 0 ? 'Sin avisos ni escaneos' : `${evs.length} ${evs.length === 1 ? 'registro' : 'registros'}`}</small>
+                  </div>
+                </summary>
+                {evs.length > 0 && <ListaEventos eventos={evs} />}
+              </details>
+            )
+          })}
+        </section>
       )}
 
     </main>

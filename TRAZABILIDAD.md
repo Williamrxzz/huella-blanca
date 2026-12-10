@@ -2518,4 +2518,13 @@ disparó. Se corrigieron tres cosas: "Placa no reconocida" ahora tiene salidas (
 otra placa", qué hacer si se encontró un animal, "Ir al inicio"); el error de cámara dice cómo habilitarla en
 Android y en iPhone; y la pantalla de conexión se titula "No hay conexión" cuando ese es el problema. No se
 aplicó el texto "Este código ya no está activo" para placas dadas de baja (decisión de privacidad documentada).
-Pendiente: plegar las "Búsquedas anteriores" en Avistamientos.
+Lo de "Búsquedas anteriores" se hizo a continuación (entrada siguiente).
+
+## 2026-12-10 — Avistamientos: "Búsquedas anteriores" plegadas
+
+Las búsquedas ya cerradas de una mascota no se veían en ningún lado. Ahora, debajo del mapa, hay una sección
+"Búsquedas anteriores" con una fila plegada por búsqueda: cómo terminó ("Volvió a casa", "Falsa alarma" o
+"Dada de baja"), cuándo empezó y cuántos registros tiene; al tocarla se despliega la misma lista numerada de
+escaneos y avisos de esa búsqueda. Lo de hoy sigue sin mezclarse con lo viejo. Verificado con una mascota con
+dos búsquedas anteriores (una con un escaneo y un aviso, otra sin nada), en claro y oscuro; lint, 53 unitarias y
+`rescatista`, `interfaz` y `bajas-logicas` de punta a punta sin fallos.
