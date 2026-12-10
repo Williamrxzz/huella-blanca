@@ -1,8 +1,8 @@
-# Huella Blanca — Informe de correcciones de la versión v1.1.5
+# Huella Blanca — Informe de correcciones de la versión v1.1.6
 
 Respuesta a la devolución de la docente sobre el tag `entrega-final` (informe de pruebas
 `INFORME.pdf` y documento `Recomendaciones.html`). Esta versión se publica con el tag
-**`v1.1.5`** (las `v1.1.0` a `v1.1.4` fueron tandas anteriores y quedan como referencia); el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
+**`v1.1.6`** (las `v1.1.0` a `v1.1.5` fueron tandas anteriores y quedan como referencia); el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
 versión entregada. El detalle técnico de cada cambio, con su prueba, está en `TRAZABILIDAD.md`
 (entradas del 2026-12-08, bloques 1 a 4 y siguientes).
 
@@ -112,4 +112,5 @@ Quedan sin aplicar en esta versión, por orden de importancia:
 - Auditoría final del 2026-12-09: 22 de 22 pruebas de punta a punta en verde (402 comprobaciones), con la checklist de la devolución recorrida contra el código, el esquema de producción y las pruebas: 31 puntos resueltos y 5 que no aplican por decisión de diseño documentada.
 - Ajustes de la v1.1.4: los totales de `/admin/estadisticas` concuerdan en singular ("1 aviso").
 - Ajustes de la v1.1.5 (2026-12-10), revisados con capturas de cada pantalla contra las maquetas del informe: la ficha pública (banda roja o ámbar arriba, foto y nombre lado a lado, datos plegables, una sola fila de acciones), el panel (recuadro ámbar con la pregunta, el dato y «Ver dónde», botones adentro y acciones en azul), avistamientos (escaneos y avisos en una línea de tiempo numerada, «Fue una falsa alarma» y «Búsquedas anteriores»), «Placa no reconocida» con salidas, cinco tamaños de letra y espaciado de 4 px en toda la app, y la reparación de los íconos de 192 px y de Apple, que estaban dañados desde la v1.1.2.
+- Ajustes de la v1.1.6 (2026-12-10), pasada sistemática del documento de recomendaciones de arriba hacia abajo, con capturas propias contra cada maqueta: el inicio (ícono de QR, «Ingresar» y «Crear cuenta», pie de una línea), la ficha (barra con «Escanear otra», sin foto compacta), el panel (especie en mayúscula, las sospechas primero), avistamientos (mapa primero, horas legibles, «Volvió a casa» y «Falsa alarma» al pie), enlaces con el azul de la app, la validación de siete restricciones de la base y la actualización de la app instalada al volver al frente.
 - Las migraciones se aplicaron a la base de producción y se verificaron contra el catálogo.

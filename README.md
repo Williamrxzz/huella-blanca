@@ -13,14 +13,15 @@ registrarse. El dueño usa la app instalable para gestionar la búsqueda.
 
 ## Versión publicada
 
-**En Vercel está publicada la versión `v1.1.5`** (tag `v1.1.5`): la entrega final corregida según
+**En Vercel está publicada la versión `v1.1.6`** (tag `v1.1.6`): la entrega final corregida según
 la devolución de la docente (INFORME.pdf y documento de recomendaciones del 08 y 09/12/2026).
-**La versión que debe evaluarse es la `v1.1.5`.** Existe un tag nuevo, y no se movió ninguno anterior,
+**La versión que debe evaluarse es la `v1.1.6`.** Existe un tag nuevo, y no se movió ninguno anterior,
 porque `entrega-final` ya fue evaluado y no se reescribe: conserva, sin moverse, la versión
-entregada originalmente. `entrega-final-v2` y `v1.1.0` a `v1.1.4` son tandas intermedias, también sin
-moverse. La `v1.1.5` suma, sobre la `v1.1.4`, la revisión visual contra las maquetas del informe (ficha
-pública, panel, avistamientos, errores y alta), el sistema visual aplicado a toda la app y la reparación de
-los íconos de 192 px y de Apple. Las correcciones, con lo aplicado, las ideas elegidas y lo que no
+entregada originalmente. `entrega-final-v2` y `v1.1.0` a `v1.1.5` son tandas intermedias, también sin
+moverse. La `v1.1.6` suma, sobre la `v1.1.4`, la revisión visual contra las maquetas del informe (inicio, ficha
+pública, panel, avistamientos, errores y alta), el sistema visual aplicado a toda la app, la reparación de
+los íconos de 192 px y de Apple, la actualización de la app instalada al volver al frente y la validación en
+la base de las restricciones pendientes. La `v1.1.5` queda como tanda intermedia, sin moverse. Las correcciones, con lo aplicado, las ideas elegidas y lo que no
 se aplicó, están en [`docs/Informe_Final_v1.1.md`](docs/Informe_Final_v1.1.md).
 
 **Sobre los tags de los sprints:** `sprint-1-entrega` a `sprint-4-entrega` marcan el cierre

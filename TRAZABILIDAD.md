@@ -2598,3 +2598,9 @@ el ancho que queda junto a la foto); "Este código ya no está activo" no se apl
 para una placa dada de baja o inexistente a propósito, para que no se pueda saber qué códigos existieron).
 Pruebas: lint y 56 unitarias en verde; pruebas de punta a punta de las pantallas tocadas (ver el resultado en el
 commit).
+
+## 2026-12-10 — Versión final v1.1.6
+
+La versión que debe evaluarse pasa de `v1.1.5` a **`v1.1.6`**: suma la actualización de la app instalada, los
+escaneos sin ubicación en una línea plegada y la pasada sistemática del informe (entrada anterior). No se movió
+ningún tag. README, `docs/LEEME.md` y el informe de correcciones apuntan a `v1.1.6`.
