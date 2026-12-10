@@ -1656,3 +1656,16 @@ html[data-contraste="alto"] .boton-accion.primario { background: #000; color: #f
 html[data-tema="oscuro"] .busqueda-anterior { background: #1c1f24; border-color: #2f343b; }
 html[data-tema="oscuro"] .busqueda-anterior summary small { color: #a9adb3; }
 html[data-contraste="alto"] .busqueda-anterior { background: #fff; border: 2px solid #000; }
+
+/* Escaneos sin ubicación: una línea plegada, sin número. */
+.escaneos-sin-ubicacion { border: 1px dashed #c9c6c0; border-radius: var(--e3); margin: var(--e4) 0 0; }
+.escaneos-sin-ubicacion summary { list-style: none; cursor: pointer; min-height: 44px; padding: var(--e3) var(--e4); display: flex; align-items: center; justify-content: space-between; gap: var(--e3); font-size: var(--t-base); }
+.escaneos-sin-ubicacion summary::-webkit-details-marker { display: none; }
+.escaneos-sin-ubicacion summary::after { content: "+"; flex: 0 0 auto; font-size: 20px; }
+.escaneos-sin-ubicacion[open] summary::after { content: "–"; }
+.escaneos-sin-ubicacion summary span { display: flex; flex-direction: column; gap: var(--e1); }
+.escaneos-sin-ubicacion small { color: #5f5e5a; font-size: var(--t-chico); }
+.escaneos-sin-ubicacion .lista-avistamientos { margin: 0; padding: 0 var(--e3) var(--e3); }
+html[data-tema="oscuro"] .escaneos-sin-ubicacion { border-color: #3b4048; }
+html[data-tema="oscuro"] .escaneos-sin-ubicacion small { color: #a9adb3; }
+html[data-contraste="alto"] .escaneos-sin-ubicacion { border: 2px solid #000; }

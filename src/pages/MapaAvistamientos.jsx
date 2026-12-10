@@ -234,6 +234,26 @@ function ListaEventos({ eventos }) {
   )
 }
 
+// Escaneos de la placa sin ubicación: se juntan en una línea que se despliega.
+function EscaneosSinUbicacion({ escaneos }) {
+  const ultimo = escaneos.reduce((a, e) => (new Date(e.ocurrido_en) > new Date(a.ocurrido_en) ? e : a))
+  return (
+    <details className="escaneos-sin-ubicacion">
+      <summary>
+        <span>
+          <strong>{escaneos.length} {escaneos.length === 1 ? 'escaneo' : 'escaneos'} sin ubicación</strong>
+          <small>El último: {formatearFecha(ultimo.ocurrido_en)}. No sabemos dónde fue, porque la persona no dio permiso de ubicación.</small>
+        </span>
+      </summary>
+      <ul className="lista-avistamientos">
+        {[...escaneos].sort((x, y) => new Date(y.ocurrido_en) - new Date(x.ocurrido_en)).map((e) => (
+          <li key={e.id}><div className="fila-principal-avistamiento"><span className="situacion-avistamiento">Escanearon la placa</span><span className="hora-avistamiento">{formatearFecha(e.ocurrido_en)}</span></div></li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
 // Cómo terminó una búsqueda, en palabras del dueño.
 function resultadoDeBusqueda(c) {
   if (c.estado === 'descartada') return 'Falsa alarma'
@@ -411,6 +431,7 @@ export default function MapaAvistamientos() {
     return [
       ...avistamientos.filter((a) => a.caso_id === c.id).map((a) => ({ tipo: 'aviso', id: `a${a.id}`, cuando: a.creado_en, dato: a })),
       ...escaneos
+        .filter((e) => e.lat != null && e.lng != null)
         .filter((e) => { const t = new Date(e.ocurrido_en).getTime(); return t >= d && t <= h })
         .map((e) => ({ tipo: 'escaneo', id: `e${e.id}`, cuando: e.ocurrido_en, dato: e })),
     ]
@@ -418,6 +439,14 @@ export default function MapaAvistamientos() {
       .map((ev, i) => ({ ...ev, numero: i + 1 }))
   }
   const eventos = casoVisto ? construirEventos(casoVisto) : []
+  // Un escaneo sin ubicación solo dice que alguien leyó la placa a esa hora (la persona no dio permiso de
+  // ubicación): no aporta al recorrido, así que va en una sola línea, sin número.
+  const escaneosSinUbicacion = (c) => {
+    const d = new Date(c.iniciado_en).getTime()
+    const h = c.cerrado_en ? new Date(c.cerrado_en).getTime() : Infinity
+    return escaneos.filter((e) => e.lat == null && new Date(e.ocurrido_en).getTime() >= d && new Date(e.ocurrido_en).getTime() <= h)
+  }
+  const sinUbicacionActual = casoVisto ? escaneosSinUbicacion(casoVisto) : []
   const conPunto = eventos.filter((ev) => ev.dato.lat != null && ev.dato.lng != null)
   const ultimoConUbicacion = conPunto[conPunto.length - 1]?.id
   const textoCasa = (m) => `a ${textoDistancia(m ?? 0)} de casa`
@@ -585,6 +614,8 @@ export default function MapaAvistamientos() {
           <ListaEventos eventos={eventos} />
         </>
       )}
+
+      {sinUbicacionActual.length > 0 && <EscaneosSinUbicacion escaneos={sinUbicacionActual} />}
 
       {casosAnteriores.length > 0 && (
         <section className="busquedas-anteriores">

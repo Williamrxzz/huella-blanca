@@ -2556,3 +2556,10 @@ nueva al cargarse; una app abierta en segundo plano, o abierta una sola vez tras
 copia vieja. Se agregó que, cada vez que la app vuelve al frente, se busque una versión nueva y se recargue sola
 (`src/lib/serviceWorker.js`). Para quien ya tiene la copia vieja: cerrar la app del todo y abrirla dos veces, o
 abrirla en una pestaña privada. Lint, 56 unitarias y `encabezados` de punta a punta en verde.
+
+## 2026-12-10 — Avistamientos: los escaneos sin ubicación van juntos, sin número
+
+Un escaneo sin ubicación (la persona no dio permiso de ubicación) solo dice que alguien leyó la placa a esa
+hora: no aporta al recorrido y, con decenas de pruebas, tapaba lo útil (en Blanca hay búsquedas con 39). Ahora
+la línea de tiempo numerada y el mapa muestran solo escaneos con ubicación y avisos; los demás se juntan en una
+línea plegada ("8 escaneos sin ubicación", con la hora del último) que se despliega para ver la lista.
