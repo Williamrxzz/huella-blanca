@@ -2445,3 +2445,9 @@ salud son filas de una línea que se despliegan al tocarlas; y WhatsApp, Llamar 
 de ubicación) comparten una sola fila. Se quitó la frase "Llamala por su nombre…". El mapa de última
 ubicación queda debajo y se oculta al abrir el aviso, así que hay un solo mapa a la vez. Verificado con
 capturas en claro y oscuro sobre `/ejemplo`; la prueba `ejemplo-escalado` se ajustó al saludo en dos líneas.
+
+## 2026-12-10 — Ficha pública: texto junto a la foto ordenado
+
+El bloque de texto al lado de la foto quedaba desparejo (centrado, con tres tamaños y líneas sueltas).
+Ahora todo va alineado a la izquierda, con el mismo espacio entre elementos: "¡Hola! Soy", el nombre,
+especie, sexo (rosado o celeste) y tamaño como etiquetas redondeadas, y una línea separada con raza y color.

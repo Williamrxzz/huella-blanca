@@ -1791,3 +1791,19 @@ html[data-tema="oscuro"] .ficha-hero-foto,
 html[data-tema="oscuro"] .dato-plegable { background: #262a30; }
 html[data-tema="oscuro"] .ficha-hola, html[data-tema="oscuro"] .ficha-color { color: #a9adb3; }
 html[data-contraste="alto"] .ficha-hola, html[data-contraste="alto"] .ficha-color { color: #000; }
+
+/* Texto de la ficha ordenado: todo alineado a la izquierda, mismo ritmo vertical. */
+.ficha-hero-datos { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.ficha-hero-datos > * { margin: 0; }
+.ficha-hola { font-size: calc(15px * var(--escala-texto)); line-height: 1; }
+.ficha-hero-datos h1 { font-size: calc(36px * var(--escala-texto)); line-height: 1; margin-top: -2px; }
+.ficha-chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ficha-chip { background: #eeece7; border-radius: 999px; padding: 5px 12px; font-size: calc(14px * var(--escala-texto)); font-weight: 600; line-height: 1.2; }
+.ficha-chip.chip-hembra { background: #f9dde8; }
+.ficha-chip.chip-macho { background: #dce8f4; }
+.ficha-color { line-height: 1.35; padding-top: 2px; border-top: 1px solid #e3e2df; padding-top: 8px; width: 100%; }
+html[data-tema="oscuro"] .ficha-chip { background: #262a30; }
+html[data-tema="oscuro"] .ficha-chip.chip-hembra { background: #4a2636; }
+html[data-tema="oscuro"] .ficha-chip.chip-macho { background: #1f3550; }
+html[data-tema="oscuro"] .ficha-color { border-top-color: #33373d; }
+html[data-contraste="alto"] .ficha-chip { background: #fff; border: 2px solid #000; }

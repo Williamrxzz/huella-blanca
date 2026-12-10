@@ -368,16 +368,15 @@ export default function FichaPublica({ demo = false }) {
         <div className="ficha-hero-datos">
           <p className="ficha-hola">¡Hola! Soy</p>
           <h1>{ficha.nombre}</h1>
-          <p className="datos-linea">
+          <ul className="ficha-chips">
             {[
-              ficha.especie,
-              ficha.sexo === 'macho' ? 'Macho' : ficha.sexo === 'hembra' ? 'Hembra' : null,
-              ficha.tamano === 'pequeno' ? 'pequeño' : ficha.tamano,
+              [ficha.especie, ''],
+              [ficha.sexo === 'macho' ? 'Macho' : ficha.sexo === 'hembra' ? 'Hembra' : null, ficha.sexo === 'macho' ? ' chip-macho' : ' chip-hembra'],
+              [ficha.tamano === 'pequeno' ? 'pequeño' : ficha.tamano, ''],
             ]
-              .filter(Boolean)
-              .map((d) => d.charAt(0).toUpperCase() + d.slice(1))
-              .join(' · ')}
-          </p>
+              .filter(([t]) => t)
+              .map(([t, extra]) => <li key={t} className={`ficha-chip${extra}`}>{t.charAt(0).toUpperCase() + t.slice(1)}</li>)}
+          </ul>
           {(ficha.raza || ficha.color) && (
             <p className="ficha-color">{[ficha.raza, ficha.color].filter(Boolean).join(' · ')}</p>
           )}
