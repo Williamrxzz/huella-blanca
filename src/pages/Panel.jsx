@@ -12,6 +12,7 @@ import Encabezado from '../components/Encabezado'
 import AvisosPush from '../components/AvisosPush'
 import CompartirBusqueda from '../components/CompartirBusqueda'
 import Cargando from '../components/Cargando'
+import { distanciaMetros, textoCuando, textoDistancia } from '../lib/distancia'
 import SinFoto from '../components/SinFoto'
 import EstadoVacio from '../components/EstadoVacio'
 import { mensajeDeError } from '../lib/errores'
@@ -334,14 +335,14 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
         {caso?.estado === 'perdida' && (
           <span className="estado-caso">
             <TriangleAlert size={14} aria-hidden="true" />
-            {genero(mascota.sexo).Perdido}, en búsqueda
+            {genero(mascota.sexo).Perdido}
           </span>
         )}
 
         {caso?.estado === 'posible_perdida' && (
           <span className="estado-caso posible">
             <TriangleAlert size={14} aria-hidden="true" />
-            Sospecha de pérdida
+            ¿Se perdió?
           </span>
         )}
 
@@ -366,17 +367,39 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
           </button>
         )}
 
-        {caso?.estado === 'posible_perdida' && (
-          <div className="pregunta-caso" role="group" aria-label={`¿Está ${mascota.nombre} ${genero(mascota.sexo).perdido}?`}>
-            <strong>¿Está {mascota.nombre} {genero(mascota.sexo).perdido}?</strong>
-            <span>
-              {caso.origen === 'aviso'
-                ? 'Alguien avisó que la vio.'
-                : 'Escanearon su placa lejos de casa.'}{' '}
-              Confirmalo o descartalo: si no respondés, pasa {genero(mascota.sexo).solo} a perdida.
-            </span>
-          </div>
-        )}
+        {caso?.estado === 'posible_perdida' && (() => {
+          const g = genero(mascota.sexo)
+          const cuando = textoCuando(caso.iniciado_en)
+          const lejos = caso.origen !== 'aviso' && caso.ultima_lat != null && mascota.domicilio_lat != null
+            ? textoDistancia(distanciaMetros(mascota.domicilio_lat, mascota.domicilio_lng, caso.ultima_lat, caso.ultima_lng))
+            : null
+          return (
+            <div className="pregunta-caso" role="group" aria-label={`¿${mascota.nombre} se perdió?`}>
+              <strong>¿{mascota.nombre} se perdió?</strong>
+              <span>
+                {caso.origen === 'aviso'
+                  ? `Alguien avisó que ${g.lo} vio, ${cuando}.`
+                  : lejos
+                    ? <>Escanearon su placa a <b>{lejos} de casa</b>, {cuando}.</>
+                    : `Escanearon su placa lejos de casa, ${cuando}.`}{' '}
+                <Link className="pregunta-caso-ver" to={`/mascotas/${mascota.id}/mapa`}>Ver dónde</Link>
+              </span>
+              <div className="pregunta-caso-acciones">
+                <button className="boton-accion primario" type="button" onClick={() => setMostrandoFormularioPerdida(true)}>
+                  <TriangleAlert size={17} aria-hidden="true" />
+                  Sí, se perdió
+                </button>
+                {caso.origen !== 'manual' && (
+                  <button className="boton-accion" type="button" onClick={descartarSospecha} disabled={descartando}>
+                    <House size={17} aria-hidden="true" />
+                    {descartando ? 'Descartando…' : 'Está conmigo'}
+                  </button>
+                )}
+              </div>
+              <small>Si no respondés, pasa {g.solo} a perdida.</small>
+            </div>
+          )
+        })()}
 
         <div className="acciones-mascota">
           {/* Primero lo que cambia el estado de la mascota (perdida / conmigo),
@@ -385,19 +408,6 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
             <button className="boton-accion alerta" type="button" onClick={() => setMostrandoFormularioPerdida(true)}>
               <TriangleAlert size={17} aria-hidden="true" />
               Se perdió
-            </button>
-          )}
-          {caso?.estado === 'posible_perdida' && (
-            <button className="boton-accion alerta" type="button" onClick={() => setMostrandoFormularioPerdida(true)}>
-              <TriangleAlert size={17} aria-hidden="true" />
-              Sí, se perdió
-            </button>
-          )}
-          {/* Una sospecha la abre un escaneo lejos o un aviso de alguien: en los dos casos el dueño puede descartarla. */}
-          {caso?.estado === 'posible_perdida' && caso?.origen !== 'manual' && (
-            <button className="boton-accion" type="button" onClick={descartarSospecha} disabled={descartando}>
-              <House size={17} aria-hidden="true" />
-              {descartando ? 'Descartando…' : 'Está conmigo'}
             </button>
           )}
           {caso?.estado === 'perdida' && (

@@ -2480,3 +2480,18 @@ la app oscura. Se detectó al revisar capturas del modo oscuro y se corrigió en
 Verificación: lint, 49 unitarias, y de punta a punta `interfaz`, `ejemplo-escalado` 19/19, `ficha-avisos`
 21/21 y `encabezados` (sin violaciones de la CSP); capturas de inicio, login, panel, avisos, alta, perfil e
 historial en claro y oscuro.
+
+## 2026-12-10 — Panel del dueño: la pregunta antes que los botones (Recomendaciones, "Panel del dueño")
+
+Al revisar con capturas (no solo leyendo el código) apareció que el panel no seguía la maqueta del informe:
+la etiqueta decía "Sospecha de pérdida", el recuadro no traía el dato ni "Ver dónde", los botones quedaban
+fuera del recuadro y "Sí, se perdió" era ámbar. Ahora, con una posible pérdida: etiqueta "¿Se perdió?"
+junto al nombre; recuadro ámbar con "¿Toby se perdió?", el dato ("Escanearon su placa a 1,5 km de casa,
+hoy 21:53" o "Alguien avisó que la vio"), el enlace "Ver dónde" (abre el mapa de la mascota) y los dos
+botones adentro: "Sí, se perdió" en azul y "Está conmigo" tonal. Las acciones destacadas del panel
+("Se perdió", "Compartir búsqueda") pasaron de ámbar a azul: el ámbar queda para el estado. La distancia se
+calcula en el navegador con la misma fórmula que la base (`src/lib/distancia.js`, con prueba unitaria).
+El recuadro tenía además reglas de modo oscuro que nunca se aplicaban (usaban `data-theme`, el atributo
+real es `data-tema`). Verificado con capturas en claro y oscuro (tres mascotas: sospecha por escaneo,
+sospecha por aviso y en casa); lint, 53 unitarias y `interfaz`, `rescatista`, `bajas-logicas` y
+`notificaciones` de punta a punta sin fallos.

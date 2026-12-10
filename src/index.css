@@ -555,12 +555,14 @@ textarea.entrada { resize: vertical; font-family: inherit; }
   cursor: default;
 }
 
-.boton-accion.alerta {
-  background: #fbe8c3;
-  color: #6b4408;
+.boton-accion.alerta,
+.boton-accion.primario {
+  background: var(--color-accion);
+  color: #fff;
   font-weight: 600;
 }
-.boton-accion.alerta:hover { background: #f6dca6; }
+.boton-accion.alerta:hover,
+.boton-accion.primario:hover { background: color-mix(in srgb, var(--color-accion) 88%, #000); }
 
 .boton-accion.peligro {
   grid-column: 1 / -1;
@@ -1069,8 +1071,6 @@ html[data-tema="oscuro"] ::placeholder { color: #8d9299; }
 
 html[data-tema="oscuro"] .boton-accion { background: #262a30; color: #e8e8e6; }
 html[data-tema="oscuro"] .boton-accion:hover { background: #32373e; }
-html[data-tema="oscuro"] .boton-accion.alerta { background: #3a2c12; color: #f0c981; }
-html[data-tema="oscuro"] .boton-accion.alerta:hover { background: #4a3817; }
 html[data-tema="oscuro"] .boton-accion.peligro { background: transparent; color: #f08a8a; }
 html[data-tema="oscuro"] .boton-accion.peligro:hover { background: #2a1a1a; }
 html[data-tema="oscuro"] .boton-accion.copiado { color: #8fd19e; background: #1c3322; }
@@ -1510,16 +1510,26 @@ html[data-contraste="alto"] .etiqueta-campo { color: #000; }
 .ingresar-codigo .fila-codigo .entrada { flex: 1; min-width: 0; margin: 0; text-transform: uppercase; letter-spacing: 1px; }
 .ingresar-codigo .fila-codigo .boton { width: auto; margin: 0; }
 
-/* Pregunta pendiente sobre un caso: el dueño tiene que responder (hallazgo 8) */
+/* Pregunta pendiente sobre un caso: el dueño tiene que responder. El recuadro es el estado (ámbar)
+   y los botones de adentro son acciones (azul / tonal), como pide el sistema visual. */
 .pregunta-caso {
-  display: flex; flex-direction: column; gap: 4px; margin: 8px 0;
-  padding: 12px 12px; border-radius: 12px;
-  background: #fff4d6; color: #5c4300; border: 1px solid #e3b93c; font-size: 0.92rem;
+  display: flex; flex-direction: column; gap: var(--e1); margin: var(--e2) 0;
+  padding: var(--e3); border-radius: var(--e3);
+  background: color-mix(in srgb, var(--estado-posible) 12%, #fff);
+  border: 1px solid color-mix(in srgb, var(--estado-posible) 35%, #fff);
+  color: color-mix(in srgb, var(--estado-posible) 70%, #000);
+  font-size: var(--t-base); line-height: 1.35;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .pregunta-caso { background: #3d3210; color: #f5dc8a; border-color: #8a6d1c; }
-}
-:root[data-theme="dark"] .pregunta-caso { background: #3d3210; color: #f5dc8a; border-color: #8a6d1c; }
+.pregunta-caso strong { font-size: var(--t-medio); }
+.pregunta-caso small { font-size: var(--t-chico); opacity: 0.85; }
+.pregunta-caso-ver { color: var(--color-accion); font-weight: 600; white-space: nowrap; }
+.pregunta-caso-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); margin: var(--e1) 0; }
+.pregunta-caso-acciones .boton-accion { height: 100%; }
+.pregunta-caso-acciones .boton-accion:not(.primario) { background: #fff; }
+html[data-tema="oscuro"] .pregunta-caso { background: #3a2c12; border-color: #6b4f1f; color: #f0c981; }
+html[data-tema="oscuro"] .pregunta-caso-ver { color: #8ab8e6; }
+html[data-tema="oscuro"] .pregunta-caso-acciones .boton-accion:not(.primario) { background: #262a30; color: #e8e8e6; }
+html[data-contraste="alto"] .pregunta-caso { background: #fff; color: #000; border: 2px solid #000; }
 
 /* Placa imprimible: invisible en pantalla; al imprimir es lo único que sale. */
 .placa-impresa { display: none; }
@@ -1621,3 +1631,9 @@ html[data-contraste="alto"] .inicio .hero .subtitulo { color: #000; }
 .boton-google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; }
 .separador-o { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px; color: #6f6e6a; font-size: var(--t-chico); }
 .separador-o::before, .separador-o::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: 0.3; }
+
+/* Acciones principales de una tarjeta: azul también en modo oscuro (la regla general de .boton-accion las pisaba). */
+html[data-tema="oscuro"] .boton-accion.alerta,
+html[data-tema="oscuro"] .boton-accion.primario { background: var(--color-accion); color: #fff; }
+html[data-contraste="alto"] .boton-accion.alerta,
+html[data-contraste="alto"] .boton-accion.primario { background: #000; color: #fff; }
