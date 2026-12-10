@@ -1709,3 +1709,16 @@ html[data-contraste="alto"] .ayuda a, html[data-contraste="alto"] .pagina p > a 
 /* Perfil: "Eliminar mi cuenta" es texto rojo a lo ancho (lo destructivo no compite con la acción principal). */
 .zona-eliminar > .boton-accion.peligro { display: flex; width: 100%; min-height: 44px; }
 #telefono-estado { margin-bottom: 12px; }
+
+/* Mínimo táctil de 44 px en todo lo que se toca (revisión final del 2026-12-10): el botón AA, el de volver, el logo,
+   los enlaces del pie, "Eliminar" y los controles de zoom de los mapas medían entre 14 y 40 px. */
+.accesibilidad-boton { width: 44px; height: 44px; top: 16px; right: 12px; }
+/* Con letra muy grande o en pantallas de 340 px o menos, "Escanear otra" pasa a la línea de abajo en vez de quedar bajo el botón AA. */
+@media (max-width: 340px) { .encabezado { flex-wrap: wrap; } }
+html[data-texto="muy-grande"] .encabezado { flex-wrap: wrap; }
+.encabezado-volver { width: 44px; height: 44px; }
+.encabezado-logo-enlace { min-height: 44px; }
+.pie-inicio a { padding: 14px 4px; }
+.enlace-discreto { padding: 14px 0; margin-top: 4px; }
+.boton-accion.peligro { min-height: 44px; }
+.leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }

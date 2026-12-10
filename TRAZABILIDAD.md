@@ -2613,3 +2613,15 @@ final en 2.4 y la sección 5 de correcciones. El Anexo G se rehízo con capturas
 y el sistema visual reales; el Anexo J mantiene la evaluación del 05/12/2026 y suma una sección 5 con el estado
 de sus cinco mejoras propuestas (2 hechas, 3 pendientes). No se movió ningún tag: `v1.1.6` sigue siendo la
 versión de código a evaluar y estos documentos están en `master`, después del tag.
+
+## 2026-12-10 — Revisión final: mínimo táctil de 44 px
+
+Antes de enviar el informe se recorrieron 23 pantallas en seis configuraciones (celular de 390 y de 320 px con letra
+muy grande, modo oscuro con letra grande, alto contraste, tableta y escritorio) más cinco estados (hoja «Más»,
+diálogo «Se perdió», «La vi acá», panel AA, alta en dos pasos): sin desbordes horizontales, sin elementos fuera de
+la pantalla, sin imágenes rotas, sin errores de consola ni respuestas 5xx. Único error real: el botón AA y el de
+volver medían 40 px, el logo 40 de alto, los enlaces del pie 36 (y «Ir al inicio» de la ficha 16), «Eliminar cuenta» 40
+y el zoom de los mapas 30; el README y el Anexo G prometen 44. Se subieron a 44 px (bloque final de `index.css`) y, con
+letra muy grande o a 340 px o menos, «Escanear otra» pasa a la línea de abajo en vez de quedar bajo el botón AA.
+Quedan por debajo de 44 px solo la atribución de OpenStreetMap (requisito de la licencia) y los enlaces que están
+dentro de una oración. El tag `v1.1.6` se movió a este commit porque todavía no se había enviado a la cátedra.

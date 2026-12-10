@@ -24,9 +24,8 @@ los íconos de 192 px y de Apple, la actualización de la app instalada al volve
 la base de las restricciones pendientes. La `v1.1.5` queda como tanda intermedia, sin moverse. Las correcciones, con lo aplicado, las ideas elegidas y lo que no
 se aplicó, están en [`docs/Informe_Final_v1.1.md`](docs/Informe_Final_v1.1.md).
 
-**Documentación:** el código de la `v1.1.6` no cambió después del tag; en `master` se actualizaron
-solo los PDFs de `docs/` (el Informe Final con su sección de correcciones y los anexos G y J), que son los
-últimos. Índice en [`docs/LEEME.md`](docs/LEEME.md).
+**Documentación:** el tag `v1.1.6` incluye el código y los documentos finales de `docs/` (el Informe Final
+en PDF con su sección de correcciones y los anexos G y J). Índice en [`docs/LEEME.md`](docs/LEEME.md).
 
 **Sobre los tags de los sprints:** `sprint-1-entrega` a `sprint-4-entrega` marcan el cierre
 documental de cada sprint, no el momento en que se escribió el código: casi todo el código de los

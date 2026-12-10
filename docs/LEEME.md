@@ -1,11 +1,9 @@
 # Documentos de la entrega
 
-> **Para la evaluación (11/12/2026).** El código que debe evaluarse es el del tag **`v1.1.6`**
-> (el publicado en Vercel). Los documentos de esta carpeta son los últimos y están en `master`,
-> unos commits después de ese tag: **solo se actualizaron PDFs, sin cambiar la aplicación**.
-> Empezar por `Informe_Final_HuellaBlanca_v1.1.6.pdf` (el Informe Final, con la sección 5 de
-> correcciones aplicadas tras la devolución); el Anexo G muestra las pantallas finales y el
-> Anexo J lleva al final una nota con lo que se corrigió desde la evaluación original.
+> **Para la evaluación (11/12/2026).** El tag **`v1.1.6`** contiene el código publicado en Vercel y los
+> documentos de esta carpeta, que son los últimos. Empezar por `Informe_Final_HuellaBlanca_v1.1.6.pdf`
+> (el Informe Final, con la sección 5 de correcciones aplicadas tras la devolución); el Anexo G muestra las
+> pantallas finales y el Anexo J lleva al final una nota con lo que se corrigió desde la evaluación original.
 
 Actualización del 20/11/2026, versión final de la entrega (tag `entrega-final`).
 El funcionamiento de la aplicación es el del cierre del backlog del 18/11/2026
