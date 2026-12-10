@@ -1,8 +1,8 @@
-# Huella Blanca — Informe de correcciones de la versión v1.1.4
+# Huella Blanca — Informe de correcciones de la versión v1.1.5
 
 Respuesta a la devolución de la docente sobre el tag `entrega-final` (informe de pruebas
 `INFORME.pdf` y documento `Recomendaciones.html`). Esta versión se publica con el tag
-**`v1.1.4`** (las `v1.1.0` a `v1.1.3` fueron tandas anteriores y quedan como referencia); el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
+**`v1.1.5`** (las `v1.1.0` a `v1.1.4` fueron tandas anteriores y quedan como referencia); el tag `entrega-final` **no se movió** (recomendación G1) y sigue apuntando a la
 versión entregada. El detalle técnico de cada cambio, con su prueba, está en `TRAZABILIDAD.md`
 (entradas del 2026-12-08, bloques 1 a 4 y siguientes).
 
@@ -105,10 +105,11 @@ Quedan sin aplicar en esta versión, por orden de importancia:
 
 ## 5. Pruebas
 
-- 49 pruebas unitarias sin red (`npm test`) y `npm run lint` sin errores.
+- 56 pruebas unitarias sin red (`npm test`) y `npm run lint` sin errores.
 - Pruebas de punta a punta contra producción (`PRUEBAS_EN_PRODUCCION=si npm run test:e2e`), con
   cuentas temporales que se borran solas; se agregó `privacidad-datos.mjs` y se adaptaron las que
   leían datos que la base ya no devuelve.
 - Auditoría final del 2026-12-09: 22 de 22 pruebas de punta a punta en verde (402 comprobaciones), con la checklist de la devolución recorrida contra el código, el esquema de producción y las pruebas: 31 puntos resueltos y 5 que no aplican por decisión de diseño documentada.
-- Último ajuste de la v1.1.4: los totales de `/admin/estadisticas` concuerdan en singular ("1 aviso").
+- Ajustes de la v1.1.4: los totales de `/admin/estadisticas` concuerdan en singular ("1 aviso").
+- Ajustes de la v1.1.5 (2026-12-10), revisados con capturas de cada pantalla contra las maquetas del informe: la ficha pública (banda roja o ámbar arriba, foto y nombre lado a lado, datos plegables, una sola fila de acciones), el panel (recuadro ámbar con la pregunta, el dato y «Ver dónde», botones adentro y acciones en azul), avistamientos (escaneos y avisos en una línea de tiempo numerada, «Fue una falsa alarma» y «Búsquedas anteriores»), «Placa no reconocida» con salidas, cinco tamaños de letra y espaciado de 4 px en toda la app, y la reparación de los íconos de 192 px y de Apple, que estaban dañados desde la v1.1.2.
 - Las migraciones se aplicaron a la base de producción y se verificaron contra el catálogo.

@@ -2538,3 +2538,11 @@ ninguna pantalla los mostraba. Afectaba además al ícono de la app instalada en
 tamaño de 192 px del manifest. Se regeneraron los dos desde `pwa-512.png` (que estaba bien) y se agregó
 `tests/unit/iconos.test.mjs`, que falla si un ícono no tiene el tamaño declarado o pesa tan poco que no
 puede traer la huella. Verificado con captura del inicio construido; 56 pruebas unitarias en verde.
+
+## 2026-12-10 — Cierre de la ronda visual (v1.1.5)
+
+Con la revisión visual contra las maquetas del informe (ficha pública, panel, avistamientos, errores, alta y
+registro), el sistema visual aplicado a toda la app y la reparación de los íconos de 192 px y de Apple, la
+versión que debe evaluarse pasa de `v1.1.4` a **`v1.1.5`**. No se movió ningún tag anterior. README, el
+informe de correcciones y el PDF del informe final (sección 5) se actualizaron a esta versión. Estado de
+CI al cierre: lint y 56 pruebas unitarias en verde.

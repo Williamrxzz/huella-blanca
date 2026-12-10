@@ -13,12 +13,14 @@ registrarse. El dueño usa la app instalable para gestionar la búsqueda.
 
 ## Versión publicada
 
-**En Vercel está publicada la versión `v1.1.4`** (tag `v1.1.4`): la entrega final corregida según
+**En Vercel está publicada la versión `v1.1.5`** (tag `v1.1.5`): la entrega final corregida según
 la devolución de la docente (INFORME.pdf y documento de recomendaciones del 08 y 09/12/2026).
-**La versión que debe evaluarse es la `v1.1.4`.** Existe un tag nuevo, y no se movió ninguno anterior,
+**La versión que debe evaluarse es la `v1.1.5`.** Existe un tag nuevo, y no se movió ninguno anterior,
 porque `entrega-final` ya fue evaluado y no se reescribe: conserva, sin moverse, la versión
-entregada originalmente. `entrega-final-v2`, `v1.1.0`, `v1.1.1`, `v1.1.2` y `v1.1.3` son tandas
-intermedias, también sin moverse. Las correcciones, con lo aplicado, las ideas elegidas y lo que no
+entregada originalmente. `entrega-final-v2` y `v1.1.0` a `v1.1.4` son tandas intermedias, también sin
+moverse. La `v1.1.5` suma, sobre la `v1.1.4`, la revisión visual contra las maquetas del informe (ficha
+pública, panel, avistamientos, errores y alta), el sistema visual aplicado a toda la app y la reparación de
+los íconos de 192 px y de Apple. Las correcciones, con lo aplicado, las ideas elegidas y lo que no
 se aplicó, están en [`docs/Informe_Final_v1.1.md`](docs/Informe_Final_v1.1.md).
 
 **Sobre los tags de los sprints:** `sprint-1-entrega` a `sprint-4-entrega` marcan el cierre
@@ -160,7 +162,7 @@ porque la usa una Edge Function, nunca el frontend.
 ## Pruebas
 
 ```bash
-npm test                                   # 22 unitarias, sin red, ~2 s
+npm test                                   # 56 unitarias, sin red, ~6 s
 PRUEBAS_EN_PRODUCCION=si npm run test:e2e  # 21 de punta a punta (~30 min)
 ```
 
