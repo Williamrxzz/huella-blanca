@@ -1676,11 +1676,17 @@ html[data-tema="oscuro"] .pasos-alta li.actual { color: #fff; border-bottom-colo
 /* La alerta de pérdida va arriba de todo, antes que la foto: es lo primero que tiene que leer
    quien escanea (hallazgo de usabilidad). El mensaje del dueño queda en el contenido. */
 .banda-perdida { flex: 0 0 auto; margin: 0; border-radius: 0; border-width: 0 0 1px; padding: 10px 64px 10px 16px; } /* 64 px a la derecha: ahí queda el botón AA */
-.banda-perdida strong { margin-bottom: 0; }
-.banda-perdida p { font-size: calc(13px * var(--escala-texto)); }
+.banda-perdida strong { margin-bottom: 0; font-size: calc(17px * var(--escala-texto)); }
+.banda-perdida p { font-size: calc(13px * var(--escala-texto)); opacity: 0.95; }
+/* Banda de estado sólida (rojo = perdida, ámbar = sospecha), con texto blanco: se lee de lejos. */
+.banda-perdida.confirmada { background: var(--estado-perdida); border-color: var(--estado-perdida); color: #fff; }
+.banda-perdida.posible { background: color-mix(in srgb, var(--estado-posible) 78%, #000); border-color: transparent; color: #fff; }
+.banda-perdida .punto, .banda-perdida.confirmada .punto { background: #fff; margin-top: 7px; }
+html[data-tema="oscuro"] .banda-perdida.confirmada { background: #a8231b; border-color: #a8231b; color: #fff; }
+html[data-tema="oscuro"] .banda-perdida.posible { background: #7a5214; border-color: transparent; color: #fff; }
 .mensaje-familia {
   margin: 0 0 14px; padding: 8px 0 0 12px; border-left: 3px solid #c23a3a;
-  font-size: calc(15px * var(--escala-texto)); line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere;
+  font-size: calc(18px * var(--escala-texto)); font-weight: 600; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere;
 }
 .mensaje-familia span { display: block; font-size: calc(12px * var(--escala-texto)); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.8; margin-bottom: 2px; }
 

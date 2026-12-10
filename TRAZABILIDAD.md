@@ -2427,3 +2427,11 @@ misma foto agrandada y desenfocada (sin franjas vacías). Probado generando el a
   Aparece el aviso "Para mover el mapa, usá dos dedos". Con mouse no cambia nada. Aplicado a todos los mapas.
   Probado con un celular simulado: arrastrar un dedo sobre el mapa, en la versión anterior no movía la página
   (695 → 695) y con el cambio sí (653 → 503).
+
+## 2026-12-10 — Ficha pública: banda de estado sólida y con menos texto
+
+Quien escanea veía una banda de color pálido y con tres líneas de texto: se leía como un aviso más.
+Ahora la banda de arriba es roja sólida con texto blanco ("Perdida · Su familia la busca", una línea
+de aclaración) o ámbar sólida para la sospecha ("¿Se perdió? Su familia todavía no la confirmó"), en
+modo claro y oscuro, y el mensaje de la familia pasó de 15 a 18 px en negrita. El azul queda para las
+acciones. Verificado con capturas en claro y oscuro sobre `/ejemplo`; lint y pruebas unitarias en verde.

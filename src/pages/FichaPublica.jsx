@@ -316,17 +316,17 @@ export default function FichaPublica({ demo = false }) {
           <span className="punto" aria-hidden="true" />
           <div>
             <strong>
-              {ficha.estado === 'perdida' ? `Reportad${g.sufijo} como ${g.perdido}` : `Podría estar ${g.perdido}`}
+              {ficha.estado === 'perdida'
+                ? `${g.Perdido} · Su familia ${g.lo} busca`
+                : `¿Se perdió? Su familia todavía no ${g.lo} confirmó`}
             </strong>
             <p>
               {ficha.estado !== 'perdida'
-                ? `${ficha.origen === 'aviso'
-                    ? `Alguien avisó que ${g.lo} vio y su familia todavía no lo confirmó.`
-                    : 'Se detectó un escaneo lejos de su domicilio y el dueño todavía no lo confirmó.'} Si ${g.lo} ves, avisá desde acá: su familia recibe tu aviso al instante.`
+                ? `${ficha.origen === 'aviso' ? `Alguien avisó que ${g.lo} vio.` : 'Se detectó un escaneo lejos de su casa.'} Si ${g.lo} ves, avisá desde acá.`
                 : ficha.perdida_automatica
                   // PER03 b: pasó sola a perdida porque nadie respondió la alerta.
-                  ? `${ficha.origen === 'aviso' ? `Alguien avisó que ${g.lo} vio` : 'La detectamos lejos de su casa'} y su familia todavía no respondió. Si ${g.lo} ves, avisá.`
-                  : `Su familia confirmó que no está en casa. Si ${g.lo} ves, avisá.`}
+                  ? `${ficha.origen === 'aviso' ? `Alguien avisó que ${g.lo} vio` : 'La detectamos lejos de su casa'} y su familia todavía no respondió.`
+                  : 'Su familia confirmó que no está en casa.'}
             </p>
           </div>
         </div>
