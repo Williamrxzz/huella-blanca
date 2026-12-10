@@ -2462,3 +2462,21 @@ colores por tema en variables, de modo que cada regla se escribe una vez. La ban
 clase `.alerta` (ahí chocaba la especificidad con el modo oscuro). `FichaCabecera` y `DatoPlegable`
 pasaron a `src/components/ficha/`; `FichaPublica.jsx` bajó de 602 a 572 líneas e `index.css`, unas 190.
 Pruebas: lint, 49 unitarias, `ejemplo-escalado` 19/19 y `ficha-avisos` 21/21; capturas en claro y oscuro.
+
+## 2026-12-10 — Sistema visual aplicado a toda la app + optimización
+
+Las escalas de la ficha pasaron a `:root` y se aplicaron a todas las pantallas: **cinco tamaños de letra**
+(13, 15, 17, 20 y 28 px, que siguen la preferencia de tamaño de texto; antes había ~13 valores distintos) y
+**espaciados en múltiplos de 4 px** (se ajustaron ~220 valores sueltos de 3, 5, 6, 10, 14, 18, 22 y 30 px).
+Excepción: el tamaño de 10 px de una etiqueta chica. Los colores siguen sin unificarse (hay ~150 tonos);
+se hizo solo en la ficha, con variables por tema.
+Optimizaciones: el logo del inicio usa el ícono de 192 px (1,3 KB) en vez del de 512 px (13 KB); la foto de
+la ficha se pide con prioridad alta; las miniaturas del historial cargan perezosas; `preconnect` a Supabase
+para adelantar la conexión de la foto. Se corrigió además la fila "código + Buscar" del inicio (el campo y el
+botón tenían alturas distintas).
+Incidente propio: al mover el CSS de la ficha (commit bcc204e), una expresión regular se comió la última
+línea de un grupo de reglas de modo oscuro y el texto de ayuda quedó con el color rojo de los errores en toda
+la app oscura. Se detectó al revisar capturas del modo oscuro y se corrigió en este mismo commit.
+Verificación: lint, 49 unitarias, y de punta a punta `interfaz`, `ejemplo-escalado` 19/19, `ficha-avisos`
+21/21 y `encabezados` (sin violaciones de la CSP); capturas de inicio, login, panel, avisos, alta, perfil e
+historial en claro y oscuro.

@@ -49,7 +49,7 @@ function Inicio() {
         <p className="confirmacion" role="status">Tu cuenta y todos sus datos se eliminaron.</p>
       )}
       <div className="hero">
-        <img className="logo" src="/pwa-512.png" alt="Huella Blanca" />
+        <img className="logo" src="/pwa-192.png" alt="Huella Blanca" width="88" height="88" decoding="async" />
         <h1>Huella Blanca</h1>
         <p className="subtitulo subtitulo-principal">
           Ayudamos a que las mascotas perdidas vuelvan a casa.

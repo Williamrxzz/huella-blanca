@@ -4,14 +4,7 @@
    y no hace falta repetirla para modo oscuro y alto contraste. */
 
 .pagina-ficha {
-  /* Espaciado */
-  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px;
-  /* Tipografía (se multiplica por la escala de accesibilidad del usuario) */
-  --t-chico: calc(13px * var(--escala-texto));
-  --t-base: calc(15px * var(--escala-texto));
-  --t-destacado: calc(18px * var(--escala-texto));
-  --t-nombre: calc(clamp(30px, 9.5vw, 38px) * var(--escala-texto));
-  /* Color por tema */
+  /* Color por tema (espaciado y tipografía: las escalas globales de index.css) */
   --f-superficie: #eeece7;
   --f-hembra: #f9dde8;
   --f-macho: #dce8f4;
@@ -51,7 +44,7 @@ html[data-contraste="alto"] .pagina-ficha {
 }
 .banda-perdida.confirmada { background: var(--f-banda-perdida); }
 .banda-perdida.posible { background: var(--f-banda-posible); }
-.banda-perdida strong { display: block; margin: 0; font-size: calc(17px * var(--escala-texto)); }
+.banda-perdida strong { display: block; margin: 0; font-size: var(--t-medio); }
 .banda-perdida p { margin: 0; line-height: 1.4; font-size: var(--t-chico); opacity: 0.95; }
 .banda-perdida .punto { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: #fff; margin-top: 7px; }
 .banda-perdida.confirmada .punto { animation: pulso 1.6s ease-in-out infinite; }
@@ -60,13 +53,13 @@ html[data-contraste="alto"] .pagina-ficha {
 .aviso-ejemplo {
   margin: 0 0 var(--e4); padding: var(--e3) 14px; border-radius: var(--e3);
   border: 1px dashed var(--f-ejemplo-borde); background: var(--f-ejemplo-fondo); color: var(--f-ejemplo-texto);
-  font-size: calc(14px * var(--escala-texto)); line-height: 1.4;
+  font-size: var(--t-base); line-height: 1.4;
 }
 html[data-contraste="alto"] .aviso-ejemplo { border: 2px solid #000; }
 
 .mensaje-familia {
   margin: 0 0 var(--e4); padding: var(--e1) 0 var(--e1) var(--e3); border-left: 3px solid var(--estado-perdida);
-  font-size: var(--t-destacado); font-weight: 600; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere;
+  font-size: var(--t-grande); font-weight: 600; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere;
 }
 .mensaje-familia span { display: block; font-size: var(--t-chico); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--f-tenue); margin-bottom: var(--e1); }
 
@@ -78,7 +71,7 @@ html[data-contraste="alto"] .aviso-ejemplo { border: 2px solid #000; }
 .ficha-hero-datos { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e2); min-width: 0; }
 .ficha-hero-datos > * { margin: 0; }
 .ficha-hola { font-size: var(--t-base); line-height: 1; color: var(--f-tenue); }
-.ficha-hero-datos h1 { font-size: var(--t-nombre); line-height: 1; overflow-wrap: anywhere; }
+.ficha-hero-datos h1 { font-size: calc(clamp(30px, 9.5vw, 38px) * var(--escala-texto)); line-height: 1; overflow-wrap: anywhere; }
 .ficha-chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .ficha-chip { background: var(--f-superficie); border-radius: 999px; padding: 5px var(--e3); font-size: var(--t-base); font-weight: 600; line-height: 1.2; }
 .ficha-chip.chip-hembra { background: var(--f-hembra); }
@@ -102,7 +95,7 @@ html[data-contraste="alto"] .ficha-chip { border: 2px solid #000; }
 /* Acciones: una sola fila */
 .acciones-ficha { display: flex; gap: var(--e2); margin: var(--e1) 0 var(--e4); }
 .acciones-ficha .boton { margin: 0; }
-.boton.boton-contacto { width: auto; height: 52px; flex: 1 1 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: var(--e2); padding: 0 var(--e2); font-size: calc(14px * var(--escala-texto)); white-space: nowrap; }
+.boton.boton-contacto { width: auto; height: 52px; flex: 1 1 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: var(--e2); padding: 0 var(--e2); font-size: var(--t-base); white-space: nowrap; }
 .acciones-ficha .boton-vi { flex: 1.15 1 0; }
 
-.subtitulo-mapa { font-weight: 600; font-size: calc(14px * var(--escala-texto)); margin: 0 0 var(--e2); }
+.subtitulo-mapa { font-weight: 600; font-size: var(--t-base); margin: 0 0 var(--e2); }

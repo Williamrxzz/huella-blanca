@@ -11,7 +11,7 @@ export default function FichaCabecera({ ficha }) {
     <section className="ficha-hero">
       <div className={`ficha-hero-foto${ficha.foto_url ? '' : ' sin-foto'}`}>
         {ficha.foto_url
-          ? <img className="foto" src={ficha.foto_url} alt={ficha.nombre} />
+          ? <img className="foto" src={ficha.foto_url} alt={ficha.nombre} fetchPriority="high" decoding="async" />
           : <SinFoto grande />}
       </div>
       <div className="ficha-hero-datos">

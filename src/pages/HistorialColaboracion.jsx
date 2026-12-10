@@ -70,7 +70,7 @@ export default function HistorialColaboracion() {
           {reencuentros.map((r) => (
             <li key={r.id}>
               {r.mascota_foto
-                ? <img className="miniatura" src={urlMiniatura(r.mascota_foto)} onError={(e) => alFallarMiniatura(e, r.mascota_foto)} loading="lazy" decoding="async" alt={r.mascota_nombre} />
+                ? <img className="miniatura" loading="lazy" decoding="async" src={urlMiniatura(r.mascota_foto)} onError={(e) => alFallarMiniatura(e, r.mascota_foto)} loading="lazy" decoding="async" alt={r.mascota_nombre} />
                 : <SinFoto />}
               <div>
                 <span className="nombre">{r.mascota_nombre}</span>
@@ -81,7 +81,7 @@ export default function HistorialColaboracion() {
                     <strong>El dueño te dejó un agradecimiento</strong>
                     {r.mensaje_agradecimiento && <p>{r.mensaje_agradecimiento}</p>}
                     {r.foto_reencuentro_url && (
-                      <img className="foto" src={r.foto_reencuentro_url} alt="Foto del reencuentro" />
+                      <img className="foto" loading="lazy" decoding="async" src={r.foto_reencuentro_url} alt="Foto del reencuentro" />
                     )}
                   </div>
                 )}
@@ -102,7 +102,7 @@ export default function HistorialColaboracion() {
           {avistamientos.map((a) => (
             <li key={a.id}>
               {a.mascota_foto
-                ? <img className="miniatura" src={urlMiniatura(a.mascota_foto)} onError={(e) => alFallarMiniatura(e, a.mascota_foto)} loading="lazy" decoding="async" alt={a.mascota_nombre} />
+                ? <img className="miniatura" loading="lazy" decoding="async" src={urlMiniatura(a.mascota_foto)} onError={(e) => alFallarMiniatura(e, a.mascota_foto)} loading="lazy" decoding="async" alt={a.mascota_nombre} />
                 : <SinFoto />}
               <div>
                 <span className="nombre">{a.mascota_nombre}</span>
