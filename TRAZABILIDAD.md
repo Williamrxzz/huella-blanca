@@ -2528,3 +2528,13 @@ Las búsquedas ya cerradas de una mascota no se veían en ningún lado. Ahora, d
 escaneos y avisos de esa búsqueda. Lo de hoy sigue sin mezclarse con lo viejo. Verificado con una mascota con
 dos búsquedas anteriores (una con un escaneo y un aviso, otra sin nada), en claro y oscuro; lint, 53 unitarias y
 `rescatista`, `interfaz` y `bajas-logicas` de punta a punta sin fallos.
+
+## 2026-12-10 — Logo del inicio roto: íconos de 192 px y de Apple estaban dañados desde v1.1.2
+
+Al cambiar el logo del inicio al ícono de 192 px (optimización de carga), el inicio mostró un cuadrado
+blanco con una franja azul. `public/pwa-192.png` y `public/apple-touch-icon.png` eran un recorte de la
+esquina del ícono (1 KB, sin la huella) desde el commit be78fa8 (v1.1.2); nadie lo había visto porque
+ninguna pantalla los mostraba. Afectaba además al ícono de la app instalada en iPhone (apple-touch) y al
+tamaño de 192 px del manifest. Se regeneraron los dos desde `pwa-512.png` (que estaba bien) y se agregó
+`tests/unit/iconos.test.mjs`, que falla si un ícono no tiene el tamaño declarado o pesa tan poco que no
+puede traer la huella. Verificado con captura del inicio construido; 56 pruebas unitarias en verde.
