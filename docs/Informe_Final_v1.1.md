@@ -81,7 +81,7 @@ versión entregada. El detalle técnico de cada cambio, con su prueba, está en 
 | S5 (rechazar la foto ante cualquier error 4xx de la API de IA) | Un 4xx también es "se acabó el crédito" o "clave inválida". Rechazar ahí dejaría a todos sin poder cargar fotos el día que falle el servicio, y la regla del proyecto es que la app siga funcionando si la IA no responde. Se mantiene "la IA sugiere, la persona confirma" y se bloquea solo cuando el modelo contestó que no hay un animal o que la foto es inapropiada. |
 | M8 (clave de `uso_ia` hacia `perfiles`) | `sugerir-ficha` exige sesión, no perfil: un dueño recién registrado con el email sin confirmar todavía no tiene fila en `perfiles`, y su primera foto fallaría. |
 | Tope máximo de `radio_metros` (parte de M5) | El radio no tiene tope por decisión de diseño documentada; hay una prueba con 100 km. Sí se aplicó el mínimo de 100 m. |
-| Dominio propio | Se decidió no pagar servicios para este proyecto; está registrado como pendiente para un uso real. |
+| Dominio propio | Se implementará en el futuro: el dominio propio se incorporará antes de imprimir placas. |
 
 ## 4. Pendiente (honesto)
 
