@@ -25,14 +25,13 @@ export const iconoCasa = L.divIcon({
   popupAnchor: [0, -19],
 })
 
-// Marcador numerado para un aviso de quien la vio. El número sigue el orden
-// cronológico (1 = el primero, el más alto = el más reciente) y el más
-// reciente va en rojo y más grande, para seguir por dónde se fue moviendo la
-// mascota sin confundirlo con la casa (círculo azul) ni con los demás avisos.
-export function iconoAviso(numero, esElMasReciente) {
-  const lado = esElMasReciente ? 34 : 28
+// Marcador numerado de un evento de la búsqueda, en orden cronológico (1 = el primero).
+// Los colores son neutros y distintos entre sí, porque el rojo y el ámbar quedan para el
+// estado: gris = alguien escaneó la placa, azul = alguien avisó. El último va más grande.
+export function iconoEvento(numero, tipo, esElUltimo) {
+  const lado = esElUltimo ? 34 : 28
   return L.divIcon({
-    className: `icono-aviso${esElMasReciente ? ' reciente' : ''}`,
+    className: `icono-evento evento-${tipo}${esElUltimo ? ' ultimo' : ''}`,
     html: `<span>${numero}</span>`,
     iconSize: [lado, lado],
     iconAnchor: [lado / 2, lado / 2],

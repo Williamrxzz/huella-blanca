@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { textoDistancia } from '../lib/distancia'
 import { useNavigate, useParams } from 'react-router-dom'
-import { iconoAviso, iconoCasa } from '../lib/leaflet-iconos'
-import { MapContainer, TileLayer, Marker, Circle, CircleMarker, Popup, useMap } from 'react-leaflet'
+import { iconoEvento, iconoCasa } from '../lib/leaflet-iconos'
+import { MapContainer, TileLayer, Marker, Circle, Popup, useMap } from 'react-leaflet'
 import GestoMapa from '../components/GestoMapa'
 import { supabase } from '../lib/supabase'
 import { borrarFoto, fotoAJpegBase64, subirFoto, verificarFoto } from '../lib/fotos'
@@ -359,14 +360,19 @@ export default function MapaAvistamientos() {
         return t >= desde && t <= hasta
       })
     : []
-  const escaneosConUbicacion = escaneosDelCaso.filter((e) => e.lat != null && e.lng != null)
   const conUbicacion = avisos.filter((a) => a.lat != null && a.lng != null)
   const sinUbicacion = avisos.length - conUbicacion.length
-  // La consulta viene del más nuevo al más viejo; el número cuenta al revés
-  // (1 = el primer aviso) para leer el recorrido en orden. El rojo es el aviso
-  // más reciente que tiene ubicación, o sea el que se ve en el mapa.
-  const numeroDeAviso = (a) => avisos.length - avisos.indexOf(a)
-  const idMasReciente = conUbicacion[0]?.id
+  // Escaneos y avisos en una sola línea de tiempo, del primero al último, numerada.
+  // Es lo más útil durante una búsqueda: el recorrido.
+  const eventos = [
+    ...avisos.map((a) => ({ tipo: 'aviso', id: `a${a.id}`, cuando: a.creado_en, dato: a })),
+    ...escaneosDelCaso.map((e) => ({ tipo: 'escaneo', id: `e${e.id}`, cuando: e.ocurrido_en, dato: e })),
+  ]
+    .sort((x, y) => new Date(x.cuando) - new Date(y.cuando))
+    .map((ev, i) => ({ ...ev, numero: i + 1 }))
+  const conPunto = eventos.filter((ev) => ev.dato.lat != null && ev.dato.lng != null)
+  const ultimoConUbicacion = conPunto[conPunto.length - 1]?.id
+  const textoCasa = (m) => `a ${textoDistancia(m ?? 0)} de casa`
 
   return (
     <main className="pagina">
@@ -405,6 +411,16 @@ export default function MapaAvistamientos() {
           disabled={cerrando}
         >
           {cerrando ? 'Cerrando…' : `${mascota.nombre} volvió a casa`}
+        </button>
+      )}
+      {caso?.estado === 'perdida' && (
+        <button
+          className="boton terciario"
+          type="button"
+          onClick={() => { if (window.confirm(`¿Fue una falsa alarma? ${mascota.nombre} está en casa y se cierra la búsqueda.`)) descartarSospecha() }}
+          disabled={descartando}
+        >
+          {descartando ? 'Cerrando…' : 'Fue una falsa alarma'}
         </button>
       )}
 
@@ -467,8 +483,7 @@ export default function MapaAvistamientos() {
         <AjustarVista
           puntos={[
             [mascota.domicilio_lat, mascota.domicilio_lng],
-            ...conUbicacion.map((a) => [a.lat, a.lng]),
-            ...escaneosConUbicacion.map((e) => [e.lat, e.lng]),
+            ...conPunto.map((ev) => [ev.dato.lat, ev.dato.lng]),
           ]}
         />
 
@@ -483,80 +498,65 @@ export default function MapaAvistamientos() {
           <Popup>Radio de aviso: {mascota.radio_metros} m</Popup>
         </Circle>
 
-        {escaneosConUbicacion.map((e) => (
-          <CircleMarker
-            key={e.id}
-            center={[e.lat, e.lng]}
-            radius={6}
-            pathOptions={{ color: '#7a5a00', weight: 2, fillColor: '#f2b705', fillOpacity: 0.85 }}
-          >
-            <Popup>
-              <strong>Escanearon la placa</strong>
-              <br />
-              {formatearFecha(e.ocurrido_en)}
-              {e.distancia_m != null && <><br />A {Math.round(e.distancia_m)} m de casa</>}
-            </Popup>
-          </CircleMarker>
-        ))}
-
-        {conUbicacion.map((a) => (
+        {conPunto.map((ev) => (
           <Marker
-            key={a.id}
-            position={[a.lat, a.lng]}
-            icon={iconoAviso(numeroDeAviso(a), a.id === idMasReciente)}
-            title={`Aviso ${numeroDeAviso(a)}`}
+            key={ev.id}
+            position={[ev.dato.lat, ev.dato.lng]}
+            icon={iconoEvento(ev.numero, ev.tipo, ev.id === ultimoConUbicacion)}
+            title={`${ev.numero}. ${ev.tipo === 'aviso' ? 'Aviso' : 'Escanearon la placa'}`}
           >
             <Popup>
-              <strong>Aviso {numeroDeAviso(a)}{a.id === idMasReciente ? ' (el más reciente)' : ''}</strong>
-              <br />
-              <strong>{ETIQUETA_SITUACION[a.situacion] || a.situacion}</strong>
-              <br />
-              {formatearFecha(a.creado_en)}
-              {a.mensaje && <><br />{a.mensaje}</>}
-              {a.contacto && <><br />Contacto: {a.contacto}</>}
+              {ev.tipo === 'aviso' ? (
+                <>
+                  <strong>{ev.numero}. Aviso: {ETIQUETA_SITUACION[ev.dato.situacion] || ev.dato.situacion}</strong>
+                  <br />
+                  {formatearFecha(ev.dato.creado_en)}
+                  {ev.dato.mensaje && <><br />{ev.dato.mensaje}</>}
+                  {ev.dato.contacto && <><br />Contacto: {ev.dato.contacto}</>}
+                </>
+              ) : (
+                <>
+                  <strong>{ev.numero}. Escanearon la placa</strong>
+                  <br />
+                  {formatearFecha(ev.dato.ocurrido_en)}
+                  {ev.dato.distancia_m != null && <><br />{textoCasa(ev.dato.distancia_m)}</>}
+                </>
+              )}
             </Popup>
           </Marker>
         ))}
       </MapContainer>
 
-      {avisos.length > 0 && (
-        <ul className="lista-avistamientos">
-          {avisos.map((a) => (
-            <li key={a.id}>
-              <div className="fila-principal-avistamiento">
-                <span className="situacion-avistamiento">
-                  <span className={`numero-aviso${a.id === idMasReciente ? ' reciente' : ''}`}>{numeroDeAviso(a)}</span>
-                  {ETIQUETA_SITUACION[a.situacion] || a.situacion}
-                </span>
-                <span className="hora-avistamiento">{formatearFecha(a.creado_en)}</span>
-              </div>
-              {(a.mensaje || a.contacto) && (
-                <div className="detalle-avistamiento">
-                  {a.mensaje && <span>{a.mensaje}</span>}
-                  {a.contacto && <span>Contacto: {a.contacto}</span>}
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {escaneosDelCaso.length > 0 && (
+      {eventos.length > 0 && (
         <>
-          <h2>Veces que escanearon la placa</h2>
-          <p className="ayuda">
-            Los puntos amarillos del mapa. Un escaneo no es un aviso: sirve para saber
-            por dónde pasó {mascota.nombre} aunque la persona no haya avisado.
+          <h2>Qué pasó, en orden</h2>
+          <p className="leyenda-eventos">
+            <span><span className="numero-evento" />Escanearon la placa</span>
+            <span><span className="numero-evento aviso" />Avisó alguien</span>
           </p>
           <ul className="lista-avistamientos">
-            {escaneosDelCaso.map((e) => (
-              <li key={e.id}>
+            {eventos.map((ev) => (
+              <li key={ev.id}>
                 <div className="fila-principal-avistamiento">
                   <span className="situacion-avistamiento">
-                    {e.lat != null ? `A ${Math.round(e.distancia_m ?? 0)} m de casa` : 'Sin ubicación'}
+                    <span className={`numero-evento${ev.tipo === 'aviso' ? ' aviso' : ''}`}>{ev.numero}</span>
+                    {ev.tipo === 'aviso'
+                      ? `Aviso: ${ETIQUETA_SITUACION[ev.dato.situacion] || ev.dato.situacion}`
+                      : 'Escanearon la placa'}
                   </span>
-                  <span className="hora-avistamiento">{formatearFecha(e.ocurrido_en)}</span>
+                  <span className="hora-avistamiento">{formatearFecha(ev.cuando)}</span>
                 </div>
+                {ev.tipo === 'escaneo' && (
+                  <div className="detalle-avistamiento">
+                    <span>{ev.dato.lat != null ? textoCasa(ev.dato.distancia_m) : 'Sin ubicación'}</span>
+                  </div>
+                )}
+                {ev.tipo === 'aviso' && (ev.dato.mensaje || ev.dato.contacto) && (
+                  <div className="detalle-avistamiento">
+                    {ev.dato.mensaje && <span>{ev.dato.mensaje}</span>}
+                    {ev.dato.contacto && <span>Contacto: {ev.dato.contacto}</span>}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

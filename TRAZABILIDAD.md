@@ -2495,3 +2495,15 @@ El recuadro tenía además reglas de modo oscuro que nunca se aplicaban (usaban 
 real es `data-tema`). Verificado con capturas en claro y oscuro (tres mascotas: sospecha por escaneo,
 sospecha por aviso y en casa); lint, 53 unitarias y `interfaz`, `rescatista`, `bajas-logicas` y
 `notificaciones` de punta a punta sin fallos.
+
+## 2026-12-10 — Avistamientos: escaneos y avisos en una sola línea de tiempo (Recomendaciones, "Avistamientos")
+
+La pantalla separaba los avisos (círculos numerados, el último en rojo) de los escaneos (puntos amarillos
+sin número, en otra lista), y usaba los colores de estado (rojo y amarillo) para algo que no es un estado.
+Ahora hay una sola lista, "Qué pasó, en orden", y el mapa usa los mismos números: **gris = alguien
+escaneó la placa** ("a 1,6 km de casa"), **azul = alguien avisó** ("Aviso: La vieron pasar", con el
+mensaje y el contacto), con una leyenda. El último punto del mapa va más grande. Se agregó "Fue una falsa
+alarma" también para una búsqueda confirmada (pide confirmación; cierra el caso como `descartada`, sin
+sumar a "Reencuentros"). Se sigue mostrando solo lo de la búsqueda actual. Pendiente: plegar las
+"Búsquedas anteriores". Verificado con captura (dos escaneos, un aviso y una búsqueda cerrada que no se mezcla);
+lint, 53 unitarias y `rescatista`, `interfaz`, `bajas-logicas` y `encabezados` de punta a punta sin fallos.
