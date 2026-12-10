@@ -1763,3 +1763,31 @@ html[data-contraste="alto"] .inicio .hero .subtitulo { color: #000; }
 .boton-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
 .separador-o { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: #6f6e6a; font-size: calc(13px * var(--escala-texto)); }
 .separador-o::before, .separador-o::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: 0.3; }
+
+/* Ficha pública compacta: foto a un lado y nombre al otro; todo lo esencial sin bajar. */
+.ficha-hero { display: grid; grid-template-columns: 42% 1fr; gap: 14px; align-items: center; margin: 0 0 12px; }
+.ficha-hero-foto { aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #eeece7; }
+.ficha-hero-foto .foto { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; border-radius: 0; }
+.ficha-hero-foto.sin-foto { aspect-ratio: 1; }
+.ficha-hola { margin: 0; font-size: calc(15px * var(--escala-texto)); color: #5f5e5a; }
+.ficha-hero-datos h1 { margin: 0 0 6px; font-size: calc(34px * var(--escala-texto)); line-height: 1.05; overflow-wrap: anywhere; }
+.ficha-hero-datos .datos-linea { margin: 0 0 4px; font-size: calc(15px * var(--escala-texto)); }
+.ficha-color { margin: 0; font-size: calc(14px * var(--escala-texto)); color: #5f5e5a; }
+.caracter-compacto { margin: 0 0 10px; padding: 0; }
+.caracter-compacto summary { list-style: none; cursor: pointer; font-weight: 700; padding: 10px 14px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.caracter-compacto summary::-webkit-details-marker { display: none; }
+.caracter-compacto summary::after { content: "+"; font-size: 20px; font-weight: 400; }
+.caracter-compacto[open] summary::after { content: "–"; }
+.caracter-compacto p { padding: 0 14px 12px; }
+.dato-plegable { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: #eeece7; color: inherit; border: 0; border-radius: 10px; padding: 10px 14px; margin: 0 0 8px; min-height: 44px; font: inherit; font-size: calc(14px * var(--escala-texto)); line-height: 1.35; cursor: pointer; }
+.dato-plegable-texto { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.dato-plegable.abierto .dato-plegable-texto { -webkit-line-clamp: unset; display: block; }
+.dato-plegable svg { flex-shrink: 0; margin-top: 2px; transition: transform .15s; }
+.dato-plegable.abierto svg { transform: rotate(180deg); }
+.acciones-ficha { margin: 4px 0 14px; gap: 8px; }
+.acciones-ficha .boton-contacto { height: 52px; padding: 0 8px; font-size: calc(14px * var(--escala-texto)); white-space: nowrap; }
+.acciones-ficha .boton-vi { flex: 1.15 1 0; }
+html[data-tema="oscuro"] .ficha-hero-foto,
+html[data-tema="oscuro"] .dato-plegable { background: #262a30; }
+html[data-tema="oscuro"] .ficha-hola, html[data-tema="oscuro"] .ficha-color { color: #a9adb3; }
+html[data-contraste="alto"] .ficha-hola, html[data-contraste="alto"] .ficha-color { color: #000; }

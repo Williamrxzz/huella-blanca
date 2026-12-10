@@ -3,7 +3,7 @@ import IngresarCodigo from '../components/IngresarCodigo'
 import CampoContrasena from '../components/CampoContrasena'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Phone } from 'lucide-react'
+import { ChevronDown, MapPin, Phone } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { pedirUbicacion, pedirUbicacionSiYaHayPermiso } from '../lib/ubicacion'
 import Encabezado from '../components/Encabezado'
@@ -25,6 +25,17 @@ function IconoWhatsApp(props) {
 }
 
 // Los textos concuerdan con el sexo de la mascota (hallazgo 23); `g` viene de lib/genero.js.
+// Dato largo (señas, salud): una línea que se despliega al tocarla, para no ocupar lugar.
+function DatoPlegable({ titulo, texto }) {
+  const [abierto, setAbierto] = useState(false)
+  return (
+    <button type="button" className={`dato-plegable${abierto ? ' abierto' : ''}`} aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
+      <span className="dato-plegable-texto"><b>{titulo}:</b> {texto}</span>
+      <ChevronDown size={18} aria-hidden="true" />
+    </button>
+  )
+}
+
 const infoCaracter = (g, macho) => ({
   amigable: {
     etiqueta: 'Es amigable',
@@ -347,41 +358,84 @@ export default function FichaPublica({ demo = false }) {
         </blockquote>
       )}
 
-      {/* La foto ahora se desplaza con la página; sin foto, es solo una franja. */}
-      <div className={`ficha-foto-fija${ficha.foto_url ? '' : ' sin-foto'}`}>
-        {ficha.foto_url
-          ? <img className="foto" src={ficha.foto_url} alt={ficha.nombre} />
-          : <SinFoto grande />}
-      </div>
-
-      <h1>¡Hola! Soy {ficha.nombre}</h1>
-      <p className="ayuda">Llamal{ficha.sexo === 'macho' ? 'o' : 'a'} por su nombre, para que se acerque con más confianza.</p>
-
-      {/* Los datos en una sola línea y con mayúsculas parejas (informe, ficha pública). */}
-      <p className="datos-linea">
-        {[
-          ficha.especie,
-          ficha.sexo === 'macho' ? 'Macho' : ficha.sexo === 'hembra' ? 'Hembra' : null,
-          ficha.raza,
-          ficha.tamano === 'pequeno' ? 'pequeño' : ficha.tamano,
-          ficha.color,
-        ]
-          .filter(Boolean)
-          .map((d) => d.charAt(0).toUpperCase() + d.slice(1))
-          .join(' · ')}
-      </p>
-      {(ficha.senas || ficha.salud) && (
-        <ul className="datos">
-          {ficha.senas && <li><span>Señas:</span> {ficha.senas}</li>}
-          {ficha.salud && <li><span>Salud:</span> {ficha.salud}</li>}
-        </ul>
-      )}
+      {/* Lo esencial va junto y arriba, sin tener que bajar: foto, nombre, datos y botones. */}
+      <section className="ficha-hero">
+        <div className={`ficha-hero-foto${ficha.foto_url ? '' : ' sin-foto'}`}>
+          {ficha.foto_url
+            ? <img className="foto" src={ficha.foto_url} alt={ficha.nombre} />
+            : <SinFoto grande />}
+        </div>
+        <div className="ficha-hero-datos">
+          <p className="ficha-hola">¡Hola! Soy</p>
+          <h1>{ficha.nombre}</h1>
+          <p className="datos-linea">
+            {[
+              ficha.especie,
+              ficha.sexo === 'macho' ? 'Macho' : ficha.sexo === 'hembra' ? 'Hembra' : null,
+              ficha.tamano === 'pequeno' ? 'pequeño' : ficha.tamano,
+            ]
+              .filter(Boolean)
+              .map((d) => d.charAt(0).toUpperCase() + d.slice(1))
+              .join(' · ')}
+          </p>
+          {(ficha.raza || ficha.color) && (
+            <p className="ficha-color">{[ficha.raza, ficha.color].filter(Boolean).join(' · ')}</p>
+          )}
+        </div>
+      </section>
 
       {ficha.caracter && infoCaracter(g, ficha.sexo === 'macho')[ficha.caracter] && (
-        <div className="caracter">
-          <strong>{infoCaracter(g, ficha.sexo === 'macho')[ficha.caracter].etiqueta}</strong>
+        <details className="caracter caracter-compacto">
+          <summary>{infoCaracter(g, ficha.sexo === 'macho')[ficha.caracter].etiqueta}</summary>
           <p>{infoCaracter(g, ficha.sexo === 'macho')[ficha.caracter].recomendacion}</p>
-        </div>
+        </details>
+      )}
+      {ficha.senas && <DatoPlegable titulo="Señas" texto={ficha.senas} />}
+      {ficha.salud && <DatoPlegable titulo="Salud" texto={ficha.salud} />}
+
+      {(() => {
+        const botonAviso = !mostrarFormulario && !avisoEnviado && !enEspera && (
+          <button className="boton boton-contacto boton-vi" type="button" onClick={abrirFormulario}>
+            <MapPin size={20} aria-hidden="true" />
+            La vi acá
+          </button>
+        )
+        const contactoReal = !demo && perdida && (ficha.contacto_tel || ficha.contacto_whatsapp)
+        if (!botonAviso && !(demo && perdida) && !contactoReal) return null
+        return (
+          <div className="contacto-dueno acciones-ficha">
+            {demo && perdida && (
+              <>
+                <button className="boton boton-contacto" type="button" onClick={() => setNotaContactoDemo(true)}>
+                  <IconoWhatsApp />
+                  WhatsApp
+                </button>
+                <button className="boton secundario boton-contacto" type="button" onClick={() => setNotaContactoDemo(true)}>
+                  <Phone size={20} />
+                  Llamar
+                </button>
+              </>
+            )}
+            {contactoReal && ficha.contacto_whatsapp && (
+              <a className="boton boton-contacto" href={ficha.contacto_whatsapp} target="_blank" rel="noopener noreferrer">
+                <IconoWhatsApp />
+                WhatsApp
+              </a>
+            )}
+            {contactoReal && ficha.contacto_tel && (
+              <a className="boton secundario boton-contacto" href={ficha.contacto_tel}>
+                <Phone size={20} />
+                Llamar
+              </a>
+            )}
+            {botonAviso}
+          </div>
+        )
+      })()}
+      {demo && perdida && notaContactoDemo && (
+        <p className="ayuda" role="status">
+          En una ficha real, esto abre WhatsApp o una llamada con su familia, sin mostrar el número en pantalla.
+        </p>
       )}
 
       {perdida && !mostrarFormulario && ficha.ultima_lat != null && ficha.ultima_lng != null && (
@@ -391,43 +445,6 @@ export default function FichaPublica({ demo = false }) {
             <ZonaUltimaUbicacion lat={ficha.ultima_lat} lng={ficha.ultima_lng} />
           </Suspense>
         </>
-      )}
-
-      {demo && perdida && (
-        <>
-          <div className="contacto-dueno">
-            <button className="boton boton-contacto" type="button" onClick={() => setNotaContactoDemo(true)}>
-              <IconoWhatsApp />
-              WhatsApp
-            </button>
-            <button className="boton secundario boton-contacto" type="button" onClick={() => setNotaContactoDemo(true)}>
-              <Phone size={22} />
-              Llamar
-            </button>
-          </div>
-          {notaContactoDemo && (
-            <p className="ayuda" role="status">
-              En una ficha real, esto abre WhatsApp o una llamada con su familia, sin mostrar el número en pantalla.
-            </p>
-          )}
-        </>
-      )}
-
-      {!demo && perdida && (ficha.contacto_tel || ficha.contacto_whatsapp) && (
-        <div className="contacto-dueno">
-          {ficha.contacto_whatsapp && (
-            <a className="boton boton-contacto" href={ficha.contacto_whatsapp} target="_blank" rel="noopener noreferrer">
-              <IconoWhatsApp />
-              WhatsApp
-            </a>
-          )}
-          {ficha.contacto_tel && (
-            <a className="boton secundario boton-contacto" href={ficha.contacto_tel}>
-              <Phone size={22} />
-              Llamar
-            </a>
-          )}
-        </div>
       )}
 
       {enEspera && !avisoEnviado ? (
@@ -508,9 +525,7 @@ export default function FichaPublica({ demo = false }) {
             </button>
           )}
         </>
-      ) : !mostrarFormulario ? (
-        <button className="boton" onClick={abrirFormulario}>La vi acá</button>
-      ) : (
+      ) : !mostrarFormulario ? null : (
         <form className="formulario-aviso" onSubmit={enviarAviso}>
           {buscandoUbicacion ? (
             <p className="ayuda">Obteniendo tu ubicación…</p>

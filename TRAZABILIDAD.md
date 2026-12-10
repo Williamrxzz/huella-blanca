@@ -2435,3 +2435,13 @@ Ahora la banda de arriba es roja sólida con texto blanco ("Perdida · Su famili
 de aclaración) o ámbar sólida para la sospecha ("¿Se perdió? Su familia todavía no la confirmó"), en
 modo claro y oscuro, y el mensaje de la familia pasó de 15 a 18 px en negrita. El azul queda para las
 acciones. Verificado con capturas en claro y oscuro sobre `/ejemplo`; lint y pruebas unitarias en verde.
+
+## 2026-12-10 — Ficha pública compacta: todo lo esencial sin bajar
+
+La ficha obligaba a bajar para llegar a los botones: foto grande, saludo, párrafo de ayuda, datos,
+señas y cuadro de trato ocupaban cada uno una fila entera. Ahora la foto va a la izquierda y a la
+derecha "¡Hola! Soy" + el nombre grande + especie, sexo y tamaño; el trato recomendado, las señas y la
+salud son filas de una línea que se despliegan al tocarlas; y WhatsApp, Llamar y "La vi acá" (con ícono
+de ubicación) comparten una sola fila. Se quitó la frase "Llamala por su nombre…". El mapa de última
+ubicación queda debajo y se oculta al abrir el aviso, así que hay un solo mapa a la vez. Verificado con
+capturas en claro y oscuro sobre `/ejemplo`; la prueba `ejemplo-escalado` se ajustó al saludo en dos líneas.
