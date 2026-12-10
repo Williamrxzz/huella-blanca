@@ -2605,7 +2605,7 @@ La versión que debe evaluarse pasa de `v1.1.5` a **`v1.1.6`**: suma la actualiz
 escaneos sin ubicación en una línea plegada y la pasada sistemática del informe (entrada anterior). No se movió
 ningún tag. README, `docs/LEEME.md` y el informe de correcciones apuntan a `v1.1.6`.
 
-## 2026-12-11 — Documentos finales en `docs/` (sin cambios de código)
+## 2026-12-10 — Documentos finales en `docs/` (sin cambios de código)
 
 El Informe Final en PDF se agrega a `docs/` (antes solo estaba el resumen en Markdown) con la fecha de entrega
 (11/12/2026), las cifras de pruebas al día (56 unitarias, 22 de punta a punta), las capturas de la versión
