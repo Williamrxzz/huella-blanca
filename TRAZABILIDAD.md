@@ -2451,3 +2451,14 @@ capturas en claro y oscuro sobre `/ejemplo`; la prueba `ejemplo-escalado` se aju
 El bloque de texto al lado de la foto quedaba desparejo (centrado, con tres tamaños y líneas sueltas).
 Ahora todo va alineado a la izquierda, con el mismo espacio entre elementos: "¡Hola! Soy", el nombre,
 especie, sexo (rosado o celeste) y tamaño como etiquetas redondeadas, y una línea separada con raza y color.
+
+## 2026-12-10 — Ficha pública: orden del código (tokens, hoja propia, componentes)
+
+Los últimos ajustes visuales habían dejado reglas apiladas al final de `index.css`, varias de ellas
+muertas (`.ficha-foto-fija`, `.datos`, `.datos-linea`, `.alerta-mensaje`) y cada color repetido para
+modo oscuro y alto contraste. Se pasó todo lo de la ficha a `src/styles/ficha.css` (carga junto con la
+pantalla, no en la inicial), con tokens: espaciado en múltiplos de 4 px, tipografía en pocos tamaños y
+colores por tema en variables, de modo que cada regla se escribe una vez. La banda ya no reutiliza la
+clase `.alerta` (ahí chocaba la especificidad con el modo oscuro). `FichaCabecera` y `DatoPlegable`
+pasaron a `src/components/ficha/`; `FichaPublica.jsx` bajó de 602 a 572 líneas e `index.css`, unas 190.
+Pruebas: lint, 49 unitarias, `ejemplo-escalado` 19/19 y `ficha-avisos` 21/21; capturas en claro y oscuro.

@@ -62,7 +62,7 @@ try {
 
   // Texto del caso escalado
   await ir(`${B}/m/${CODIGO}`)
-  const alerta = await ev(`document.querySelector('.alerta')?.innerText`)
+  const alerta = await ev(`document.querySelector('.banda-perdida')?.innerText`)
   check('ficha del caso escalado: no dice que el dueño confirmó', /su familia todavía no respondió/.test(alerta || '') && !/confirmó/.test(alerta || ''), alerta)
   await foto('ficha-escalada.png')
 

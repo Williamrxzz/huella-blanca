@@ -63,7 +63,7 @@ try {
 
   // PER07
   await ir(`${B}/m/${CODIGO}`)
-  const bloque = await ev(`document.querySelector('.alerta-mensaje')?.innerText`)
+  const bloque = await ev(`document.querySelector('.mensaje-familia')?.innerText`)
   check('PER07: la ficha muestra el mensaje de la familia', /mensaje de su familia/i.test(bloque || '') && bloque?.includes('Responde al nombre de Toby.'), bloque)
   check('PER07: respeta el salto de línea y no interpreta HTML', bloque?.includes('Toby.\nLe tienen') && bloque?.includes('<b>no es html</b>') && !(await ev(`!!document.querySelector('.alerta-mensaje b')`)))
   await foto('ficha-mensaje.png')

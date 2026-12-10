@@ -167,33 +167,6 @@ h2 { font-size: calc(18px * var(--escala-texto)); margin: 28px 0 8px; }
   font-size: calc(14px * var(--escala-texto));
 }
 
-.pagina-ficha {
-  padding: 0;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.ficha-foto-fija {
-  flex: 0 0 auto;
-  height: 40dvh;
-  min-height: 180px;
-  padding: 20px 20px 0;
-}
-
-.ficha-foto-fija .foto {
-  width: 100%;
-  height: 100%;
-}
-
-.ficha-contenido {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 16px 20px 40px;
-}
-
 .alerta {
   display: flex;
   align-items: flex-start;
@@ -226,24 +199,6 @@ h2 { font-size: calc(18px * var(--escala-texto)); margin: 28px 0 8px; }
 
 /* PER07: el mensaje que dejó el dueño al reportar la pérdida, dentro de la
    alerta. Hereda el color de la alerta; el texto es del dueño, va tal cual. */
-.alerta .alerta-mensaje {
-  margin: 10px 0 0;
-  padding: 8px 0 0 12px;
-  border-left: 3px solid currentColor;
-  font-size: calc(15px * var(--escala-texto));
-  line-height: 1.45;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-.alerta .alerta-mensaje span {
-  display: block;
-  font-size: calc(12px * var(--escala-texto));
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  opacity: 0.8;
-  margin-bottom: 2px;
-}
 
 .alerta.posible {
   background: color-mix(in srgb, var(--estado-posible) 12%, #fff);
@@ -299,28 +254,6 @@ h2 { font-size: calc(18px * var(--escala-texto)); margin: 28px 0 8px; }
   .alerta.confirmada .punto { animation: none; }
 }
 
-.datos {
-  list-style: none;
-  padding: 0;
-  margin: 16px 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
-}
-
-.datos li {
-  background: #eeece7;
-  border-radius: 10px;
-  padding: 8px 12px;
-  line-height: 1.35;
-}
-
-.datos li span { color: #5f5e5a; }
-
-.datos li.chip-hembra { background: #f9dde8; }
-
-.datos li.chip-macho { background: #dce8f4; }
-
 .caracter {
   background: #eef3f8;
   padding: 12px 14px;
@@ -340,42 +273,6 @@ h2 { font-size: calc(18px * var(--escala-texto)); margin: 28px 0 8px; }
   line-height: 1.4;
 }
 
-.subtitulo-mapa {
-  font-weight: 600;
-  font-size: calc(14px * var(--escala-texto));
-  margin: 0 0 8px;
-}
-
-
-
-
-
-
-.contacto-dueno {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  gap: 14px;
-  margin: 16px 0;
-}
-
-.contacto-dueno .boton,
-.contacto-dueno .boton.secundario {
-  margin: 0;
-}
-
-.boton.boton-contacto {
-  width: auto;
-  height: 48px;
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 12px;
-  font-size: calc(15px * var(--escala-texto));
-}
 .mapa-aviso {
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 1000;
   background: rgba(31, 31, 31, 0.85); color: #fff; padding: 6px 12px; border-radius: 999px;
@@ -581,9 +478,6 @@ textarea.entrada { resize: vertical; font-family: inherit; }
   padding: 12px 0;
   border-bottom: 1px solid #e8e6e2;
 }
-
-
-
 
 .lista-mascotas li > div {
   display: flex;
@@ -815,8 +709,6 @@ code {
   font-size: calc(13px * var(--escala-texto));
 }
 
-
-
 /* Botones con ícono (compartir / copiar) y confirmación de copiado. */
 .boton-accion-icono {
   display: flex;
@@ -840,9 +732,6 @@ code {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-
-
-
 
 /* IA03: hoja "Compartir la búsqueda" (afiche + mensaje). */
 .superposicion:has(.hoja-compartir) { align-items: flex-end; padding: 0; }
@@ -1129,7 +1018,6 @@ html[data-tema="oscuro"] .enlace-discreto,
 html[data-tema="oscuro"] .campo-archivo,
 html[data-tema="oscuro"] .hora-avistamiento,
 html[data-tema="oscuro"] .detalle-avistamiento,
-html[data-tema="oscuro"] .datos li span { color: #a9adb3; }
 html[data-tema="oscuro"] .ayuda.error,
 html[data-tema="oscuro"] .boton-x { color: #f08a8a; }
 html[data-tema="oscuro"] .boton-x-circulo { background: rgba(240, 138, 138, 0.15); }
@@ -1145,14 +1033,10 @@ html[data-tema="oscuro"] .alerta.confirmada,
 html[data-tema="oscuro"] .estado-caso { background: #3d1a1a; border-color: #7a3333; color: #f2a8a8; }
 html[data-tema="oscuro"] .confirmacion { background: #1c3322; border-color: #2f5c3a; color: #8fd19e; }
 
-html[data-tema="oscuro"] .datos li { background: #262a30; }
-html[data-tema="oscuro"] .datos li.chip-hembra { background: #4a2636; }
-html[data-tema="oscuro"] .datos li.chip-macho { background: #1f3550; }
 /* El cartel del carácter también cambia de fondo: antes quedaba texto claro sobre fondo claro (1,56:1). */
 html[data-tema="oscuro"] .caracter { background: #1e2a38; }
 html[data-tema="oscuro"] .caracter,
 html[data-tema="oscuro"] .caracter p { color: #d3deea; }
-
 
 html[data-tema="oscuro"] .boton:disabled { background: #3a3f47; color: #a9adb3; }
 html[data-tema="oscuro"] .boton.secundario { background: #1c2d3f; color: #a9cdf0; }
@@ -1227,7 +1111,6 @@ html[data-contraste="alto"] .ayuda,
 html[data-contraste="alto"] .enlace-discreto,
 html[data-contraste="alto"] .foto.vacia,
 html[data-contraste="alto"] .miniatura.vacia,
-html[data-contraste="alto"] .datos li span,
 html[data-contraste="alto"] .caracter p,
 html[data-contraste="alto"] .campo-archivo,
 html[data-contraste="alto"] .hora-avistamiento,
@@ -1391,19 +1274,6 @@ html[data-tema="oscuro"] .enlace-leido { background: #24282e; }
 }
 .campo-con-ayuda .ayuda { margin: 0 0 0 4px; }
 
-/* /ejemplo: aclara que la ficha es de muestra y que no se envía nada. */
-.aviso-ejemplo {
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px dashed #8aa9c8;
-  background: #eef4fa;
-  color: #234a70;
-  font-size: calc(14px * var(--escala-texto));
-  line-height: 1.4;
-}
-html[data-tema="oscuro"] .aviso-ejemplo { background: #1b2733; border-color: #3d5a78; color: #b9d3ec; }
-html[data-contraste="alto"] .aviso-ejemplo { background: #fff; color: #000; border: 2px solid #000; }
 
 /* PER08: elegir a quién agradecer al cerrar el caso. Una tarjeta por persona;
    la elegida se marca con el borde. Mínimo táctil de 44 px. */
@@ -1673,22 +1543,7 @@ html[data-contraste="alto"] .etiqueta-campo { color: #000; }
 html[data-tema="oscuro"] .pasos-alta li span { background: #3a4048; color: #fff; }
 html[data-tema="oscuro"] .pasos-alta li.actual { color: #fff; border-bottom-color: #7fb0e0; }
 
-/* La alerta de pérdida va arriba de todo, antes que la foto: es lo primero que tiene que leer
-   quien escanea (hallazgo de usabilidad). El mensaje del dueño queda en el contenido. */
-.banda-perdida { flex: 0 0 auto; margin: 0; border-radius: 0; border-width: 0 0 1px; padding: 10px 64px 10px 16px; } /* 64 px a la derecha: ahí queda el botón AA */
-.banda-perdida strong { margin-bottom: 0; font-size: calc(17px * var(--escala-texto)); }
-.banda-perdida p { font-size: calc(13px * var(--escala-texto)); opacity: 0.95; }
 /* Banda de estado sólida (rojo = perdida, ámbar = sospecha), con texto blanco: se lee de lejos. */
-.banda-perdida.confirmada { background: var(--estado-perdida); border-color: var(--estado-perdida); color: #fff; }
-.banda-perdida.posible { background: color-mix(in srgb, var(--estado-posible) 78%, #000); border-color: transparent; color: #fff; }
-.banda-perdida .punto, .banda-perdida.confirmada .punto { background: #fff; margin-top: 7px; }
-html[data-tema="oscuro"] .banda-perdida.confirmada { background: #a8231b; border-color: #a8231b; color: #fff; }
-html[data-tema="oscuro"] .banda-perdida.posible { background: #7a5214; border-color: transparent; color: #fff; }
-.mensaje-familia {
-  margin: 0 0 14px; padding: 8px 0 0 12px; border-left: 3px solid #c23a3a;
-  font-size: calc(18px * var(--escala-texto)); font-weight: 600; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere;
-}
-.mensaje-familia span { display: block; font-size: calc(12px * var(--escala-texto)); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.8; margin-bottom: 2px; }
 
 /* Un color por estado, siempre el mismo (hallazgo de diseño):
    rojo = perdida, ámbar = sospecha, azul = de paseo, verde = en casa. */
@@ -1709,12 +1564,7 @@ html[data-tema="oscuro"] .estado-paseo { background: #1c2c3d; border-color: #355
 html[data-contraste="alto"] .estado-caso.posible,
 html[data-contraste="alto"] .estado-caso.en-casa { background: #fff; border: 2px solid #000; color: #000; }
 
-/* Datos de la ficha en una línea */
-.datos-linea { font-size: calc(15px * var(--escala-texto)); font-weight: 600; margin: 4px 0 12px; line-height: 1.4; }
 
-/* La foto va dentro del contenido que se desplaza; sin foto, una franja baja. */
-.ficha-contenido .ficha-foto-fija { padding: 0; height: 34dvh; min-height: 160px; margin: 0 0 14px; }
-.ficha-contenido .ficha-foto-fija.sin-foto { height: 84px; min-height: 0; }
 
 /* Inicio: un camino para cada persona */
 .camino { text-align: left; border: 1px solid #e3e2df; border-radius: 16px; padding: 14px 16px; margin: 12px 0; background: #fff; display: flex; flex-direction: column; gap: 8px; }
@@ -1763,47 +1613,3 @@ html[data-contraste="alto"] .inicio .hero .subtitulo { color: #000; }
 .boton-google { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
 .separador-o { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: #6f6e6a; font-size: calc(13px * var(--escala-texto)); }
 .separador-o::before, .separador-o::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: 0.3; }
-
-/* Ficha pública compacta: foto a un lado y nombre al otro; todo lo esencial sin bajar. */
-.ficha-hero { display: grid; grid-template-columns: 42% 1fr; gap: 14px; align-items: center; margin: 0 0 12px; }
-.ficha-hero-foto { aspect-ratio: 3 / 4; border-radius: 16px; overflow: hidden; background: #eeece7; }
-.ficha-hero-foto .foto { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; border-radius: 0; }
-.ficha-hero-foto.sin-foto { aspect-ratio: 1; }
-.ficha-hola { margin: 0; font-size: calc(15px * var(--escala-texto)); color: #5f5e5a; }
-.ficha-hero-datos h1 { margin: 0 0 6px; font-size: calc(34px * var(--escala-texto)); line-height: 1.05; overflow-wrap: anywhere; }
-.ficha-hero-datos .datos-linea { margin: 0 0 4px; font-size: calc(15px * var(--escala-texto)); }
-.ficha-color { margin: 0; font-size: calc(14px * var(--escala-texto)); color: #5f5e5a; }
-.caracter-compacto { margin: 0 0 10px; padding: 0; }
-.caracter-compacto summary { list-style: none; cursor: pointer; font-weight: 700; padding: 10px 14px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.caracter-compacto summary::-webkit-details-marker { display: none; }
-.caracter-compacto summary::after { content: "+"; font-size: 20px; font-weight: 400; }
-.caracter-compacto[open] summary::after { content: "–"; }
-.caracter-compacto p { padding: 0 14px 12px; }
-.dato-plegable { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: #eeece7; color: inherit; border: 0; border-radius: 10px; padding: 10px 14px; margin: 0 0 8px; min-height: 44px; font: inherit; font-size: calc(14px * var(--escala-texto)); line-height: 1.35; cursor: pointer; }
-.dato-plegable-texto { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-.dato-plegable.abierto .dato-plegable-texto { -webkit-line-clamp: unset; display: block; }
-.dato-plegable svg { flex-shrink: 0; margin-top: 2px; transition: transform .15s; }
-.dato-plegable.abierto svg { transform: rotate(180deg); }
-.acciones-ficha { margin: 4px 0 14px; gap: 8px; }
-.acciones-ficha .boton-contacto { height: 52px; padding: 0 8px; font-size: calc(14px * var(--escala-texto)); white-space: nowrap; }
-.acciones-ficha .boton-vi { flex: 1.15 1 0; }
-html[data-tema="oscuro"] .ficha-hero-foto,
-html[data-tema="oscuro"] .dato-plegable { background: #262a30; }
-html[data-tema="oscuro"] .ficha-hola, html[data-tema="oscuro"] .ficha-color { color: #a9adb3; }
-html[data-contraste="alto"] .ficha-hola, html[data-contraste="alto"] .ficha-color { color: #000; }
-
-/* Texto de la ficha ordenado: todo alineado a la izquierda, mismo ritmo vertical. */
-.ficha-hero-datos { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
-.ficha-hero-datos > * { margin: 0; }
-.ficha-hola { font-size: calc(15px * var(--escala-texto)); line-height: 1; }
-.ficha-hero-datos h1 { font-size: calc(36px * var(--escala-texto)); line-height: 1; margin-top: -2px; }
-.ficha-chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.ficha-chip { background: #eeece7; border-radius: 999px; padding: 5px 12px; font-size: calc(14px * var(--escala-texto)); font-weight: 600; line-height: 1.2; }
-.ficha-chip.chip-hembra { background: #f9dde8; }
-.ficha-chip.chip-macho { background: #dce8f4; }
-.ficha-color { line-height: 1.35; padding-top: 2px; border-top: 1px solid #e3e2df; padding-top: 8px; width: 100%; }
-html[data-tema="oscuro"] .ficha-chip { background: #262a30; }
-html[data-tema="oscuro"] .ficha-chip.chip-hembra { background: #4a2636; }
-html[data-tema="oscuro"] .ficha-chip.chip-macho { background: #1f3550; }
-html[data-tema="oscuro"] .ficha-color { border-top-color: #33373d; }
-html[data-contraste="alto"] .ficha-chip { background: #fff; border: 2px solid #000; }

@@ -1,0 +1,108 @@
+/* Ficha pública (lo que ve quien escanea la placa).
+   Una sola hoja, con tokens: espaciado en múltiplos de 4 px, cuatro tamaños de
+   letra y los colores por tema en variables, así cada regla se escribe una vez
+   y no hace falta repetirla para modo oscuro y alto contraste. */
+
+.pagina-ficha {
+  /* Espaciado */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px;
+  /* Tipografía (se multiplica por la escala de accesibilidad del usuario) */
+  --t-chico: calc(13px * var(--escala-texto));
+  --t-base: calc(15px * var(--escala-texto));
+  --t-destacado: calc(18px * var(--escala-texto));
+  --t-nombre: calc(clamp(30px, 9.5vw, 38px) * var(--escala-texto));
+  /* Color por tema */
+  --f-superficie: #eeece7;
+  --f-hembra: #f9dde8;
+  --f-macho: #dce8f4;
+  --f-tenue: #5f5e5a;
+  --f-linea: #e3e2df;
+  --f-trato: #eef3f8;
+  --f-ejemplo-fondo: #eef4fa; --f-ejemplo-borde: #8aa9c8; --f-ejemplo-texto: #234a70;
+  --f-banda-perdida: var(--estado-perdida);
+  --f-banda-posible: color-mix(in srgb, var(--estado-posible) 78%, #000);
+
+  padding: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html[data-tema="oscuro"] .pagina-ficha {
+  --f-superficie: #262a30; --f-hembra: #4a2636; --f-macho: #1f3550;
+  --f-tenue: #a9adb3; --f-linea: #33373d; --f-trato: #1e2a38;
+  --f-ejemplo-fondo: #1b2733; --f-ejemplo-borde: #3d5a78; --f-ejemplo-texto: #b9d3ec;
+  --f-banda-perdida: #a8231b; --f-banda-posible: #7a5214;
+}
+html[data-contraste="alto"] .pagina-ficha {
+  --f-superficie: #fff; --f-hembra: #fff; --f-macho: #fff;
+  --f-tenue: #000; --f-linea: #000; --f-trato: #fff;
+  --f-ejemplo-fondo: #fff; --f-ejemplo-borde: #000; --f-ejemplo-texto: #000;
+}
+
+/* Cuerpo que se desplaza bajo la banda */
+.ficha-contenido { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: var(--e4) 20px 40px; }
+
+/* Banda de estado: rojo = perdida, ámbar = sospecha. Texto blanco, a todo el ancho. */
+.banda-perdida {
+  flex: 0 0 auto; display: flex; align-items: flex-start; gap: var(--e3);
+  padding: 10px 64px 10px var(--e4); /* a la derecha queda el botón AA */
+  color: #fff;
+}
+.banda-perdida.confirmada { background: var(--f-banda-perdida); }
+.banda-perdida.posible { background: var(--f-banda-posible); }
+.banda-perdida strong { display: block; margin: 0; font-size: calc(17px * var(--escala-texto)); }
+.banda-perdida p { margin: 0; line-height: 1.4; font-size: var(--t-chico); opacity: 0.95; }
+.banda-perdida .punto { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: #fff; margin-top: 7px; }
+.banda-perdida.confirmada .punto { animation: pulso 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .banda-perdida.confirmada .punto { animation: none; } }
+
+.aviso-ejemplo {
+  margin: 0 0 var(--e4); padding: var(--e3) 14px; border-radius: var(--e3);
+  border: 1px dashed var(--f-ejemplo-borde); background: var(--f-ejemplo-fondo); color: var(--f-ejemplo-texto);
+  font-size: calc(14px * var(--escala-texto)); line-height: 1.4;
+}
+html[data-contraste="alto"] .aviso-ejemplo { border: 2px solid #000; }
+
+.mensaje-familia {
+  margin: 0 0 var(--e4); padding: var(--e1) 0 var(--e1) var(--e3); border-left: 3px solid var(--estado-perdida);
+  font-size: var(--t-destacado); font-weight: 600; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere;
+}
+.mensaje-familia span { display: block; font-size: var(--t-chico); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--f-tenue); margin-bottom: var(--e1); }
+
+/* Cabecera: foto y nombre lado a lado */
+.ficha-hero { display: grid; grid-template-columns: 42% 1fr; gap: var(--e4); align-items: start; margin-bottom: var(--e3); }
+.ficha-hero-foto { aspect-ratio: 3 / 4; border-radius: var(--e4); overflow: hidden; background: var(--f-superficie); }
+.ficha-hero-foto.sin-foto { aspect-ratio: 1; }
+.ficha-hero-foto .foto { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; border-radius: 0; }
+.ficha-hero-datos { display: flex; flex-direction: column; align-items: flex-start; gap: var(--e2); min-width: 0; }
+.ficha-hero-datos > * { margin: 0; }
+.ficha-hola { font-size: var(--t-base); line-height: 1; color: var(--f-tenue); }
+.ficha-hero-datos h1 { font-size: var(--t-nombre); line-height: 1; overflow-wrap: anywhere; }
+.ficha-chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ficha-chip { background: var(--f-superficie); border-radius: 999px; padding: 5px var(--e3); font-size: var(--t-base); font-weight: 600; line-height: 1.2; }
+.ficha-chip.chip-hembra { background: var(--f-hembra); }
+.ficha-chip.chip-macho { background: var(--f-macho); }
+html[data-contraste="alto"] .ficha-chip { border: 2px solid #000; }
+.ficha-color { width: 100%; padding-top: var(--e2); border-top: 1px solid var(--f-linea); font-size: var(--t-base); line-height: 1.35; color: var(--f-tenue); }
+
+/* Filas plegables: trato recomendado, señas y salud */
+.caracter-compacto { margin: 0 0 var(--e2); padding: 0; background: var(--f-trato); }
+.caracter-compacto summary { list-style: none; cursor: pointer; font-weight: 700; padding: 10px 14px; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: var(--e2); }
+.caracter-compacto summary::-webkit-details-marker { display: none; }
+.caracter-compacto summary::after { content: "+"; font-size: 20px; font-weight: 400; }
+.caracter-compacto[open] summary::after { content: "–"; }
+.caracter-compacto p { padding: 0 14px var(--e3); }
+.dato-plegable { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e2); width: 100%; min-height: 44px; margin: 0 0 var(--e2); padding: 10px 14px; text-align: left; background: var(--f-superficie); color: inherit; border: 0; border-radius: 10px; font: inherit; font-size: var(--t-base); line-height: 1.35; cursor: pointer; }
+.dato-plegable-texto { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.dato-plegable.abierto .dato-plegable-texto { -webkit-line-clamp: unset; display: block; }
+.dato-plegable svg { flex-shrink: 0; margin-top: 2px; transition: transform .15s; }
+.dato-plegable.abierto svg { transform: rotate(180deg); }
+
+/* Acciones: una sola fila */
+.acciones-ficha { display: flex; gap: var(--e2); margin: var(--e1) 0 var(--e4); }
+.acciones-ficha .boton { margin: 0; }
+.boton.boton-contacto { width: auto; height: 52px; flex: 1 1 0; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: var(--e2); padding: 0 var(--e2); font-size: calc(14px * var(--escala-texto)); white-space: nowrap; }
+.acciones-ficha .boton-vi { flex: 1.15 1 0; }
+
+.subtitulo-mapa { font-weight: 600; font-size: calc(14px * var(--escala-texto)); margin: 0 0 var(--e2); }

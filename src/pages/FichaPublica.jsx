@@ -3,7 +3,7 @@ import IngresarCodigo from '../components/IngresarCodigo'
 import CampoContrasena from '../components/CampoContrasena'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ChevronDown, MapPin, Phone } from 'lucide-react'
+import { MapPin, Phone } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { pedirUbicacion, pedirUbicacionSiYaHayPermiso } from '../lib/ubicacion'
 import Encabezado from '../components/Encabezado'
@@ -13,7 +13,9 @@ import Cargando from '../components/Cargando'
 import ErrorDeConexion from '../components/ErrorDeConexion'
 import { esErrorDeRed, mensajeDeError } from '../lib/errores'
 import { guardarEnEspera, leerEnEspera, borrarEnEspera } from '../lib/avisoEnEspera'
-import SinFoto from '../components/SinFoto'
+import '../styles/ficha.css'
+import FichaCabecera from '../components/ficha/FichaCabecera'
+import DatoPlegable from '../components/ficha/DatoPlegable'
 
 function IconoWhatsApp(props) {
   return (
@@ -25,17 +27,6 @@ function IconoWhatsApp(props) {
 }
 
 // Los textos concuerdan con el sexo de la mascota (hallazgo 23); `g` viene de lib/genero.js.
-// Dato largo (señas, salud): una línea que se despliega al tocarla, para no ocupar lugar.
-function DatoPlegable({ titulo, texto }) {
-  const [abierto, setAbierto] = useState(false)
-  return (
-    <button type="button" className={`dato-plegable${abierto ? ' abierto' : ''}`} aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
-      <span className="dato-plegable-texto"><b>{titulo}:</b> {texto}</span>
-      <ChevronDown size={18} aria-hidden="true" />
-    </button>
-  )
-}
-
 const infoCaracter = (g, macho) => ({
   amigable: {
     etiqueta: 'Es amigable',
@@ -323,7 +314,7 @@ export default function FichaPublica({ demo = false }) {
   return (
     <main className="pagina pagina-ficha">
       {perdida && (
-        <div className={`alerta banda-perdida ${ficha.estado === 'perdida' ? 'confirmada' : 'posible'}`}>
+        <div className={`banda-perdida ${ficha.estado === 'perdida' ? 'confirmada' : 'posible'}`}>
           <span className="punto" aria-hidden="true" />
           <div>
             <strong>
@@ -352,36 +343,14 @@ export default function FichaPublica({ demo = false }) {
         </p>
       )}
       {perdida && ficha.mensaje_perdida && (
-        <blockquote className="mensaje-familia alerta-mensaje">
+        <blockquote className="mensaje-familia">
           <span>Mensaje de su familia</span>
           {ficha.mensaje_perdida}
         </blockquote>
       )}
 
       {/* Lo esencial va junto y arriba, sin tener que bajar: foto, nombre, datos y botones. */}
-      <section className="ficha-hero">
-        <div className={`ficha-hero-foto${ficha.foto_url ? '' : ' sin-foto'}`}>
-          {ficha.foto_url
-            ? <img className="foto" src={ficha.foto_url} alt={ficha.nombre} />
-            : <SinFoto grande />}
-        </div>
-        <div className="ficha-hero-datos">
-          <p className="ficha-hola">¡Hola! Soy</p>
-          <h1>{ficha.nombre}</h1>
-          <ul className="ficha-chips">
-            {[
-              [ficha.especie, ''],
-              [ficha.sexo === 'macho' ? 'Macho' : ficha.sexo === 'hembra' ? 'Hembra' : null, ficha.sexo === 'macho' ? ' chip-macho' : ' chip-hembra'],
-              [ficha.tamano === 'pequeno' ? 'pequeño' : ficha.tamano, ''],
-            ]
-              .filter(([t]) => t)
-              .map(([t, extra]) => <li key={t} className={`ficha-chip${extra}`}>{t.charAt(0).toUpperCase() + t.slice(1)}</li>)}
-          </ul>
-          {(ficha.raza || ficha.color) && (
-            <p className="ficha-color">{[ficha.raza, ficha.color].filter(Boolean).join(' · ')}</p>
-          )}
-        </div>
-      </section>
+      <FichaCabecera ficha={ficha} />
 
       {ficha.caracter && infoCaracter(g, ficha.sexo === 'macho')[ficha.caracter] && (
         <details className="caracter caracter-compacto">
