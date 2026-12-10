@@ -13,6 +13,17 @@ export function registrarServiceWorkerSiCorresponde(ruta) {
   if (registrado || RUTAS_SIN_SERVICE_WORKER.test(ruta) || !('serviceWorker' in navigator)) return
   registrado = true
   import('virtual:pwa-register')
-    .then(({ registerSW }) => registerSW({ immediate: true }))
+    .then(({ registerSW }) => registerSW({
+      immediate: true,
+      // Una app instalada puede quedar abierta en segundo plano días enteros y seguir mostrando la
+      // versión vieja. Cada vez que vuelve al frente se busca una versión nueva; si la hay, se
+      // descarga y la app se recarga sola (registerType: 'autoUpdate').
+      onRegisteredSW(_url, registro) {
+        if (!registro) return
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') registro.update().catch(() => {})
+        })
+      },
+    }))
     .catch(() => { registrado = false })
 }

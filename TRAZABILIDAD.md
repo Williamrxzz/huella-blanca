@@ -2546,3 +2546,13 @@ registro), el sistema visual aplicado a toda la app y la reparación de los íco
 versión que debe evaluarse pasa de `v1.1.4` a **`v1.1.5`**. No se movió ningún tag anterior. README, el
 informe de correcciones y el PDF del informe final (sección 5) se actualizaron a esta versión. Estado de
 CI al cierre: lint y 56 pruebas unitarias en verde.
+
+## 2026-12-10 — La app instalada no se enteraba de las versiones nuevas
+
+La dueña del proyecto abrió Avistamientos de Blanca y vio la pantalla anterior (puntos amarillos, "Veces que
+escanearon", sin numerar) aunque producción ya servía la nueva (verificado en el JS publicado: trae "Qué pasó,
+en orden" y no trae "Veces que escanearon"). Causa: la PWA guarda una copia de la app y solo busca una versión
+nueva al cargarse; una app abierta en segundo plano, o abierta una sola vez tras el despliegue, muestra la
+copia vieja. Se agregó que, cada vez que la app vuelve al frente, se busque una versión nueva y se recargue sola
+(`src/lib/serviceWorker.js`). Para quien ya tiene la copia vieja: cerrar la app del todo y abrirla dos veces, o
+abrirla en una pestaña privada. Lint, 56 unitarias y `encabezados` de punta a punta en verde.
