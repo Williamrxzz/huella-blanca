@@ -37,7 +37,15 @@ body { margin: 0; }
 }
 
 .encabezado-logo-enlace { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
-.encabezado-nombre { font-weight: 700; font-size: 1rem; }
+.encabezado-nombre { font-weight: 700; font-size: 1rem; white-space: nowrap; }
+/* "Escanear otra": la salida de la ficha en la app instalada, que no tiene barra del navegador (informe, Ficha pública). */
+.encabezado-escanear {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  min-height: 44px; padding: 0 4px; font-weight: 700; font-size: var(--t-base);
+  color: var(--color-accion); text-decoration: none;
+}
+html[data-tema="oscuro"] .encabezado-escanear { color: #8fb4dc; }
+html[data-contraste="alto"] .encabezado-escanear { color: #0b3d91; text-decoration: underline; }
 
 /* Botón de volver: círculo tonal de 40 px, a la izquierda del logo. */
 .encabezado-volver {
@@ -46,6 +54,7 @@ body { margin: 0; }
   justify-content: center;
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #eceae6;
   color: #1f1f1f;
@@ -1612,9 +1621,9 @@ select.entrada {
 .accesibilidad-boton { width: 40px; height: 40px; top: 18px; right: 16px; }
 
 /* Las huellas decorativas del inicio no pasan por detrás del texto: el texto va sobre un fondo casi sólido. */
-.inicio .hero, .inicio .enlace-discreto { background: rgba(250, 249, 247, 0.92); border-radius: 14px; }
+.inicio .hero, .inicio .pie-inicio { background: rgba(250, 249, 247, 0.92); border-radius: 14px; }
 .inicio .hero { padding: 16px 12px; }
-html[data-tema="oscuro"] .inicio .hero, html[data-tema="oscuro"] .inicio .enlace-discreto { background: transparent; }
+html[data-tema="oscuro"] .inicio .hero, html[data-tema="oscuro"] .inicio .pie-inicio { background: transparent; }
 /* Encabezado del inicio en modo claro: una banda azul de la marca con el texto en blanco (llama la atención
    y se lee bien: blanco sobre #2E5C8A da ~6,6 a 1). Es un fondo sólido, así que las huellas no pasan por detrás
    del texto. En modo oscuro conserva su degradado; con alto contraste, negro sobre blanco. */
@@ -1669,3 +1678,34 @@ html[data-contraste="alto"] .busqueda-anterior { background: #fff; border: 2px s
 html[data-tema="oscuro"] .escaneos-sin-ubicacion { border-color: #3b4048; }
 html[data-tema="oscuro"] .escaneos-sin-ubicacion small { color: #a9adb3; }
 html[data-contraste="alto"] .escaneos-sin-ubicacion { border: 2px solid #000; }
+
+/* Inicio según la maqueta del informe: el botón principal con ícono, "Crear cuenta" como texto de acción y un pie de una línea. */
+.boton-con-icono { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.enlace-accion {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 44px; font-weight: 700; color: var(--color-accion); text-decoration: none;
+}
+.pie-inicio { margin: 16px 0 0; padding: 8px 4px; font-size: var(--t-chico); color: #6f6e6a; text-align: center; }
+.pie-inicio a { display: inline-block; min-height: 24px; padding: 10px 2px; color: inherit; text-decoration: none; }
+html[data-tema="oscuro"] .enlace-accion { color: #8fb4dc; }
+html[data-tema="oscuro"] .pie-inicio { color: #a9adb3; }
+html[data-contraste="alto"] .enlace-accion { color: #0b3d91; text-decoration: underline; }
+html[data-contraste="alto"] .pie-inicio { color: #000; }
+html[data-contraste="alto"] .pie-inicio a { text-decoration: underline; }
+
+/* Avistamientos según la maqueta: el estado en una etiqueta y las acciones del caso al pie, lado a lado. */
+.acciones-pie-caso { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 20px 0 8px; }
+.acciones-pie-caso .boton { margin: 0; }
+.acciones-pie-caso .ancho-total { grid-column: 1 / -1; }
+.leyenda-radio { margin: 8px 0 0; font-size: var(--t-chico); }
+h1 + .estado-caso { margin: 0 0 12px; }
+
+/* Los enlaces dentro de un texto usan el azul de acción de la app, no el azul por defecto del navegador. */
+.ayuda a, .pagina p > a { color: var(--color-accion); }
+html[data-tema="oscuro"] .ayuda a, html[data-tema="oscuro"] .pagina p > a { color: #8fb4dc; }
+html[data-contraste="alto"] .ayuda a, html[data-contraste="alto"] .pagina p > a { color: #0b3d91; }
+.pagina .pie-inicio > a, html[data-tema="oscuro"] .pagina .pie-inicio > a, html[data-contraste="alto"] .pagina .pie-inicio > a { color: inherit; }
+
+/* Perfil: "Eliminar mi cuenta" es texto rojo a lo ancho (lo destructivo no compite con la acción principal). */
+.zona-eliminar > .boton-accion.peligro { display: flex; width: 100%; min-height: 44px; }
+#telefono-estado { margin-bottom: 12px; }

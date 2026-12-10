@@ -77,7 +77,7 @@ try {
   await ir(`/mascotas/${M}/mapa`)
   check('mapa sin avisos: estado vacío que dice qué va a pasar', /Todavía nadie avisó que vio a Sinfotito/.test(await ev("document.querySelector('.estado-vacio')?.innerText || ''")))
   await ir('/m/' + codigo)
-  check('ficha sin foto: huella y "Sin foto"', await ev("!!document.querySelector('.foto.vacia svg')") && /Sin foto/.test(await texto()))
+  check('ficha sin foto: huella y "Sin foto"', await ev("!!document.querySelector('.foto.vacia svg')") && await ev("document.querySelector('.foto.vacia')?.getAttribute('aria-label') === 'Sin foto'"))
 } catch (e) {
   check('la prueba terminó sin excepciones', false, e.message)
 } finally {

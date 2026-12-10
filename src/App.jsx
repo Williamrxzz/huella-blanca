@@ -4,6 +4,7 @@ import IngresarCodigo from './components/IngresarCodigo'
 import BotonAccesibilidad from './components/BotonAccesibilidad'
 import LimiteDeErrores from './components/LimiteDeErrores'
 import NoEncontrada from './pages/NoEncontrada'
+import { ScanLine } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import { registrarServiceWorkerSiCorresponde } from './lib/serviceWorker'
 
@@ -64,19 +65,20 @@ function Inicio() {
       <section className="camino" aria-labelledby="camino-encontre">
         <h2 id="camino-encontre">Encontré una mascota</h2>
         <p className="ayuda">Escaneá el código QR de su placa y avisá a su familia. No hace falta registrarse.</p>
-        <Link className="boton" to="/escanear">Escanear la placa</Link>
+        <Link className="boton boton-con-icono" to="/escanear"><ScanLine size={20} aria-hidden="true" /> Escanear la placa</Link>
         <IngresarCodigo />
       </section>
 
       <section className="camino" aria-labelledby="camino-tengo">
         <h2 id="camino-tengo">Tengo una mascota</h2>
         <p className="ayuda">Cargá su ficha y recibí un aviso apenas alguien la encuentre.</p>
-        <Link className="boton secundario" to="/login">Iniciar sesión</Link>
-        <Link className="enlace-discreto" to="/registro">Crear una cuenta</Link>
+        <Link className="boton secundario" to="/login">Ingresar</Link>
+        <Link className="enlace-accion" to="/registro">Crear cuenta</Link>
       </section>
 
-      <Link className="enlace-discreto" to="/ejemplo">Ver un ejemplo de ficha</Link>
-      <Link className="enlace-discreto" to="/privacidad">Política de privacidad</Link>
+      <p className="pie-inicio">
+        <Link to="/ejemplo">Ver una ficha de ejemplo</Link> · <Link to="/privacidad">Privacidad</Link>
+      </p>
     </main>
   )
 }

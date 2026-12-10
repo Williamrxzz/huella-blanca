@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { textoDistancia } from '../lib/distancia'
+import { textoDistancia, textoCuando } from '../lib/distancia'
+import { genero } from '../lib/genero'
 import { useNavigate, useParams } from 'react-router-dom'
 import { iconoEvento, iconoCasa } from '../lib/leaflet-iconos'
 import { MapContainer, TileLayer, Marker, Circle, Popup, useMap } from 'react-leaflet'
@@ -8,7 +9,7 @@ import { supabase } from '../lib/supabase'
 import { borrarFoto, fotoAJpegBase64, subirFoto, verificarFoto } from '../lib/fotos'
 import Encabezado from '../components/Encabezado'
 import CompartirBusqueda from '../components/CompartirBusqueda'
-import { MapPin, Megaphone } from 'lucide-react'
+import { MapPin, Megaphone, TriangleAlert } from 'lucide-react'
 import Cargando from '../components/Cargando'
 import EstadoVacio from '../components/EstadoVacio'
 import SelectorFoto from '../components/SelectorFoto'
@@ -215,7 +216,7 @@ function ListaEventos({ eventos }) {
                 ? `Aviso: ${ETIQUETA_SITUACION[ev.dato.situacion] || ev.dato.situacion}`
                 : 'Escanearon la placa'}
             </span>
-            <span className="hora-avistamiento">{formatearFecha(ev.cuando)}</span>
+            <span className="hora-avistamiento">{textoCuando(ev.cuando)}</span>
           </div>
           {ev.tipo === 'escaneo' && (
             <div className="detalle-avistamiento">
@@ -242,12 +243,12 @@ function EscaneosSinUbicacion({ escaneos }) {
       <summary>
         <span>
           <strong>{escaneos.length} {escaneos.length === 1 ? 'escaneo' : 'escaneos'} sin ubicación</strong>
-          <small>El último: {formatearFecha(ultimo.ocurrido_en)}. No sabemos dónde fue, porque la persona no dio permiso de ubicación.</small>
+          <small>El último: {textoCuando(ultimo.ocurrido_en)}. No sabemos dónde fue, porque la persona no dio permiso de ubicación.</small>
         </span>
       </summary>
       <ul className="lista-avistamientos">
         {[...escaneos].sort((x, y) => new Date(y.ocurrido_en) - new Date(x.ocurrido_en)).map((e) => (
-          <li key={e.id}><div className="fila-principal-avistamiento"><span className="situacion-avistamiento">Escanearon la placa</span><span className="hora-avistamiento">{formatearFecha(e.ocurrido_en)}</span></div></li>
+          <li key={e.id}><div className="fila-principal-avistamiento"><span className="situacion-avistamiento">Escanearon la placa</span><span className="hora-avistamiento">{textoCuando(e.ocurrido_en)}</span></div></li>
         ))}
       </ul>
     </details>
@@ -421,8 +422,6 @@ export default function MapaAvistamientos() {
   // Solo lo de la búsqueda que se está mirando (la actual, o la última si ya cerró):
   // los avisos de un caso viejo no se mezclan con los de hoy (D6, hallazgo 36).
   const avisos = casoVisto ? avistamientos.filter((a) => a.caso_id === casoVisto.id) : []
-  const conUbicacion = avisos.filter((a) => a.lat != null && a.lng != null)
-  const sinUbicacion = avisos.length - conUbicacion.length
   // Escaneos y avisos de una búsqueda en una sola línea de tiempo, del primero al último,
   // numerada. Es lo más útil durante una búsqueda: el recorrido.
   const construirEventos = (c) => {
@@ -454,51 +453,13 @@ export default function MapaAvistamientos() {
   return (
     <main className="pagina">
       <Encabezado volver="/panel" />
-      <h1>Avistamientos de {mascota.nombre}</h1>
+      <h1>Dónde vieron a {mascota.nombre}</h1>
 
       {caso && (
-        <div className={`alerta ${caso.estado === 'perdida' ? 'confirmada' : 'posible'}`}>
-          <span className="punto" aria-hidden="true" />
-          <div>
-            <strong>
-              {caso.estado === 'perdida' ? 'Perdida — buscando' : 'Podría estar perdida'}
-            </strong>
-            <p>Cuando {mascota.nombre} vuelva a casa, cerrá el caso acá.</p>
-          </div>
-        </div>
-      )}
-
-      {caso?.estado === 'posible_perdida' && (
-        <button className="boton terciario" type="button" onClick={descartarSospecha} disabled={descartando}>
-          {descartando ? 'Descartando…' : `Falsa alarma: ${mascota.nombre} está conmigo`}
-        </button>
-      )}
-
-      {caso?.estado === 'perdida' && (
-        <button className="boton" type="button" onClick={() => setCompartiendo(true)}>
-          <Megaphone size={18} aria-hidden="true" />
-          Compartir la búsqueda
-        </button>
-      )}
-      {caso && (
-        <button
-          className={caso.estado === 'perdida' ? 'boton secundario' : 'boton'}
-          type="button"
-          onClick={() => setMostrarFormularioVolvio(true)}
-          disabled={cerrando}
-        >
-          {cerrando ? 'Cerrando…' : `${mascota.nombre} volvió a casa`}
-        </button>
-      )}
-      {caso?.estado === 'perdida' && (
-        <button
-          className="boton terciario"
-          type="button"
-          onClick={() => { if (window.confirm(`¿Fue una falsa alarma? ${mascota.nombre} está en casa y se cierra la búsqueda.`)) descartarSospecha() }}
-          disabled={descartando}
-        >
-          {descartando ? 'Cerrando…' : 'Fue una falsa alarma'}
-        </button>
+        <p className={`estado-caso${caso.estado === 'perdida' ? '' : ' posible'}`}>
+          <TriangleAlert size={14} aria-hidden="true" />
+          {caso.estado === 'perdida' ? genero(mascota.sexo).Perdido : '¿Se perdió?'}
+        </p>
       )}
 
       {compartiendo && (
@@ -517,11 +478,9 @@ export default function MapaAvistamientos() {
         />
       )}
 
-      {casoVisto && (
+      {casoVisto && !caso && (
         <p className="ayuda">
-          {caso
-            ? 'Mostramos lo de esta búsqueda.'
-            : `Mostramos lo de la última búsqueda (${casoVisto.estado === 'descartada' ? 'falsa alarma' : casoVisto.motivo_cierre === 'baja' ? 'dada de baja' : 'terminó en reencuentro'}).`}
+          {`Mostramos lo de la última búsqueda (${casoVisto.estado === 'descartada' ? 'falsa alarma' : casoVisto.motivo_cierre === 'baja' ? 'dada de baja' : 'terminó en reencuentro'}).`}
         </p>
       )}
 
@@ -532,19 +491,6 @@ export default function MapaAvistamientos() {
             : 'Si alguna vez se pierde y alguien la ve, el aviso aparece acá con el lugar y la hora.'}
         </EstadoVacio>
       )}
-
-      {sinUbicacion > 0 && (
-        <p className="ayuda">
-          {sinUbicacion === 1
-            ? 'Hay 1 aviso sin ubicación exacta (ver lista abajo).'
-            : `Hay ${sinUbicacion} avisos sin ubicación exacta (ver lista abajo).`}
-        </p>
-      )}
-
-      <p className="ayuda">
-        El círculo marca el radio de aviso configurado ({mascota.radio_metros} m):
-        fuera de esa zona, un escaneo dispara la detección automática de pérdida.
-      </p>
 
       <MapContainer
         center={[mascota.domicilio_lat, mascota.domicilio_lng]}
@@ -603,6 +549,9 @@ export default function MapaAvistamientos() {
           </Marker>
         ))}
       </MapContainer>
+      <p className="ayuda leyenda-radio">
+        El círculo es el radio de aviso ({mascota.radio_metros} m): fuera de esa zona, un escaneo avisa de una posible pérdida.
+      </p>
 
       {eventos.length > 0 && (
         <>
@@ -616,6 +565,31 @@ export default function MapaAvistamientos() {
       )}
 
       {sinUbicacionActual.length > 0 && <EscaneosSinUbicacion escaneos={sinUbicacionActual} />}
+
+      {caso && (
+        <div className="acciones-pie-caso">
+          {caso.estado === 'perdida' && (
+            <button className="boton secundario ancho-total" type="button" onClick={() => setCompartiendo(true)}>
+              <Megaphone size={18} aria-hidden="true" />
+              Compartir la búsqueda
+            </button>
+          )}
+          <button className="boton" type="button" onClick={() => setMostrarFormularioVolvio(true)} disabled={cerrando}>
+            {cerrando ? 'Cerrando…' : 'Volvió a casa'}
+          </button>
+          <button
+            className="boton secundario"
+            type="button"
+            onClick={() => {
+              if (caso.estado === 'perdida' && !window.confirm(`¿Fue una falsa alarma? ${mascota.nombre} está en casa y se cierra la búsqueda.`)) return
+              descartarSospecha()
+            }}
+            disabled={descartando}
+          >
+            {descartando ? 'Cerrando…' : 'Falsa alarma'}
+          </button>
+        </div>
+      )}
 
       {casosAnteriores.length > 0 && (
         <section className="busquedas-anteriores">

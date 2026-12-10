@@ -68,9 +68,9 @@ try {
 
   // Inicio → /ejemplo
   await ir(B + '/')
-  check('el inicio enlaza a /ejemplo', (await ev(`[...document.querySelectorAll('a')].find(a=>/ejemplo de ficha/.test(a.innerText))?.getAttribute('href')`)) === '/ejemplo')
+  check('el inicio enlaza a /ejemplo', (await ev(`[...document.querySelectorAll('a')].find(a=>/ficha de ejemplo/.test(a.innerText))?.getAttribute('href')`)) === '/ejemplo')
   pedidos.length = 0
-  await clic('Ver un ejemplo de ficha'); await sleep(3000)
+  await clic('Ver una ficha de ejemplo'); await sleep(3000)
   check('abre /ejemplo', (await ev('location.pathname')) === '/ejemplo')
   const txt = await ev('document.body.innerText')
   check('aclara que es un ejemplo', /Ficha de ejemplo\./.test(txt) && /no se envía nada a nadie/.test(txt))

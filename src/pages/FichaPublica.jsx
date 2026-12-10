@@ -341,7 +341,7 @@ export default function FichaPublica({ demo = false }) {
       )}
 
       <div className="ficha-contenido">
-      <Encabezado volver={demo ? '/' : undefined} />
+      <Encabezado volver={demo ? '/' : undefined} escanearOtra />
       {demo && (
         <p className="aviso-ejemplo" role="note">
           <strong>Ficha de ejemplo.</strong> Es lo que ve quien escanea la placa de una mascota

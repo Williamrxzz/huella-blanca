@@ -152,25 +152,25 @@ create table public.uso_ia (
 -- Restricciones (claves, únicas, checks; las foráneas al final)
 -- ---------------------------------------------------------------------------
 alter table public.avistamientos add constraint avistamientos_pkey PRIMARY KEY (id);
-alter table public.avistamientos add constraint avistamientos_coordenadas_rango CHECK ((((lat IS NULL) OR ((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision))) AND ((lng IS NULL) OR ((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision))))) NOT VALID;
+alter table public.avistamientos add constraint avistamientos_coordenadas_rango CHECK ((((lat IS NULL) OR ((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision))) AND ((lng IS NULL) OR ((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision)))));
 alter table public.avistamientos add constraint avistamientos_origen_check CHECK ((origen = ANY (ARRAY['gps'::text, 'manual'::text])));
 alter table public.avistamientos add constraint avistamientos_situacion_check CHECK ((situacion = ANY (ARRAY['conmigo'::text, 'la_vi_pasar'::text])));
-alter table public.avistamientos add constraint avistamientos_situacion_obligatoria CHECK ((situacion IS NOT NULL)) NOT VALID;
+alter table public.avistamientos add constraint avistamientos_situacion_obligatoria CHECK ((situacion IS NOT NULL));
 alter table public.casos_perdida add constraint casos_perdida_pkey PRIMARY KEY (id);
 alter table public.casos_perdida add constraint casos_perdida_estado_check CHECK ((estado = ANY (ARRAY['posible_perdida'::text, 'perdida'::text, 'cerrada'::text, 'descartada'::text])));
 alter table public.casos_perdida add constraint casos_perdida_motivo_cierre_check CHECK (((motivo_cierre IS NULL) OR (motivo_cierre = ANY (ARRAY['reencuentro'::text, 'falsa_alarma'::text, 'baja'::text]))));
 alter table public.casos_perdida add constraint casos_perdida_origen_check CHECK ((origen = ANY (ARRAY['manual'::text, 'automatico'::text, 'aviso'::text])));
-alter table public.casos_perdida add constraint casos_ultima_ubicacion_rango CHECK ((((ultima_lat IS NULL) OR ((ultima_lat >= ('-90'::integer)::double precision) AND (ultima_lat <= (90)::double precision))) AND ((ultima_lng IS NULL) OR ((ultima_lng >= ('-180'::integer)::double precision) AND (ultima_lng <= (180)::double precision))))) NOT VALID;
+alter table public.casos_perdida add constraint casos_ultima_ubicacion_rango CHECK ((((ultima_lat IS NULL) OR ((ultima_lat >= ('-90'::integer)::double precision) AND (ultima_lat <= (90)::double precision))) AND ((ultima_lng IS NULL) OR ((ultima_lng >= ('-180'::integer)::double precision) AND (ultima_lng <= (180)::double precision)))));
 alter table public.escaneos add constraint escaneos_pkey PRIMARY KEY (id);
-alter table public.escaneos add constraint escaneos_coordenadas_rango CHECK ((((lat IS NULL) OR ((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision))) AND ((lng IS NULL) OR ((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision))))) NOT VALID;
+alter table public.escaneos add constraint escaneos_coordenadas_rango CHECK ((((lat IS NULL) OR ((lat >= ('-90'::integer)::double precision) AND (lat <= (90)::double precision))) AND ((lng IS NULL) OR ((lng >= ('-180'::integer)::double precision) AND (lng <= (180)::double precision)))));
 alter table public.ia_fallos add constraint ia_fallos_pkey PRIMARY KEY (id);
 alter table public.ia_fallos add constraint ia_fallos_funcion_check CHECK ((funcion = ANY (ARRAY['sugerir-ficha'::text, 'subir-foto'::text])));
 alter table public.mascotas add constraint mascotas_pkey PRIMARY KEY (id);
 alter table public.mascotas add constraint mascotas_caracter_check CHECK ((caracter = ANY (ARRAY['amigable'::text, 'temerosa'::text, 'no_acercarse'::text])));
-alter table public.mascotas add constraint mascotas_domicilio_rango CHECK ((((domicilio_lat IS NULL) OR ((domicilio_lat >= ('-90'::integer)::double precision) AND (domicilio_lat <= (90)::double precision))) AND ((domicilio_lng IS NULL) OR ((domicilio_lng >= ('-180'::integer)::double precision) AND (domicilio_lng <= (180)::double precision))))) NOT VALID;
+alter table public.mascotas add constraint mascotas_domicilio_rango CHECK ((((domicilio_lat IS NULL) OR ((domicilio_lat >= ('-90'::integer)::double precision) AND (domicilio_lat <= (90)::double precision))) AND ((domicilio_lng IS NULL) OR ((domicilio_lng >= ('-180'::integer)::double precision) AND (domicilio_lng <= (180)::double precision)))));
 alter table public.mascotas add constraint mascotas_especie_check CHECK ((especie = ANY (ARRAY['perro'::text, 'gato'::text, 'otro'::text])));
 alter table public.mascotas add constraint mascotas_horas_confirmacion_check CHECK (((horas_confirmacion >= 1) AND (horas_confirmacion <= 168)));
-alter table public.mascotas add constraint mascotas_radio_minimo CHECK ((radio_metros >= 100)) NOT VALID;
+alter table public.mascotas add constraint mascotas_radio_minimo CHECK ((radio_metros >= 100));
 alter table public.mascotas add constraint mascotas_sexo_check CHECK ((sexo = ANY (ARRAY['macho'::text, 'hembra'::text])));
 alter table public.mascotas add constraint mascotas_tamano_check CHECK ((tamano = ANY (ARRAY['pequeno'::text, 'mediano'::text, 'grande'::text])));
 alter table public.mascotas add constraint mascotas_visibilidad_salud_check CHECK ((visibilidad_salud = ANY (ARRAY['publico'::text, 'perdida'::text, 'privado'::text])));
@@ -182,7 +182,7 @@ alter table public.perfiles add constraint perfiles_rol_check CHECK ((rol = ANY 
 alter table public.perfiles add constraint perfiles_telefono_e164 CHECK (((telefono IS NULL) OR (telefono ~ '^\+[1-9][0-9]{7,14}$'::text)));
 alter table public.placas add constraint placas_pkey PRIMARY KEY (id);
 alter table public.placas add constraint placas_codigo_key UNIQUE (codigo);
-alter table public.placas add constraint placas_estado_check CHECK ((estado = ANY (ARRAY['activa'::text, 'baja'::text]))) NOT VALID;
+alter table public.placas add constraint placas_estado_check CHECK ((estado = ANY (ARRAY['activa'::text, 'baja'::text])));
 alter table public.suscripciones_push add constraint suscripciones_push_pkey PRIMARY KEY (id);
 alter table public.suscripciones_push add constraint suscripciones_push_endpoint_key UNIQUE (endpoint);
 alter table public.uso_ia add constraint uso_ia_pkey PRIMARY KEY (id);

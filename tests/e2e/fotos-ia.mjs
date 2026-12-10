@@ -198,7 +198,7 @@ try {
   // cuenta. B avisa "Está conmigo" y queda preseleccionado.
   await api('POST', '/rest/v1/avistamientos', { mascota_id: M, caso_id: casoId, origen: 'manual', situacion: 'conmigo', mensaje: 'La tengo yo', reportado_por: Bu.id })
   await ir(`${B}/mascotas/${M}/mapa`); await sleep(2500)
-  await ev(`[...document.querySelectorAll('button')].find(b=>/volvió a casa/.test(b.innerText)).click(); true`)
+  await ev(`[...document.querySelectorAll('button')].find(b=>/[Vv]olvió a casa/.test(b.innerText)).click(); true`)
   await sleep(2500)
   check('se abrió el formulario de reencuentro, con B elegido', /Foto del reencuentro/.test(await ev('document.body.innerText')) && !!(await ev(`document.querySelector('.opciones-rescatista input:checked')?.closest('label')?.innerText.includes('Avisó que tenía')`)))
   habilitado = await elegirArchivo()

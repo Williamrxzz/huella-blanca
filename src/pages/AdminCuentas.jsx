@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import Encabezado from '../components/Encabezado'
 import Cargando from '../components/Cargando'
 import { mensajeDeError } from '../lib/errores'
+import { mayuscula } from '../lib/genero'
 
 function formatearFecha(iso) {
   if (!iso) return '—'
@@ -29,7 +30,7 @@ function DetalleCuenta({ detalle }) {
             <li key={m.id}>
               <strong>{m.nombre}</strong>{' '}
               <span className="ayuda">
-                {m.especie}{m.raza ? ` · ${m.raza}` : ''}{m.activa ? '' : ' · desactivada'}
+                {mayuscula(m.especie)}{m.raza ? ` · ${m.raza}` : ''}{m.activa ? '' : ' · desactivada'}
               </span>
               <span className="ayuda">
                 Placa: {m.placa || 'sin placa'} · Escaneos: {m.escaneos} · Avisos: {m.avistamientos}

@@ -139,7 +139,7 @@ export default function Registro() {
       <BotonGoogle texto="Registrarme con Google" deshabilitado={!aceptaPrivacidad} />
       {!aceptaPrivacidad && <p className="ayuda">Aceptá la política de privacidad para usar Google.</p>}
 
-      <Link className="enlace-discreto" to="/login">Ya tengo cuenta</Link>
+      <Link className="enlace-accion" to="/login">Ya tengo cuenta</Link>
     </main>
   )
 }

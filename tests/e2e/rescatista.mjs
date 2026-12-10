@@ -82,7 +82,7 @@ try {
   await ev("document.querySelector('button[type=submit]').click(); true")
   await sleep(4000)
   await ir(`${B}/mascotas/${M}/mapa`)
-  check('abre el formulario de cierre', await clic('Rescatada volvió a casa'))
+  check('abre el formulario de cierre', await clic('Volvió a casa'))
   await sleep(2500)
   const opciones = await ev("[...document.querySelectorAll('.opciones-rescatista label')].map(l=>l.innerText.split('\\n')[0])")
   check('lista: Marta, Raúl y "Nadie de la lista"', JSON.stringify(opciones) === JSON.stringify(['Marta', 'Raúl', 'Nadie de la lista']), JSON.stringify(opciones))

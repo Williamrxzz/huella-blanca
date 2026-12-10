@@ -135,7 +135,7 @@ export default function Perfil() {
             nadie que la administre.
           </p>
         ) : !eliminando ? (
-          <button className="boton peligro" type="button" onClick={() => setEliminando(true)}>
+          <button className="boton-accion peligro ancho-total" type="button" onClick={() => setEliminando(true)}>
             <Trash2 size={18} aria-hidden="true" /> Eliminar mi cuenta
           </button>
         ) : (

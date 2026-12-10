@@ -1,5 +1,5 @@
 import { urlMiniatura, alFallarMiniatura } from '../lib/fotos'
-import { genero } from '../lib/genero'
+import { genero, mayuscula } from '../lib/genero'
 import { useEffect, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet'
@@ -330,7 +330,7 @@ function FilaMascota({ mascota, caso, onCodigoCreado, onEliminada, onCasoActuali
         : <SinFoto />}
       <div>
         <span className="nombre">{mascota.nombre}</span>
-        <span className="ayuda">{mascota.especie}{mascota.raza ? ` · ${mascota.raza}` : ''}</span>
+        <span className="ayuda">{mayuscula(mascota.especie)}{mascota.raza ? ` · ${mascota.raza}` : ''}</span>
 
         {caso?.estado === 'perdida' && (
           <span className="estado-caso">
@@ -611,7 +611,12 @@ export default function Panel() {
       casosPorMascota[caso.mascota_id] = caso
     }
 
-    setMascotas(data || [])
+    // Primero las que necesitan una respuesta: una sospecha sin confirmar, después las perdidas.
+    // El resto conserva su orden (la más nueva arriba).
+    const prioridad = (m) => ({ posible_perdida: 0, perdida: 1 })[casosPorMascota[m.id]?.estado] ?? 2
+    const ordenadas = [...(data || [])].sort((a, b) => prioridad(a) - prioridad(b))
+
+    setMascotas(ordenadas)
     setCasos(casosPorMascota)
     setCargando(false)
   }

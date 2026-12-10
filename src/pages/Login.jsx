@@ -65,10 +65,9 @@ export default function Login() {
       <p className="ayuda">Al continuar con Google aceptás la{' '}
         <Link to="/privacidad">política de privacidad</Link>.</p>
 
-      <Link className="enlace-discreto" to="/recuperar">¿Olvidaste tu contraseña?</Link>
-
-      <Link className="enlace-discreto" to="/registro">Crear una cuenta</Link>
-      <Link className="enlace-discreto" to="/privacidad">Política de privacidad</Link>
+      <Link className="enlace-accion" to="/recuperar">¿Olvidaste tu contraseña?</Link>
+      <Link className="enlace-accion" to="/registro">Crear cuenta</Link>
+      <p className="pie-inicio"><Link to="/privacidad">Política de privacidad</Link></p>
     </main>
   )
 }

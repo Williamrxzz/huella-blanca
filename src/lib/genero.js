@@ -13,3 +13,8 @@ export function genero(sexo) {
     sufijo: macho ? 'o' : 'a',
   }
 }
+
+// Primera letra en mayúscula ("perro" -> "Perro"): los datos se muestran parejos en todas las pantallas.
+export function mayuscula(texto) {
+  return texto ? texto.charAt(0).toUpperCase() + texto.slice(1) : texto
+}

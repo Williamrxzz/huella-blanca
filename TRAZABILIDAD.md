@@ -2563,3 +2563,38 @@ Un escaneo sin ubicación (la persona no dio permiso de ubicación) solo dice qu
 hora: no aporta al recorrido y, con decenas de pruebas, tapaba lo útil (en Blanca hay búsquedas con 39). Ahora
 la línea de tiempo numerada y el mapa muestran solo escaneos con ubicación y avisos; los demás se juntan en una
 línea plegada ("8 escaneos sin ubicación", con la hora del último) que se despliega para ver la lista.
+
+## 2026-12-10 — Pasada sistemática del informe, de arriba hacia abajo (capturas propias contra las maquetas)
+
+Se recorrió `Recomendaciones.html` sección por sección. Las seis maquetas "Después" se renderizaron desde el
+propio documento y se compararon con capturas de la app (390 px, claro y oscuro, con una cuenta temporal con
+dos mascotas, un escaneo lejos de casa, un aviso y un escaneo sin ubicación; la cuenta y sus placas se borran
+al terminar). Seguridad, funcionamiento, modelo de datos, IA y peso se verificaron contra la base de
+producción y el código (permisos de `anon`/`authenticated`, RLS en todas las tablas, `PASE_SECRET` cargado,
+`motivo_cierre` y `origen = 'aviso'`, cron, índice único parcial de placas, política de lectura del bucket).
+
+Diferencias encontradas y corregidas:
+- **Base:** siete restricciones (`NOT VALID` desde la migración de integridad) no se habían validado contra las
+  filas viejas. Se comprobó que ninguna fila las incumple y la migración `20261209000010_validar_restricciones.sql`
+  las valida; ya no queda ninguna sin validar. `esquema.sql` regenerado.
+- **Inicio:** el botón principal no tenía el ícono de QR; "Crear una cuenta" tenía una franja clara detrás (una
+  regla pensada para el pie); el pie eran dos líneas subrayadas. Ahora: "Escanear la placa" con ícono,
+  "Ingresar" y "Crear cuenta" como texto de acción y un pie de una línea ("Ver una ficha de ejemplo · Privacidad").
+- **Ficha pública:** la barra superior no tenía "Escanear otra" (la salida para la app instalada); se agregó.
+  Sin foto, el recuadro era un cuadrado de media pantalla; ahora es una huella chica de 96 px.
+- **Panel:** la especie salía en minúscula ("gato · Mestizo"); ahora "Gato". Las mascotas con una sospecha sin
+  confirmar van primero, después las perdidas, y el resto en su orden. "Eliminar mi cuenta" pasó de botón rojo
+  sólido a texto rojo (el sólido queda solo en la confirmación).
+- **Avistamientos:** título "Dónde vieron a {nombre}"; el mapa va primero, con una etiqueta de estado en vez del
+  cartel; las horas salen como "hoy 23:09" y no "9/12, 11:09 p. m."; "Volvió a casa" y "Falsa alarma" van lado a
+  lado al pie (antes arriba, con un enlace y un botón grande que empujaban el mapa); se quitó el punto doble de
+  "El último: …".
+- **Login y registro:** los enlaces de texto usaban el azul por defecto del navegador; ahora el de acción. Los
+  enlaces del pie del login usan el mismo estilo que el inicio.
+- **Perfil:** más aire entre "Se va a guardar como…" y el botón.
+
+Decisiones que se mantienen y por qué: dos columnas de botones bajo cada mascota en el panel (tres no entran en
+el ancho que queda junto a la foto); "Este código ya no está activo" no se aplica (`ficha_publica` responde igual
+para una placa dada de baja o inexistente a propósito, para que no se pueda saber qué códigos existieron).
+Pruebas: lint y 56 unitarias en verde; pruebas de punta a punta de las pantallas tocadas (ver el resultado en el
+commit).
