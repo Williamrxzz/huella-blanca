@@ -2625,3 +2625,12 @@ y el zoom de los mapas 30; el README y el Anexo G prometen 44. Se subieron a 44 
 letra muy grande o a 340 px o menos, «Escanear otra» pasa a la línea de abajo en vez de quedar bajo el botón AA.
 Quedan por debajo de 44 px solo la atribución de OpenStreetMap (requisito de la licencia) y los enlaces que están
 dentro de una oración. El tag `v1.1.6` se movió a este commit porque todavía no se había enviado a la cátedra.
+
+## 2026-12-10 — Informe Final regenerado desde su fuente y sin contradicciones con la devolución
+
+El PDF del informe se reconstruyó desde su HTML (antes se parchaba el PDF, y los números corregidos quedaban fuera de
+orden en el texto). Se releyó el texto completo contra la devolución de la cátedra y el estado real del producto y se
+corrigieron: «todo con planes gratuitos» / «sin servicios pagos» (la API de IA se paga por uso, hallazgo 37), el límite de la
+IA (30 → 15 por hora), «nueve tablas» (son diez desde `ia_fallos`, con una aclaración sobre el Diseño de Base de Datos v4),
+«153 de los 165 commits» (199 de los 211), la fila de defectos abiertos (los hallazgos de la devolución están corregidos), el correo
+en inglés y las mejoras técnicas pendientes que ya estaban hechas. `README.md` y `CLAUDE.md`: diez tablas.

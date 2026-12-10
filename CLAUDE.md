@@ -323,7 +323,7 @@ a `perdida` (PER03). Se elige en el formulario de mascota.
 
 ### Seguridad
 
-RLS está activo en las nueve tablas (las seis del circuito principal más
+RLS está activo en las diez tablas (las seis del circuito principal más
 `suscripciones_push`, `notificaciones` y `uso_ia`). Las políticas hacen que cada dueño
 acceda únicamente a sus mascotas, casos, escaneos y avistamientos.
 Política agregada para el registro: `perfiles` permite `insert` a

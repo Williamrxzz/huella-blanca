@@ -64,7 +64,7 @@ Lo principal:
 
 ```
 Celular (PWA React + Vite)  ──►  Supabase
-   │  ficha pública sin cuenta        ├─ PostgreSQL: 9 tablas, RLS, funciones y triggers
+   │  ficha pública sin cuenta        ├─ PostgreSQL: 10 tablas, RLS, funciones y triggers
    │  panel del dueño                 ├─ Auth: cuentas de dueño y administrador
    │  panel de administración         ├─ Storage: fotos de mascotas
    │                                  └─ Edge Functions: verificación de fotos (IA), avisos push
