@@ -2604,3 +2604,12 @@ commit).
 La versión que debe evaluarse pasa de `v1.1.5` a **`v1.1.6`**: suma la actualización de la app instalada, los
 escaneos sin ubicación en una línea plegada y la pasada sistemática del informe (entrada anterior). No se movió
 ningún tag. README, `docs/LEEME.md` y el informe de correcciones apuntan a `v1.1.6`.
+
+## 2026-12-11 — Documentos finales en `docs/` (sin cambios de código)
+
+El Informe Final en PDF se agrega a `docs/` (antes solo estaba el resumen en Markdown) con la fecha de entrega
+(11/12/2026), las cifras de pruebas al día (56 unitarias, 22 de punta a punta), las capturas de la versión
+final en 2.4 y la sección 5 de correcciones. El Anexo G se rehízo con capturas nuevas de producción y la paleta
+y el sistema visual reales; el Anexo J mantiene la evaluación del 05/12/2026 y suma una sección 5 con el estado
+de sus cinco mejoras propuestas (2 hechas, 3 pendientes). No se movió ningún tag: `v1.1.6` sigue siendo la
+versión de código a evaluar y estos documentos están en `master`, después del tag.

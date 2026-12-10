@@ -1,5 +1,12 @@
 # Documentos de la entrega
 
+> **Para la evaluación (11/12/2026).** El código que debe evaluarse es el del tag **`v1.1.6`**
+> (el publicado en Vercel). Los documentos de esta carpeta son los últimos y están en `master`,
+> unos commits después de ese tag: **solo se actualizaron PDFs, sin cambiar la aplicación**.
+> Empezar por `Informe_Final_HuellaBlanca_v1.1.6.pdf` (el Informe Final, con la sección 5 de
+> correcciones aplicadas tras la devolución); el Anexo G muestra las pantallas finales y el
+> Anexo J lleva al final una nota con lo que se corrigió desde la evaluación original.
+
 Actualización del 20/11/2026, versión final de la entrega (tag `entrega-final`).
 El funcionamiento de la aplicación es el del cierre del backlog del 18/11/2026
 (commit `ae275b2`, tag `sprint-5-entrega`); después solo se actualizaron documentos y se
@@ -19,10 +26,11 @@ retiradas, cada una con su fundamento.
 | Diseño de la Base de Datos (v4) | `Diseno_Base_Datos_HuellaBlanca_v4.pdf` |
 | Modelo de datos (v3) | `Modelo_datos_HuellaBlanca_v3.pdf` |
 | Entrega del Sprint 5 (versión final) | `Sprint5_Entrega_HuellaBlanca_final.pdf` |
-| Anexo G — Diseño de Pantallas | `Anexo_G_Diseno_de_Pantallas_HuellaBlanca.pdf` |
+| **Informe Final** (con la sección 5: correcciones tras la devolución) | `Informe_Final_HuellaBlanca_v1.1.6.pdf` |
+| Anexo G — Diseño de Pantallas (pantallas de la v1.1.6) | `Anexo_G_Diseno_de_Pantallas_HuellaBlanca.pdf` |
 | Anexo I — Checklist de Pruebas en Campo | `Anexo_I_Checklist_Pruebas_en_Campo_HuellaBlanca.pdf` |
-| Anexo J — Evaluación Heurística | `Anexo_J_Evaluacion_Heuristica_HuellaBlanca.pdf` |
-| Informe de correcciones v1.1.6 (devolución de la entrega final) | `Informe_Final_v1.1.md` |
+| Anexo J — Evaluación Heurística (con nota de actualización v1.1.6) | `Anexo_J_Evaluacion_Heuristica_HuellaBlanca.pdf` |
+| Informe de correcciones v1.1.6, versión corta en Markdown (devolución de la entrega final) | `Informe_Final_v1.1.md` |
 | Entrega del Sprint 3 (26/10/2026) | `Entrega_Sprint_3_Huella_Blanca.pdf` |
 
 La entrega del Sprint 3 es el documento de esa entrega; el estado final de cada historia
